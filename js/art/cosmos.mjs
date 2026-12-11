@@ -129,19 +129,17 @@ export function buildConstellations(chapters, seed = 11) {
         if (j > 0) link(ring[0] - (18 + (j - 1) * 8), ring[0], 0.4);
       });
     } else if (k === 'ledger') {
-      const n = ch.constellation.count, side = Math.round(Math.sqrt(n));
-      const ids = [];
-      for (let q = 0; q < n; q++) {
-        const gx = q % side, gy = Math.floor(q / side);
-        const stale = R() < 0.18;
-        ids.push(add(i, [(gx - side / 2) * 1.25, (gy - side / 2) * 0.95, (gy - side / 2) * -0.6], { size: stale ? 0.7 : 1.05, color: stale ? COLORS.violet : COLORS.green, label: q === 0 ? 'requirements · verified / stale' : null }));
-      }
-      for (let q = 0; q < n / 3; q++) link(ids[Math.floor(R() * n)], ids[Math.floor(R() * n)], 0.12);
-    } else if (k === 'dispersal') {
-      for (let q = 0; q < ch.constellation.count; q++) {
-        const d = [R() - 0.5, (R() - 0.5) * 0.6, R() - 0.5];
-        add(i, d.map(v => v * 16), { size: 0.4 + R() * 0.9, color: R() < 0.2 ? COLORS.cyan : COLORS.white });
-      }
+      // The requirement lifecycle forge-dch enforces. States only: no invented counts.
+      const st = ch.constellation.states;
+      const ids = st.map(([name, colour], q) => add(i, [-6 + q * 4, (q % 2 ? 1.4 : -1.4), 0], { size: 1.6, color: COLORS[colour], label: name }));
+      for (let q = 0; q < ids.length - 1; q++) arc(i, ids[q], ids[q + 1], 0.8, 0.5);
+    } else if (k === 'decisions') {
+      // One star per recorded decision.
+      const n = ch.adrs.length;
+      ch.adrs.forEach(([name], q) => {
+        const a = (q / n) * Math.PI * 2;
+        add(i, [Math.cos(a) * 5.5, Math.sin(a) * 3.2, Math.sin(a) * 2], { size: 1.4, color: COLORS.white, label: name });
+      });
     }
   });
   return { nodes, edges };

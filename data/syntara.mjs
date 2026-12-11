@@ -113,7 +113,7 @@ export const SYNTARA = {
         'A zero-dependency development continuity harness: requirements, decisions, evidence, blockers and next actions in versioned JSON, so any agent or person can resume exactly where work stopped.',
         'Implemented is not verified. A requirement is verified only by an executed, passing run, and goes stale when its linked files change. Release gates re-run their checks before a milestone is declared. A test suite also fails on any test with no assertion, unconditional success or an unexplained skip.'
       ],
-      constellation: { kind: 'ledger', count: 64 }
+      constellation: { kind: 'ledger', states: [['implemented', 'violet'], ['verified', 'green'], ['stale', 'dim'], ['re-verified', 'green']] }
     },
     {
       id: 'decisions', title: 'Decisions',
@@ -125,7 +125,7 @@ export const SYNTARA = {
         ['Previews on separate ports', 'Separate origins isolate generated code from platform sessions.'],
         ['Disabled, not faked', 'Every enabled control has to be real.']
       ],
-      constellation: { kind: 'dispersal', count: 120 }
+      constellation: { kind: 'decisions' }
     }
   ]
 };
