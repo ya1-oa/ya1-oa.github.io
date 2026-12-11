@@ -1,0 +1,326 @@
+// The journey: one page, one field, one terminal.
+//
+//  * The contour field fills the viewport and re-forms as you scroll (scroll position
+//    drives the field's time and level count) and as the pointer moves (a well follows it).
+//  * Every stop on the page is a path in the virtual filesystem. Scrolling changes the
+//    terminal's working directory; `cd`, `cat`, `next` and `prev` move the page.
+//  * Output is written with textContent only. Nothing typed is parsed as HTML or evaluated.
+
+import * as M from '../data/manifest.mjs';
+import { renderFrame } from './art/field.mjs';
+import { createCommands } from './kernel/commands.mjs';
+import { buildTree, HOME, LAUNCHERS } from './kernel/tree.mjs';
+import { createShell } from './kernel/shell.mjs';
+
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SAFE_HREF = /^(https?:\/\/|mailto:|[\w./#-]+$)/;
+const stops = [...document.querySelectorAll('.stop[id]')];
+if (!reduce) document.documentElement.classList.add('js-motion');
+
+// ── field ────────────────────────────────────────────────────────────────────
+const field = document.querySelector('.field');
+const [layerA, layerB] = field ? field.querySelectorAll('.field-l') : [];
+const view = { cols: 160, rows: 52, cw: 7.2, ch: 14.4 };
+const pointer = { x: 0, y: 0, amp: 0, target: 0 };
+let clock = 0, lastFrame = 0, dirty = true;
+
+function measure() {
+  const probe = document.createElement('span');
+  probe.textContent = 'M'.repeat(40);
+  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+  layerA.append(probe);
+  const r = probe.getBoundingClientRect();
+  probe.remove();
+  view.cw = r.width / 40 || 7.2;
+  view.ch = r.height || 14.4;
+  view.cols = Math.min(320, Math.ceil(innerWidth / view.cw) + 1);
+  view.rows = Math.min(110, Math.ceil(innerHeight / view.ch) + 1);
+  dirty = true;
+}
+
+function progress() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  return max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+}
+
+function draw() {
+  const p = reduce ? 0 : progress();
+  const t = 40 + p * 70 + clock;
+  const levels = 5 + 2 * Math.sin(p * Math.PI * 5);
+  const aspect = (view.cols * 0.6) / view.rows;
+  const extra = pointer.amp > 0.01 ? [{ x: pointer.x * aspect, y: pointer.y, amp: 0.6 * pointer.amp, sigma: 0.16 }] : [];
+  const f = renderFrame(view.cols, view.rows, t, { levels, extraWells: extra });
+  layerA.textContent = f.lines;
+  layerB.textContent = f.index;
+  dirty = false;
+}
+
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (document.hidden || now - lastFrame < 90) return;   // ~11 fps is plenty for text
+  const dt = lastFrame ? Math.min(0.2, (now - lastFrame) / 1000) : 0;
+  lastFrame = now;
+  clock += dt * 0.25;
+  pointer.amp += (pointer.target - pointer.amp) * 0.2;
+  draw();
+}
+
+if (field) {
+  measure();
+  draw();
+  addEventListener('resize', () => { measure(); if (reduce) draw(); });
+  if (!reduce) {
+    requestAnimationFrame(tick);
+    addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      pointer.x = (e.clientX / innerWidth) * 2 - 1;
+      pointer.y = (e.clientY / innerHeight) * 2 - 1;
+      pointer.target = 1;
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { pointer.target = 0; });
+  }
+}
+
+// ── terminal ─────────────────────────────────────────────────────────────────
+const dock = $('dock');
+const out = $('dock-out');
+const form = $('dock-form');
+const input = $('cmd');
+const ps1 = $('ps1');
+const toggle = $('dock-toggle');
+const commands = createCommands(M);
+const shell = createShell({ root: buildTree(M, commands.map(c => c.name)), home: HOME, commands });
+let cursor = 0, draft = '';
+
+function segment(seg) {
+  let el;
+  if (seg.href && SAFE_HREF.test(seg.href)) {
+    el = document.createElement('a');
+    el.href = seg.href;
+    if (/^https?:/.test(seg.href)) el.rel = 'noopener';
+  } else if (seg.cmd) {
+    el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'cmd';
+    el.dataset.cmd = seg.cmd;
+  } else el = document.createElement('span');
+  if (seg.tone) el.classList.add(`t-${seg.tone}`);
+  el.textContent = seg.text;
+  return el;
+}
+
+function line(segments, cls) {
+  const div = document.createElement('div');
+  div.className = cls ? `k-line ${cls}` : 'k-line';
+  if (!segments.length || (segments.length === 1 && segments[0].text === '')) div.append(' ');
+  else div.append(...segments.map(segment));
+  out.append(div);
+  while (out.childElementCount > 800) out.firstElementChild.remove();
+}
+
+function showOutput(on) {
+  out.hidden = !on;
+  toggle.setAttribute('aria-expanded', String(on));
+  if (on) out.scrollTop = out.scrollHeight;
+}
+
+function syncPrompt() {
+  ps1.textContent = shell.prompt();
+}
+
+function columns() {
+  const probe = document.createElement('span');
+  probe.textContent = 'M'.repeat(20);
+  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+  out.append(probe);
+  const cw = probe.getBoundingClientRect().width / 20;
+  probe.remove();
+  if (cw > 0) shell.state.columns = Math.floor((out.clientWidth || innerWidth) / cw) - 6;
+}
+
+function goTo(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  history.replaceState(null, '', `#${id}`);
+}
+
+function currentIndex() {
+  const mid = innerHeight * 0.45;
+  let best = 0;
+  stops.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) best = i; });
+  return best;
+}
+
+function run(cmdLine) {
+  columns();
+  line([{ text: shell.prompt() + ' ', tone: 'prompt' }, { text: cmdLine }], 'k-echo');
+  const { lines, effects } = shell.exec(cmdLine);
+  lines.forEach(l => line(l));
+  if (lines.length && out.hidden) showOutput(true);
+  cursor = shell.state.history.length;
+  draft = '';
+  for (const e of effects) {
+    if (e.type === 'clear') out.replaceChildren();
+    else if (e.type === 'goto') goTo(e.anchor);
+    else if (e.type === 'step') {
+      const next = stops[Math.max(0, Math.min(stops.length - 1, currentIndex() + e.by))];
+      goTo(next.id);
+    } else if (e.type === 'launch') openStage(e.target);
+    else if (e.type === 'navigate' && SAFE_HREF.test(e.href)) location.href = e.href;
+    else if (e.type === 'close') { showOutput(false); input.blur(); }
+  }
+  syncPrompt();
+  out.scrollTop = out.scrollHeight;
+}
+
+if (dock) {
+  dock.hidden = false;
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = input.value;
+    input.value = '';
+    if (v.trim()) run(v);
+  });
+
+  input.addEventListener('keydown', e => {
+    const h = shell.state.history;
+    if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && h.length) {
+      e.preventDefault();
+      if (cursor === h.length) draft = input.value;
+      cursor = Math.max(0, Math.min(h.length, cursor + (e.key === 'ArrowUp' ? -1 : 1)));
+      input.value = cursor === h.length ? draft : h[cursor];
+    } else if (e.key === 'Tab' && input.value.trim() && !e.shiftKey) {
+      e.preventDefault();
+      const { line: completed, options } = shell.complete(input.value);
+      input.value = completed;
+      if (options.length) { showOutput(true); line([{ text: options.slice(0, 40).join('  '), tone: 'dim' }]); out.scrollTop = out.scrollHeight; }
+    } else if (e.key === 'Escape') {
+      if (input.value) input.value = '';
+      else { showOutput(false); input.blur(); }
+    } else if (e.key === 'l' && e.ctrlKey) {
+      e.preventDefault();
+      out.replaceChildren();
+    }
+  });
+
+  toggle.addEventListener('click', () => showOutput(out.hidden));
+
+  // Any element with data-cmd runs that command: path labels, lab entries, dock arrows.
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-cmd]');
+    if (!b) return;
+    e.preventDefault();
+    run(b.dataset.cmd);
+  });
+
+  // `/` focuses the terminal from anywhere.
+  addEventListener('keydown', e => {
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) {
+      e.preventDefault();
+      input.focus();
+    }
+  });
+}
+
+// ── scroll ↔ filesystem ──────────────────────────────────────────────────────
+const routeLinks = new Map([...document.querySelectorAll('.route a[data-stop]')].map(a => [a.dataset.stop, a]));
+
+function setStop(stop) {
+  for (const a of routeLinks.values()) a.removeAttribute('aria-current');
+  routeLinks.get(stop.id)?.setAttribute('aria-current', 'step');
+  const p = stop.dataset.path || '~';
+  const dirPath = p.endsWith('.txt') ? p.slice(0, p.lastIndexOf('/')) || '~' : p;
+  const abs = dirPath.replace(/^~/, HOME);
+  if (shell.state.cwd !== abs) { shell.state.prev = shell.state.cwd; shell.state.cwd = abs; }
+  syncPrompt();
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      if (e.intersectionRect.top <= innerHeight * 0.55) setStop(e.target);
+    }
+  }
+}, { rootMargin: '-40% 0px -45% 0px' });
+stops.forEach(s => io.observe(s));
+
+// Reveal anything already on screen at load (and everything when motion is reduced).
+const reveal = new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: 0.08 });
+stops.forEach(s => reveal.observe(s));
+
+// ── launch stage ─────────────────────────────────────────────────────────────
+const stage = $('stage'), stageBody = $('stage-body'), stageTitle = $('stage-title'), stageClose = $('stage-close');
+let stopStage = null, returnFocus = null;
+
+function textStage() {
+  const wrap = document.createElement('div');
+  wrap.className = 'field';
+  wrap.style.position = 'absolute';
+  const a = document.createElement('pre'); a.className = 'field-l';
+  const b = document.createElement('pre'); b.className = 'field-l field-i';
+  wrap.append(a, b);
+  stageBody.append(wrap);
+  let t = 40, raf = 0, last = 0, stopped = false;
+  const cols = Math.ceil(innerWidth / view.cw), rows = Math.ceil(innerHeight / view.ch);
+  const frame = now => {
+    if (stopped) return;
+    if (now - last > 90) { t += reduce ? 0 : 0.09; last = now; const f = renderFrame(cols, rows, t); a.textContent = f.lines; b.textContent = f.index; }
+    if (!reduce) raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+  return () => { stopped = true; cancelAnimationFrame(raf); };
+}
+
+async function openStage(target) {
+  const meta = LAUNCHERS.find(l => l.name === target);
+  if (!meta) return;
+  closeStage(false);
+  returnFocus = document.activeElement;
+  stage.hidden = false;
+  stageTitle.textContent = `${target} — ${meta.label}`;
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', 'Animated contour map. Pointer or arrow keys press a well into the field.');
+  stageBody.append(canvas);
+  let handle = null;
+  try {
+    const { mountShader } = await import('./art/shader.mjs');
+    handle = mountShader(canvas, { reducedMotion: reduce, palette: { ink: '#0b0c0b', line: '#3a413b', index: '#ecebe4', signal: '#ff7a45' } });
+  } catch (err) { console.warn('[meridian] shader failed to load', err); }
+  if (handle) { stopStage = () => handle.stop(); canvas.focus({ preventScroll: true }); return; }
+  canvas.remove();
+  const note = document.createElement('p');
+  note.className = 'stage-note';
+  note.textContent = 'WebGL is not available here, so this is the text version of the same field.';
+  stageBody.append(note);
+  stopStage = textStage();
+  stageClose.focus();
+}
+
+function closeStage(restore = true) {
+  if (stopStage) { stopStage(); stopStage = null; }
+  stageBody.replaceChildren();
+  if (!stage.hidden) {
+    stage.hidden = true;
+    if (restore) (returnFocus && document.contains(returnFocus) ? returnFocus : input).focus({ preventScroll: true });
+  }
+}
+
+stageClose?.addEventListener('click', () => closeStage());
+addEventListener('keydown', e => {
+  if (stage.hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeStage(); }
+  else if (e.key === 'Tab') {
+    const f = [...stage.querySelectorAll('button, canvas[tabindex]')];
+    e.preventDefault();
+    f[(f.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + f.length) % f.length]?.focus();
+  }
+});
+
+// ── boot ─────────────────────────────────────────────────────────────────────
+syncPrompt();
+const initial = new URLSearchParams(location.search).get('run');
+if (initial) run(initial.slice(0, 200));

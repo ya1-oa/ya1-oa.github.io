@@ -2,62 +2,6 @@ PASS  index.html @1280px loads cleanly, no horizontal overflow
 PASS  index.html axe WCAG 2.2 AA (light)
 PASS  index.html axe WCAG 2.2 AA (dark)
 PASS  index.html @360px loads cleanly, no horizontal overflow
-PASS  claimetapp.html @1280px loads cleanly, no horizontal overflow
-PASS  claimetapp.html axe WCAG 2.2 AA (light)
-PASS  claimetapp.html axe WCAG 2.2 AA (dark)
-PASS  claimetapp.html @360px loads cleanly, no horizontal overflow
-PASS  courier-radar.html @1280px loads cleanly, no horizontal overflow
-PASS  courier-radar.html axe WCAG 2.2 AA (light)
-PASS  courier-radar.html axe WCAG 2.2 AA (dark)
-PASS  courier-radar.html @360px loads cleanly, no horizontal overflow
-PASS  bluewayve.html @1280px loads cleanly, no horizontal overflow
-PASS  bluewayve.html axe WCAG 2.2 AA (light)
-PASS  bluewayve.html axe WCAG 2.2 AA (dark)
-PASS  bluewayve.html @360px loads cleanly, no horizontal overflow
-PASS  syntara.html @1280px loads cleanly, no horizontal overflow
-PASS  syntara.html axe WCAG 2.2 AA (light)
-PASS  syntara.html axe WCAG 2.2 AA (dark)
-PASS  syntara.html @360px loads cleanly, no horizontal overflow
-PASS  selah.html @1280px loads cleanly, no horizontal overflow
-PASS  selah.html axe WCAG 2.2 AA (light)
-PASS  selah.html axe WCAG 2.2 AA (dark)
-PASS  selah.html @360px loads cleanly, no horizontal overflow
-PASS  hall.html @1280px loads cleanly, no horizontal overflow
-PASS  hall.html axe WCAG 2.2 AA (light)
-PASS  hall.html axe WCAG 2.2 AA (dark)
-PASS  hall.html @360px loads cleanly, no horizontal overflow
-PASS  opportunity-desk.html @1280px loads cleanly, no horizontal overflow
-PASS  opportunity-desk.html axe WCAG 2.2 AA (light)
-PASS  opportunity-desk.html axe WCAG 2.2 AA (dark)
-PASS  opportunity-desk.html @360px loads cleanly, no horizontal overflow
-PASS  petals-and-peril.html @1280px loads cleanly, no horizontal overflow
-PASS  petals-and-peril.html axe WCAG 2.2 AA (light)
-PASS  petals-and-peril.html axe WCAG 2.2 AA (dark)
-PASS  petals-and-peril.html @360px loads cleanly, no horizontal overflow
-PASS  diaspora.html @1280px loads cleanly, no horizontal overflow
-PASS  diaspora.html axe WCAG 2.2 AA (light)
-PASS  diaspora.html axe WCAG 2.2 AA (dark)
-PASS  diaspora.html @360px loads cleanly, no horizontal overflow
-PASS  aesthetify.html @1280px loads cleanly, no horizontal overflow
-PASS  aesthetify.html axe WCAG 2.2 AA (light)
-PASS  aesthetify.html axe WCAG 2.2 AA (dark)
-PASS  aesthetify.html @360px loads cleanly, no horizontal overflow
-PASS  systems.html @1280px loads cleanly, no horizontal overflow
-PASS  systems.html axe WCAG 2.2 AA (light)
-PASS  systems.html axe WCAG 2.2 AA (dark)
-PASS  systems.html @360px loads cleanly, no horizontal overflow
-PASS  archive.html @1280px loads cleanly, no horizontal overflow
-PASS  archive.html axe WCAG 2.2 AA (light)
-PASS  archive.html axe WCAG 2.2 AA (dark)
-PASS  archive.html @360px loads cleanly, no horizontal overflow
-PASS  research.html @1280px loads cleanly, no horizontal overflow
-PASS  research.html axe WCAG 2.2 AA (light)
-PASS  research.html axe WCAG 2.2 AA (dark)
-PASS  research.html @360px loads cleanly, no horizontal overflow
-PASS  resume.html @1280px loads cleanly, no horizontal overflow
-PASS  resume.html axe WCAG 2.2 AA (light)
-PASS  resume.html axe WCAG 2.2 AA (dark)
-PASS  resume.html @360px loads cleanly, no horizontal overflow
 PASS  journal.html @1280px loads cleanly, no horizontal overflow
 PASS  journal.html axe WCAG 2.2 AA (light)
 PASS  journal.html axe WCAG 2.2 AA (dark)
@@ -70,28 +14,27 @@ PASS  console.html @1280px loads cleanly, no horizontal overflow
 PASS  console.html axe WCAG 2.2 AA (light)
 PASS  console.html axe WCAG 2.2 AA (dark)
 PASS  console.html @360px loads cleanly, no horizontal overflow
-PASS  kernel.html @1280px loads cleanly, no horizontal overflow
-PASS  kernel.html axe WCAG 2.2 AA (light)
-PASS  kernel.html axe WCAG 2.2 AA (dark)
-PASS  kernel.html @360px loads cleanly, no horizontal overflow
 PASS  404.html @1280px loads cleanly, no horizontal overflow
 PASS  404.html axe WCAG 2.2 AA (light)
 PASS  404.html axe WCAG 2.2 AA (dark)
 PASS  404.html @360px loads cleanly, no horizontal overflow
-PASS  no-JS: résumé, proofs, ledger and contact present
-PASS  no-JS: contour artwork is pre-rendered
-PASS  no-JS: kernel explains itself and links to the plain site
-PASS  reduced motion: hero is static, Pause control hidden
-PASS  hero animates and Pause stops it
-PASS  kernel: prompt focused on load
-PASS  kernel: Tab completion + cd + cat work from the keyboard
-PASS  kernel: history recall with arrow keys
-PASS  kernel: typed markup is inert text (no element, no script)
-PASS  kernel: unknown command is reported, not faked
-PASS  kernel: navigator buttons work without typing
-PASS  kernel: launch field opens a WebGL stage; Esc closes it and restores focus
-PASS  kernel: no console errors
-PASS  kernel: ?run= deep link executes
-PASS  kernel: without WebGL, launch field falls back to text
+PASS  no-JS: résumé, work, experience and contact present
+PASS  no-JS: contour field is pre-rendered; terminal stays hidden
+PASS  reduced motion: field is static
+PASS  field changes with scroll
+PASS  "/" focuses the terminal
+PASS  cd scrolls the page to the stop  — top=0
+PASS  prompt shows the stop
+PASS  scrolling changes the working directory
+PASS  next travels to the following stop  — top=0.0625
+PASS  cat prints full notes into the dock
+PASS  history recall
+PASS  typed markup is inert text
+PASS  clicking a lab entry runs it in the terminal
+PASS  launch field opens WebGL; Esc closes and restores focus
+PASS  no console errors during the journey
+PASS  ?run= deep link executes
+PASS  old case-study URL lands on its stop
+PASS  without WebGL, the stage uses the text field
 
-95/95 checks passed
+38/38 checks passed

@@ -1,14 +1,15 @@
 // Virtual filesystem. An immutable in-memory tree; no DOM, no I/O.
 //
-//   dir  node: { type: 'dir',  name, children: { [name]: node } }
-//   file node: { type: 'file', name, content: string, meta?: { href?, launch?, stage?, evidence? } }
+//   dir  node: { type: 'dir',  name, meta?: { anchor? }, children: { [name]: node } }
+//   file node: { type: 'file', name, content: string, meta?: { href?, launch?, anchor?, status? } }
 //
 // Paths are POSIX-like strings. `normalize` never touches the tree, so it can be tested
 // independently of `resolve`.
 
-export const dir = (name, children = []) => ({
+export const dir = (name, children = [], meta = {}) => ({
   type: 'dir',
   name,
+  meta,
   children: Object.fromEntries(children.map(c => [c.name, c]))
 });
 

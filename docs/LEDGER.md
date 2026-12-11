@@ -1,6 +1,6 @@
 # Implementation ledger
 
-Branch: `meridian`. Date: 2026-12-10. Nothing has been merged to `main` or deployed. Your own
+Branch: `meridian`. Date: 2026-12-10. **Update:** the site is now a single-page journey with a docked terminal (see DIRECTION.md); sections below describe the evidence work and still apply. Nothing has been merged to `main` or deployed. Your own
 planning notes say to build on a feature branch and wait for review first.
 
 Status key: **Done** means implemented and checked by the evidence named. **Partial** means
@@ -106,8 +106,8 @@ Raw outputs are in `docs/evidence/`.
 | Suite | Result | Command |
 |---|---|---|
 | Generated pages match manifest | 22 files up to date | `node tools/build.mjs --check` |
-| Unit, manifest, site, simulation tests | **52/52 pass** | `node --test tests/*.test.mjs` |
-| Browser acceptance + axe-core WCAG 2.2 AA (light and dark) | **95/95 pass** | `AXE=… python3 tools/browser-check.py` |
+| Unit, manifest, site, simulation tests | **50/50 pass** | `node --test tests/*.test.mjs` |
+| Browser acceptance + axe-core WCAG 2.2 AA (light and dark) | **38/38 pass** | `AXE=… python3 tools/browser-check.py` |
 | Courier Radar (external evidence) | 39/40 (known failure) | `node --test tests/*.test.js` in that repo |
 
 The browser run covers:

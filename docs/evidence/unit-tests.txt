@@ -6,24 +6,22 @@
 ✔ glyphFor draws the tangent, perpendicular to the gradient (screen y down)
 ✔ wells stay inside the frame and the field is finite
 ✔ slugs are unique and URL-safe
-✔ every entry has a known stage and evidence level
-✔ engineering projects carry an evidence note, stack and limits
-✔ "public" evidence means a public source is actually linked
-✔ "inspected" evidence names the date it was inspected
-✔ unrecovered entries do not describe invented detail
-✔ archive covers every requested research entry
-✔ sources are absolute https URLs or site-relative pages
+✔ every project has a status, domain, summary and stack; provenance is recorded
+✔ featured projects are ordered 1..n with three highlights; the rest have a one-liner
+✔ archive covers every requested entry; unpublished ones are hidden, not invented
+✔ sources are https URLs or site-relative pages
 ✔ no markup in manifest prose
 ✔ privacy tripwire: no private planning details in the manifest
 ✔ tokenize handles quotes, escapes and whitespace
 ✔ splitSequence splits on ; outside quotes only
 ✔ parseFlags separates combined flags and honours --
 ✔ starts at home; cd, pwd, cd - and cd ~ work
-✔ ls lists every project file, and -l shows stage and evidence
-✔ cat prints project files generated from the manifest
-✔ tree, projects, research, resume, contact, services, help
+✔ the filesystem mirrors the page: featured work as directories, the rest in the lab
+✔ cat prints every project from the manifest
+✔ moving through the filesystem moves the page
+✔ tree, projects, research, services, help
 ✔ narrow terminals get a stacked projects layout
-✔ launch and open produce effects instead of doing anything themselves
+✔ launch, open and exit produce effects instead of acting directly
 ✔ grep searches content case-insensitively
 ✔ unknown commands, pipes and redirection are refused
 ✔ hostile input never becomes a link or markup
@@ -34,27 +32,27 @@
 ✔ a passing run exists and is reported as passed
 ✔ missing a criterion holds the run; result is empty before five turns
 ✔ extra turns and unknown actions are ignored
-✔ committed pages match the generator (run node tools/build.mjs if this fails)
-✔ every page has lang, title, description, one h1, a main landmark and a skip link
+✔ committed files match the generator (run node tools/build.mjs if this fails)
+✔ pages have lang, title, description, viewport, one h1, main and a skip link
 ✔ no external scripts, stylesheets or fonts
-✔ images and diagrams have text alternatives; buttons have names
 ✔ internal links and anchors resolve
-✔ every project and archive entry is reachable from the plain site
-✔ the home page puts résumé, proofs and contact up front, and works without JS
-✔ preserved assets and legacy URLs still exist
-✔ privacy tripwire: generated pages contain no private planning details
-✔ privacy tripwire: documentation and source contain no private planning details
+✔ the journey: every stop exists in order with its filesystem path
+✔ the home page leads with résumé and contact, and works without JS
+✔ every command button carries a command; every diagram is focusable and labelled
+✔ old URLs forward to the matching stop
+✔ preserved files still exist
+✔ privacy tripwire: generated pages, docs and source contain no private planning details
 ✔ normalize resolves relative, absolute, ~, . and ..
 ✔ normalize never climbs above root
 ✔ resolve finds nodes and rejects missing or file-traversing paths
 ✔ resolve does not follow prototype keys
 ✔ list puts directories first, sorts names and hides dotfiles by default
 ✔ treeLines draws connectors and walkFiles/countNodes agree
-ℹ tests 52
+ℹ tests 50
 ℹ suites 0
-ℹ pass 52
+ℹ pass 50
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 411.801292
+ℹ duration_ms 411.740831

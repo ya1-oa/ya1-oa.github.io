@@ -31,7 +31,10 @@ const pad = (s, n) => { const t = String(s ?? ''); return t.length >= n ? t + ' 
 const narrow = ctx => (ctx.state.columns ?? 120) < 72;
 
 export function createCommands(m) {
-  const { SITE, PROJECTS, ARCHIVE, EXPERIENCE, SERVICES } = m;
+  const { SITE, PROJECTS, EXPERIENCE, SERVICES } = m;
+  const ARCHIVE = m.ARCHIVE.filter(a => !a.hidden);
+  const featured = PROJECTS.filter(p => p.featured).sort((a, b) => a.featured - b.featured);
+  const others = PROJECTS.filter(p => !p.featured);
 
   const commands = [
     {
@@ -56,7 +59,7 @@ export function createCommands(m) {
     },
     {
       name: 'ls', summary: 'list a directory', usage: 'ls [-l] [-a] [path…]',
-      detail: ['-l shows each project’s stage and evidence level.', '-a includes hidden entries.'],
+      detail: ['-l shows status.', '-a shows hidden entries.'],
       run(args, ctx) {
         const { flags, rest } = parseFlags(args);
         const targets = rest.length ? rest : ['.'];
@@ -74,7 +77,7 @@ export function createCommands(m) {
               ? { text: k.name + '/', cmd: `cd ${p}; ls`, tone: 'dir' }
               : { text: k.name, cmd: k.meta?.launch ? `launch ${k.meta.launch}` : `cat ${p}` };
             if (flags.has('l')) {
-              const meta = k.type === 'dir' ? `${pad('d', 2)}${pad('', 12)}${pad('', 13)}` : `${pad('-', 2)}${pad(k.meta?.stage ?? '', 12)}${pad(k.meta?.evidence ?? '', 13)}`;
+              const meta = `${pad(k.type === 'dir' ? 'd' : '-', 2)}${pad(k.meta?.status ?? '', 20)}`;
               ctx.print({ text: meta, tone: 'dim' }, name);
             } else ctx.print(name);
           }
@@ -92,6 +95,7 @@ export function createCommands(m) {
         if (node.type !== 'dir') return ctx.error(`cd: ${args[0]}: not a directory. Try: cat ${args[0]}`);
         ctx.state.prev = ctx.state.cwd;
         ctx.state.cwd = abs;
+        if (node.meta?.anchor) ctx.effect({ type: 'goto', anchor: node.meta.anchor });
       }
     },
     {
@@ -109,6 +113,7 @@ export function createCommands(m) {
           for (const line of node.content.replace(/\n$/, '').split('\n')) ctx.print(...linkify(line, toneFor(line)));
           if (node.meta?.launch) ctx.print({ text: '→ ', tone: 'dim' }, { text: `launch ${node.meta.launch}`, cmd: `launch ${node.meta.launch}` });
           else if (node.meta?.href) ctx.print({ text: '→ ', tone: 'dim' }, { text: `open ${node.meta.href}`, href: node.meta.href });
+          if (node.meta?.anchor && args.length === 1) ctx.effect({ type: 'goto', anchor: node.meta.anchor });
         }
       }
     },
@@ -130,39 +135,20 @@ export function createCommands(m) {
       }
     },
     {
-      name: 'projects', summary: 'the engineering ledger, optionally by stage', usage: 'projects [stage]',
-      detail: [`Stages: ${Object.keys(m.STAGES).join(', ')}.`],
-      run(args, ctx) {
-        const stage = args[0];
-        if (stage && !Object.hasOwn(m.STAGES, stage)) return ctx.error(`projects: unknown stage "${stage}". Stages: ${Object.keys(m.STAGES).join(', ')}`);
-        const rows = PROJECTS.filter(p => !stage || p.stage === stage);
-        if (narrow(ctx)) {
-          for (const p of rows) {
-            ctx.print({ text: p.title, cmd: `cat ${ctx.home}/work/${p.slug}.md`, tone: 'accent' });
-            ctx.print({ text: `  ${p.stage} · ${p.evidence} · ${p.domain}`, tone: 'dim' });
-          }
-        } else {
-          ctx.print({ text: `${pad('PROJECT', 29)}${pad('STAGE', 12)}${pad('EVIDENCE', 12)}DOMAIN`, tone: 'dim' });
-          for (const p of rows) {
-            ctx.print({ text: pad(p.title, 29), cmd: `cat ${ctx.home}/work/${p.slug}.md`, tone: 'accent' }, `${pad(p.stage, 12)}${pad(p.evidence, 12)}${p.domain}`);
-          }
-        }
-        ctx.print({ text: `${rows.length} of ${PROJECTS.length}. Definitions: `, tone: 'dim' }, { text: 'cat /etc/evidence', cmd: 'cat /etc/evidence' });
+      name: 'projects', aliases: ['work'], summary: 'every project, with status', usage: 'projects',
+      run(_, ctx) {
+        const row = (p, cmd) => narrow(ctx)
+          ? [[{ text: p.title, cmd, tone: 'accent' }], [{ text: `  ${p.status} · ${p.domain}`, tone: 'dim' }]]
+          : [[{ text: pad(p.title, 24), cmd, tone: 'accent' }, { text: pad(p.status, 20), tone: 'dim' }, p.domain]];
+        for (const p of featured) row(p, `cd ~/work/${p.slug}`).forEach(l => ctx.print(...l));
+        ctx.print('');
+        for (const p of others) row(p, `cat ~/lab/${p.slug}.md`).forEach(l => ctx.print(...l));
       }
     },
     {
-      name: 'research', summary: 'the research and creative archive', usage: 'research',
+      name: 'research', summary: 'games, fiction and research', usage: 'research',
       run(_, ctx) {
-        if (narrow(ctx)) {
-          for (const a of ARCHIVE) {
-            ctx.print({ text: a.title, cmd: `cat ${ctx.home}/research/${a.slug}.md`, tone: 'accent' });
-            ctx.print({ text: `  ${a.stage} · ${a.evidence} · ${a.domain}`, tone: 'dim' });
-          }
-        } else {
-          ctx.print({ text: `${pad('ENTRY', 14)}${pad('STAGE', 11)}${pad('EVIDENCE', 13)}DOMAIN`, tone: 'dim' });
-          for (const a of ARCHIVE) ctx.print({ text: pad(a.title, 14), cmd: `cat ${ctx.home}/research/${a.slug}.md`, tone: 'accent' }, `${pad(a.stage, 11)}${pad(a.evidence, 13)}${a.domain}`);
-        }
-        ctx.print({ text: 'Premise-level descriptions only. "unrecovered" means only the name is on record.', tone: 'dim' });
+        for (const a of ARCHIVE) ctx.print({ text: pad(a.title, 14), cmd: `cat ~/.research/${a.slug}.md`, tone: 'accent' }, { text: pad(a.status, 13), tone: 'dim' }, a.domain);
       }
     },
     {
@@ -172,7 +158,8 @@ export function createCommands(m) {
         ctx.print({ text: SITE.since, tone: 'dim' });
         for (const e of EXPERIENCE) ctx.print(pad(e.period, 24), { text: `${e.org}`, tone: 'accent' }, ` · ${e.title}`);
         ctx.print('');
-        ctx.print('Full text: ', { text: 'cat ~/resume.txt', cmd: 'cat ~/resume.txt' }, '   PDF: ', { text: SITE.resumePdf, href: SITE.resumePdf }, '   HTML: ', { text: 'resume.html', href: 'resume.html' });
+        ctx.print('Full text: ', { text: 'cat ~/resume.txt', cmd: 'cat ~/resume.txt' }, '   PDF: ', { text: SITE.resumePdf, href: SITE.resumePdf });
+        ctx.effect({ type: 'goto', anchor: 'experience' });
       }
     },
     {
@@ -181,7 +168,8 @@ export function createCommands(m) {
         ctx.print(pad('email', 8), { text: SITE.email, href: `mailto:${SITE.email}` });
         ctx.print(pad('github', 8), { text: SITE.github.replace('https://', ''), href: SITE.github });
         ctx.print(pad('résumé', 8), { text: SITE.resumePdf, href: SITE.resumePdf });
-        ctx.print({ text: 'Available for senior engineering roles and scoped contract work.', tone: 'dim' });
+        ctx.print({ text: 'Open to senior engineering roles and scoped contract work.', tone: 'dim' });
+        ctx.effect({ type: 'goto', anchor: 'contact' });
       }
     },
     {
@@ -192,7 +180,7 @@ export function createCommands(m) {
       }
     },
     {
-      name: 'launch', summary: 'open an interactive piece', usage: 'launch [field | contour | asi-console]',
+      name: 'launch', summary: 'open an interactive piece', usage: 'launch [field | asi-console]',
       run(args, ctx) {
         if (!args[0]) {
           for (const l of LAUNCHERS) ctx.print({ text: pad(l.name, 13), cmd: `launch ${l.name}`, tone: 'accent' }, l.label);
@@ -213,7 +201,8 @@ export function createCommands(m) {
         const node = ctx.lookup(args[0]);
         if (!node) return ctx.error(`open: ${args[0]}: no such file`);
         if (node.meta?.launch && !node.meta?.href) return ctx.effect({ type: 'launch', target: node.meta.launch });
-        if (!node.meta?.href) return ctx.error(`open: ${args[0]} has no page. Try: cat ${args[0]}`);
+        if (node.meta?.anchor) return ctx.effect({ type: 'goto', anchor: node.meta.anchor });
+        if (!node.meta?.href) return ctx.error(`open: ${args[0]} has nothing to open. Try: cat ${args[0]}`);
         ctx.print({ text: `Opening ${node.meta.href}…`, tone: 'dim' });
         ctx.effect({ type: 'navigate', href: node.meta.href });
       }
@@ -257,7 +246,7 @@ export function createCommands(m) {
       name: 'uname', summary: 'what this system actually is', usage: 'uname [-a]',
       run(_, ctx) {
         ctx.print(`Meridian ${SITE.version} — a virtual filesystem and command interpreter written in plain JavaScript.`);
-        ctx.print({ text: `No server, no network calls, no code execution. Generated from data/manifest.mjs (evidence reviewed ${SITE.reviewed}).`, tone: 'dim' });
+        ctx.print({ text: 'No server, no network calls, no code execution. The filesystem is generated from the same data as the page.', tone: 'dim' });
         ctx.print({ text: 'Source: ', tone: 'dim' }, { text: 'github.com/ya1-oa/ya1-oa.github.io', href: 'https://github.com/ya1-oa/ya1-oa.github.io' });
       }
     },
@@ -266,8 +255,16 @@ export function createCommands(m) {
       run(_, ctx) { ctx.effect({ type: 'clear' }); }
     },
     {
-      name: 'exit', aliases: ['logout', 'quit'], summary: 'return to the plain portfolio', usage: 'exit',
-      run(_, ctx) { ctx.effect({ type: 'navigate', href: 'index.html' }); }
+      name: 'next', summary: 'travel to the next stop', usage: 'next',
+      run(_, ctx) { ctx.effect({ type: 'step', by: 1 }); }
+    },
+    {
+      name: 'prev', aliases: ['back'], summary: 'travel to the previous stop', usage: 'prev',
+      run(_, ctx) { ctx.effect({ type: 'step', by: -1 }); }
+    },
+    {
+      name: 'exit', aliases: ['logout', 'quit'], summary: 'close the terminal', usage: 'exit',
+      run(_, ctx) { ctx.effect({ type: 'close' }); }
     }
   ];
   return commands;

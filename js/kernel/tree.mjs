@@ -1,113 +1,88 @@
-// Builds the virtual filesystem from the manifest. The kernel never holds a fact the
-// manifest does not, and the static pages are generated from the same data.
+// Builds the virtual filesystem from the manifest. Its layout mirrors the page: every
+// stop on the journey is a directory or file with an `anchor`, so moving through the
+// filesystem moves through the page, and scrolling the page moves the working directory.
 
 import { dir, file } from './vfs.mjs';
 
 export const HOME = '/home/yakir';
 
 export const LAUNCHERS = [
-  { name: 'field', label: 'Contour field, drawn by a WebGL shader. Move the pointer to press a well into it.' },
-  { name: 'contour', label: 'The same field, drawn in text. Works everywhere.' },
-  { name: 'asi-console', label: 'ASI Console, the playable prototype from The Hall.', href: 'console.html' }
+  { name: 'field', label: 'The contour field on the GPU. Move the pointer through it.' },
+  { name: 'asi-console', label: 'ASI Console, a five-turn simulation from The Hall.', href: 'console.html' }
 ];
 
 const rule = s => '─'.repeat(Math.min(64, s.length));
+const header = title => `${title.toUpperCase()}\n${rule(title)}`;
+const kv = rows => {
+  const rs = rows.filter(([, v]) => v);
+  const w = Math.max(...rs.map(([k]) => k.length));
+  return rs.map(([k, v]) => `${k.padEnd(w)}  ${v}`).join('\n');
+};
 
-function header(title) {
-  return `${title.toUpperCase()}\n${rule(title)}`;
-}
-
-function kv(rows) {
-  const width = Math.max(...rows.map(([k]) => k.length));
-  return rows.filter(([, v]) => v).map(([k, v]) => `${k.padEnd(width)}  ${v}`).join('\n');
-}
-
-export function projectText(p, m) {
+export function projectText(p) {
   const parts = [
     header(p.title),
-    kv([
-      ['stage', `${p.stage} — ${m.STAGES[p.stage]}`],
-      ['evidence', `${p.evidence} — ${p.evidenceNote ?? m.EVIDENCE[p.evidence]}`],
-      ['domain', p.domain],
-      ['role', p.role],
-      ['period', p.period],
-      ['stack', (p.stack ?? []).join(' · ')]
-    ]),
+    kv([['status', p.status], ['role', p.role], ['period', p.period], ['stack', (p.stack ?? []).join(' · ')]]),
     p.summary
   ];
+  if (p.highlights) parts.push(p.highlights.map(h => `- ${h}`).join('\n'));
   for (const s of p.sections ?? []) parts.push(`## ${s.h}\n${s.p.join('\n\n')}`);
-  if (p.diagram) parts.push(`## Diagram\n${p.diagram.label}\n\n${p.diagram.text.join('\n')}`);
-  if (p.sources?.length) parts.push(`## Sources\n${p.sources.map(s => `- ${s.label}: ${s.href}`).join('\n')}`);
-  if (p.limits?.length) parts.push(`## What this does not claim\n${p.limits.map(l => `- ${l}`).join('\n')}`);
-  if (p.page) parts.push(`Case study: ${p.slug}.html`);
+  if (p.diagram) parts.push(`## Diagram\n${p.diagram.text.join('\n')}`);
+  if (p.sources?.length) parts.push(`## Links\n${p.sources.map(s => `- ${s.label}: ${s.href}`).join('\n')}`);
   return parts.join('\n\n') + '\n';
 }
 
 export function resumeText(m) {
   const { SITE, EXPERIENCE, SKILLS } = m;
-  const parts = [
-    `${SITE.name.toUpperCase()}\n${SITE.role} · ${SITE.location}\n${SITE.email} · ${SITE.origin.replace('https://', '')} · github.com/ya1-oa`,
+  return [
+    `${SITE.name.toUpperCase()}\n${SITE.role} · ${SITE.location}\n${SITE.email} · github.com/ya1-oa`,
     SITE.since,
-    '## Experience',
     ...EXPERIENCE.map(e => `${e.org} | ${e.title} | ${e.period}\n${e.points.map(p => `- ${p}`).join('\n')}`),
-    '## Technical skills',
-    SKILLS.join(', '),
-    `PDF: ${SITE.resumePdf}\nHTML: resume.html`
-  ];
-  return parts.join('\n\n') + '\n';
+    `Skills: ${SKILLS.join(', ')}`,
+    `PDF: ${SITE.resumePdf}`
+  ].join('\n\n') + '\n';
 }
 
 export function buildTree(m, commandNames = []) {
-  const { SITE, PROJECTS, ARCHIVE, SERVICES, WRITING, STAGES, EVIDENCE } = m;
+  const { SITE, PROJECTS, ARCHIVE, SERVICES, WRITING, EXPERIENCE } = m;
+  const featured = PROJECTS.filter(p => p.featured).sort((a, b) => a.featured - b.featured);
+  const others = PROJECTS.filter(p => !p.featured);
 
-  const work = PROJECTS.map(p => file(`${p.slug}.md`, projectText(p, m), {
-    href: p.page ? `${p.slug}.html` : `archive.html#${p.slug}`,
-    stage: p.stage, evidence: p.evidence, title: p.title
-  }));
+  const work = featured.map(p => dir(p.slug, [
+    file('README.md', projectText(p), { anchor: p.slug }),
+    ...(p.sources?.length ? [file('links.txt', p.sources.map(s => `${s.label}\n  ${s.href}`).join('\n') + '\n')] : [])
+  ], { anchor: p.slug }));
 
-  const research = ARCHIVE.map(a => file(`${a.slug}.md`,
-    `${header(a.title)}\n${kv([['stage', `${a.stage} — ${STAGES[a.stage]}`], ['evidence', `${a.evidence} — ${EVIDENCE[a.evidence]}`], ['domain', a.domain]])}\n\n${a.summary}\n`,
-    { href: `research.html#${a.slug}`, stage: a.stage, evidence: a.evidence, title: a.title }));
+  const lab = [
+    ...others.map(p => file(`${p.slug}.md`, projectText(p), { anchor: 'lab', status: p.status })),
+    ...LAUNCHERS.map(l => file(l.name, `${l.label}\n\nRun: launch ${l.name}\n`, { launch: l.name, href: l.href }))
+  ];
 
-  const writing = WRITING.map((w, i) => file(`${String(i + 1).padStart(2, '0')}-${w.href.replace(/^.*\//, '').replace(/\.html$/, '')}.md`,
-    `${header(w.title)}\n${kv([['topic', w.topic], ['date', w.date], ['read', w.href]])}\n`, { href: w.href, title: w.title }));
+  const research = ARCHIVE.filter(a => !a.hidden).map(a =>
+    file(`${a.slug}.md`, `${header(a.title)}\n${kv([['status', a.status], ['kind', a.domain]])}\n\n${a.summary}\n`));
 
-  const lab = LAUNCHERS.map(l => file(l.name, `${l.label}\n\nRun: launch ${l.name}\n`, { launch: l.name, href: l.href }));
+  const writing = WRITING.map(w =>
+    file(`${w.href.replace(/^.*\//, '').replace(/\.html$/, '')}.md`, `${header(w.title)}\n${w.topic}\n\nRead: ${w.href}\n`, { href: w.href }));
 
-  const services = SERVICES.map(s => `## ${s.title}\n${s.body}`).join('\n\n');
-
-  const readme = [
-    header('Meridian'),
-    `This is a virtual filesystem generated from the same manifest as the plain portfolio at ${SITE.origin}/.`,
-    'Nothing here runs on a server. Every file is plain text built in your browser; commands only read it.',
-    'Start with:  ls   cat work/claimetapp.md   projects   research   resume   contact   launch field',
-    `Evidence in this tree was last reviewed on ${SITE.reviewed}. Each project states its stage and evidence level; run \`cat /etc/evidence\` for the definitions.`
-  ].join('\n\n') + '\n';
-
-  const evidence = [
-    header('Stages'),
-    kv(Object.entries(STAGES)),
-    header('Evidence levels'),
-    kv(Object.entries(EVIDENCE))
-  ].join('\n\n') + '\n';
+  const about = `${header(SITE.name)}\n${SITE.role} · ${SITE.location}\n\n${SITE.intro}\n\n${SITE.lead}\n`;
+  const experience = `${header('Experience')}\n${EXPERIENCE.map(e => `${e.period.padEnd(24)}${e.org} — ${e.title}`).join('\n')}\n\nFull text: cat ~/resume.txt\n`;
+  const contact = `${header('Contact')}\nemail   ${SITE.email}\ngithub  ${SITE.github}\nresume  ${SITE.resumePdf}\n\nOpen to senior engineering roles and scoped contract work. ${SITE.location} or remote.\n`;
 
   return dir('', [
-    dir('bin', commandNames.map(n => file(n, `${n}: built-in command. Run \`help ${n}\`.\n`))),
-    dir('etc', [
-      file('motd', `Meridian ${SITE.version} — ${SITE.name}, ${SITE.role.toLowerCase()}, ${SITE.location}.\n`),
-      file('evidence', evidence)
-    ]),
+    dir('bin', commandNames.map(n => file(n, `${n}: built-in. Run \`help ${n}\`.\n`))),
+    dir('etc', [file('motd', `Meridian ${SITE.version} — ${SITE.name}.\n`)]),
     dir('home', [
       dir('yakir', [
-        file('README', readme),
-        file('resume.txt', resumeText(m), { href: 'resume.html' }),
-        file('contact.txt', `${header('Contact')}\nemail   ${SITE.email}\ngithub  ${SITE.github}\n\nAvailable for senior engineering roles and scoped contract work. ${SITE.location} or remote.\n`),
-        file('services.txt', `${header('Contract services')}\n${services}\n`, { href: 'index.html#services' }),
-        dir('work', work),
-        dir('research', research),
+        file('about.txt', about, { anchor: 'about' }),
+        dir('work', work, { anchor: 'work' }),
+        dir('lab', lab, { anchor: 'lab' }),
+        file('experience.txt', experience, { anchor: 'experience' }),
+        file('resume.txt', resumeText(m), { href: SITE.resumePdf }),
+        file('contact.txt', contact, { anchor: 'contact' }),
+        file('services.txt', `${header('Contract services')}\n${SERVICES.map(s => `## ${s.title}\n${s.body}`).join('\n\n')}\n`, { anchor: 'contact' }),
         dir('writing', writing),
-        dir('lab', lab)
-      ])
+        dir('.research', research)
+      ], { anchor: 'top' })
     ])
   ]);
 }

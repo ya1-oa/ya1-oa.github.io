@@ -37,48 +37,60 @@ test('starts at home; cd, pwd, cd - and cd ~ work', () => {
   sh.exec('cd /etc'); sh.exec('cd -');
   assert.equal(sh.state.cwd, `${HOME}/work`);
   sh.exec('cd'); assert.equal(sh.state.cwd, HOME);
-  assert.match(text(sh.exec('cd README')), /not a directory/);
+  assert.match(text(sh.exec('cd about.txt')), /not a directory/);
   assert.match(text(sh.exec('cd /nowhere')), /no such directory/);
   assert.equal(sh.state.cwd, HOME);
 });
 
-test('ls lists every project file, and -l shows stage and evidence', () => {
+const featured = M.PROJECTS.filter(p => p.featured);
+const others = M.PROJECTS.filter(p => !p.featured);
+
+test('the filesystem mirrors the page: featured work as directories, the rest in the lab', () => {
   const sh = fresh();
-  const out = text(sh.exec('ls -l work'));
-  for (const p of M.PROJECTS) {
-    assert.match(out, new RegExp(`${p.stage}\\s+${p.evidence}\\s+${p.slug}\\.md`));
-  }
+  const work = text(sh.exec('ls ~/work'));
+  for (const p of featured) assert.match(work, new RegExp(`^${p.slug}/$`, 'm'));
+  const lab = text(sh.exec('ls -l ~/lab'));
+  for (const p of others) assert.ok(lab.includes(`${p.slug}.md`) && lab.includes(p.status), p.slug);
   assert.match(text(sh.exec('ls nope')), /no such file or directory/);
+  assert.match(text(sh.exec('ls -a ~')), /\.research\//);
 });
 
-test('cat prints project files generated from the manifest', () => {
+test('cat prints every project from the manifest', () => {
   const sh = fresh();
-  for (const p of M.PROJECTS) {
-    const out = text(sh.exec(`cat ~/work/${p.slug}.md`));
+  for (const p of featured) {
+    const out = text(sh.exec(`cat ~/work/${p.slug}/README.md`));
     assert.ok(out.startsWith(p.title.toUpperCase()), p.slug);
     assert.ok(out.includes(p.summary), `${p.slug} summary`);
-    for (const l of p.limits ?? []) assert.ok(out.includes(l), `${p.slug} limit`);
+    for (const h of p.highlights) assert.ok(out.includes(h), `${p.slug} highlight`);
   }
+  for (const p of others) assert.ok(text(sh.exec(`cat ~/lab/${p.slug}.md`)).includes(p.summary), p.slug);
   assert.match(text(sh.exec('cat work')), /is a directory/);
   assert.match(text(sh.exec('cat')), /which file/);
 });
 
-test('tree, projects, research, resume, contact, services, help', () => {
+test('moving through the filesystem moves the page', () => {
+  const sh = fresh();
+  assert.deepEqual(sh.exec('cd work/claimetapp').effects, [{ type: 'goto', anchor: 'claimetapp' }]);
+  assert.deepEqual(sh.exec('cd ~/lab').effects, [{ type: 'goto', anchor: 'lab' }]);
+  assert.deepEqual(sh.exec('cat ~/about.txt').effects, [{ type: 'goto', anchor: 'about' }]);
+  assert.deepEqual(sh.exec('next').effects, [{ type: 'step', by: 1 }]);
+  assert.deepEqual(sh.exec('prev').effects, [{ type: 'step', by: -1 }]);
+  assert.deepEqual(sh.exec('contact').effects, [{ type: 'goto', anchor: 'contact' }]);
+  assert.deepEqual(sh.exec('resume').effects, [{ type: 'goto', anchor: 'experience' }]);
+});
+
+test('tree, projects, research, services, help', () => {
   const sh = fresh();
   assert.match(text(sh.exec('tree')), /\d+ directories, \d+ files/);
-  assert.match(text(sh.exec('projects')), new RegExp(`${M.PROJECTS.length} of ${M.PROJECTS.length}`));
-  const proto = M.PROJECTS.filter(p => p.stage === 'prototype').length;
-  assert.match(text(sh.exec('projects prototype')), new RegExp(`${proto} of`));
-  assert.match(text(sh.exec('projects bogus')), /unknown stage/);
+  const pr = text(sh.exec('projects'));
+  for (const p of M.PROJECTS) assert.ok(pr.includes(p.title), p.title);
   const r = text(sh.exec('research'));
-  for (const a of M.ARCHIVE) assert.ok(r.includes(a.title), a.title);
-  assert.match(text(sh.exec('resume')), /All Phase Consulting/);
-  assert.match(text(sh.exec('contact')), new RegExp(M.SITE.email.replace('.', '\\.')));
+  for (const a of M.ARCHIVE.filter(a => !a.hidden)) assert.ok(r.includes(a.title), a.title);
+  for (const a of M.ARCHIVE.filter(a => a.hidden)) assert.ok(!r.includes(a.title), `${a.title} should stay hidden`);
   assert.match(text(sh.exec('services')), /Workflow reliability audit/);
   const help = text(sh.exec('help'));
-  for (const c of ['help', 'ls', 'cd', 'cat', 'tree', 'projects', 'resume', 'research', 'contact', 'launch']) assert.match(help, new RegExp(`^${c}\\b`, 'm'));
+  for (const c of ['help', 'ls', 'cd', 'cat', 'tree', 'projects', 'resume', 'research', 'contact', 'launch', 'next']) assert.match(help, new RegExp(`^${c}\\b`, 'm'));
   assert.match(text(sh.exec('help ls')), /ls \[-l\]/);
-  assert.match(text(sh.exec('man cat')), /cat <file/);
 });
 
 test('narrow terminals get a stacked projects layout', () => {
@@ -86,24 +98,23 @@ test('narrow terminals get a stacked projects layout', () => {
   sh.state.columns = 40;
   const out = text(sh.exec('projects'));
   assert.match(out, /^ClaimetApp$/m);
-  assert.match(out, /^ {2}production · inspected · Claims operations$/m);
+  assert.match(out, /^ {2}In production · Claims operations$/m);
 });
 
-test('launch and open produce effects instead of doing anything themselves', () => {
+test('launch, open and exit produce effects instead of acting directly', () => {
   const sh = fresh();
   assert.deepEqual(sh.exec('launch field').effects, [{ type: 'launch', target: 'field' }]);
   assert.deepEqual(sh.exec('launch asi-console').effects, [{ type: 'navigate', href: 'console.html' }]);
   assert.match(text(sh.exec('launch rm')), /nothing called/);
-  assert.deepEqual(sh.exec('open work/claimetapp.md').effects, [{ type: 'navigate', href: 'claimetapp.html' }]);
-  assert.deepEqual(sh.exec('open work/breach-lab.md').effects, [{ type: 'navigate', href: 'archive.html#breach-lab' }]);
-  assert.deepEqual(sh.exec('exit').effects, [{ type: 'navigate', href: 'index.html' }]);
+  assert.deepEqual(sh.exec('open work/claimetapp').effects, [{ type: 'goto', anchor: 'claimetapp' }]);
+  assert.deepEqual(sh.exec('open lab/breach-lab.md').effects, [{ type: 'goto', anchor: 'lab' }]);
+  assert.deepEqual(sh.exec('exit').effects, [{ type: 'close' }]);
   assert.deepEqual(sh.exec('clear').effects, [{ type: 'clear' }]);
 });
 
 test('grep searches content case-insensitively', () => {
   const sh = fresh();
-  const out = text(sh.exec('grep DELTA'));
-  assert.match(out, /work\/claimetapp\.md:\d+/);
+  assert.match(text(sh.exec('grep DELTA')), /work\/claimetapp\/README\.md:\d+/);
   assert.match(text(sh.exec('grep zzzz-not-there')), /no matches/);
 });
 
@@ -119,7 +130,7 @@ test('hostile input never becomes a link or markup', () => {
   const allowed = new Set();
   const collect = r => r.lines.flat().filter(s => s.href).map(s => s.href);
   // hrefs that legitimately exist in the tree
-  for (const p of M.PROJECTS) for (const l of collect(sh.exec(`cat ~/work/${p.slug}.md`))) allowed.add(l);
+  for (const p of M.PROJECTS) for (const l of collect(sh.exec(p.featured ? `cat ~/work/${p.slug}/README.md` : `cat ~/lab/${p.slug}.md`))) allowed.add(l);
   const hostile = ['echo <img src=x onerror=alert(1)>', 'echo javascript:alert(1)', 'cat "<script>"', 'echo https://evil.example', 'cd "javascript:"', '<svg onload=alert(1)>', 'grep "<b>"'];
   for (const h of hostile) {
     const r = sh.exec(h);
@@ -141,8 +152,10 @@ test('tab completion completes commands and paths', () => {
   const sh = fresh();
   assert.equal(sh.complete('tr').line, 'tree ');
   assert.deepEqual(sh.complete('c').options, ['cat', 'cd', 'clear', 'contact']);
+  assert.equal(sh.complete('ne').line, 'next ');
   assert.equal(sh.complete('cat wo').line, 'cat work/');
-  assert.equal(sh.complete('cat work/clai').line, 'cat work/claimetapp.md ');
+  assert.equal(sh.complete('cat work/clai').line, 'cat work/claimetapp/');
+  assert.equal(sh.complete('cat work/claimetapp/R').line, 'cat work/claimetapp/README.md ');
   assert.equal(sh.complete('cd /e').line, 'cd /etc/');
   assert.equal(sh.complete('ls zz').line, 'ls zz');
 });

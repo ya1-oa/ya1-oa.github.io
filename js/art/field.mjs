@@ -84,7 +84,7 @@ function cellHash(c, r) {
  * @returns {{ lines: string, index: string }} two equally sized text layers: regular
  *   contours with stipple shading, and index contours. They are meant to be stacked.
  */
-export function renderFrame(cols, rows, t, { seed = 7, extraWells = [] } = {}) {
+export function renderFrame(cols, rows, t, { seed = 7, extraWells = [], levels = LEVELS } = {}) {
   cols = Math.max(1, cols | 0);
   rows = Math.max(1, rows | 0);
   const aspect = (cols * CHAR_ASPECT) / rows;
@@ -102,13 +102,13 @@ export function renderFrame(cols, rows, t, { seed = 7, extraWells = [] } = {}) {
       const f = sample(x, y, t, placed);
       const gx = (sample(x + h, y, t, placed) - sample(x - h, y, t, placed)) / (2 * h);
       const gy = (sample(x, y + h, t, placed) - sample(x, y - h, t, placed)) / (2 * h);
-      const v = f * LEVELS;
+      const v = f * levels;
       const k = Math.round(v);
       const g2 = Math.hypot(gx, gy);
       // Distance (field units) from the cell centre to the nearest iso-line, compared with
       // half the cell's extent along the gradient. Cells are 0.6 as wide as they are tall,
       // so a fixed threshold would draw steep lines two glyphs thick.
-      const dist = g2 > 1e-6 ? Math.abs(v - k) / (g2 * LEVELS) : Infinity;
+      const dist = g2 > 1e-6 ? Math.abs(v - k) / (g2 * levels) : Infinity;
       const half = 0.5 * (Math.abs(gx / g2) * cell * CHAR_ASPECT + Math.abs(gy / g2) * cell);
       if (dist < half) {
         const heavy = ((k % INDEX) + INDEX) % INDEX === 0;

@@ -14,10 +14,7 @@ from playwright.async_api import async_playwright
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8765/').rstrip('/') + '/'
 AXE = os.environ.get('AXE')
-PAGES = ['index.html', 'claimetapp.html', 'courier-radar.html', 'bluewayve.html', 'syntara.html', 'selah.html',
-         'hall.html', 'opportunity-desk.html', 'petals-and-peril.html', 'diaspora.html', 'aesthetify.html',
-         'systems.html', 'archive.html', 'research.html', 'resume.html', 'journal.html',
-         'courier-evidence.html', 'console.html', 'kernel.html', '404.html']
+PAGES = ['index.html', 'journal.html', 'courier-evidence.html', 'console.html', '404.html']
 results = []
 
 def check(name, ok, detail=''):
@@ -47,6 +44,9 @@ async def main():
                 check(f'{page} @{w}px loads cleanly, no horizontal overflow', not p.errors and overflow <= 1,
                       '; '.join(p.errors[:3]) + (f' overflow={overflow}' if overflow > 1 else ''))
                 if AXE and w == 1280:
+                    # Judge the settled state: reveal every stop as if scrolled to it.
+                    await p.evaluate("document.querySelectorAll('.stop').forEach(s => s.classList.add('in'))")
+                    await p.wait_for_timeout(1100)
                     await p.add_script_tag(path=AXE)
                     for scheme in ('light', 'dark'):
                         await p.emulate_media(color_scheme=scheme)
@@ -54,79 +54,73 @@ async def main():
                         check(f'{page} axe WCAG 2.2 AA ({scheme})', not r, ', '.join(r))
                 await c.close()
 
-        # 2. Without JavaScript the home page still carries every fact and the artwork.
+        # 2. Without JavaScript every word is readable and the field is still there.
         c, p = await new_page(b, java_script_enabled=False)
         await p.goto(BASE + 'index.html')
         txt = await p.inner_text('main')
-        art = await p.inner_text('.field-layer')
-        check('no-JS: résumé, proofs, ledger and contact present', all(s in txt for s in ['Résumé (PDF)', 'Three proofs', 'Engineering ledger', 'galaxielsaga@gmail.com']))
-        check('no-JS: contour artwork is pre-rendered', len(art.strip()) > 200)
-        await p.goto(BASE + 'kernel.html')
-        check('no-JS: kernel explains itself and links to the plain site', 'plain site' in (await p.inner_text('noscript, main')).lower() or await p.locator('noscript').count() == 1)
+        check('no-JS: résumé, work, experience and contact present', all(x in txt for x in ['résumé.pdf', 'ClaimetApp', 'Experience', 'galaxielsaga@gmail.com']))
+        check('no-JS: contour field is pre-rendered; terminal stays hidden', len((await p.inner_text('.field-l')).strip()) > 500 and await p.locator('#dock').is_hidden())
         await c.close()
 
-        # 3. Reduced motion: the hero renders one frame and offers no animation.
+        # 3. Reduced motion: the field holds still, even while scrolling.
         c, p = await new_page(b, reduced_motion='reduce')
         await p.goto(BASE + 'index.html'); await p.wait_for_timeout(300)
-        a = await p.inner_text('.field-layer'); await p.wait_for_timeout(900); b2 = await p.inner_text('.field-layer')
-        check('reduced motion: hero is static, Pause control hidden', a == b2 and await p.locator('[data-field-toggle]').is_hidden())
+        a = await p.inner_text('.field-l'); await p.mouse.wheel(0, 2000); await p.wait_for_timeout(900); b2 = await p.inner_text('.field-l')
+        check('reduced motion: field is static', a == b2)
         await c.close()
 
-        # 4. Motion: the hero animates, and Pause stops it (WCAG 2.2.2).
-        c, p = await new_page(b)
-        await p.goto(BASE + 'index.html'); await p.wait_for_timeout(400)
-        a = await p.inner_text('.field-layer'); await p.wait_for_timeout(1200); b2 = await p.inner_text('.field-layer')
-        await p.click('[data-field-toggle]'); await p.wait_for_timeout(200)
-        x = await p.inner_text('.field-layer'); await p.wait_for_timeout(900); y = await p.inner_text('.field-layer')
-        check('hero animates and Pause stops it', a != b2 and x == y and (await p.inner_text('[data-field-toggle]')) == 'Play')
-        await c.close()
-
-        # 5. Kernel, keyboard only.
+        # 4. With motion the field re-forms as you scroll.
         c, p = await new_page(b, viewport={'width': 1280, 'height': 800})
-        await p.goto(BASE + 'kernel.html'); await p.wait_for_timeout(300)
-        focused = await p.evaluate('document.activeElement.id')
-        await p.keyboard.type('cd wo'); await p.keyboard.press('Tab'); await p.keyboard.press('Enter')
-        await p.keyboard.type('cat clai'); await p.keyboard.press('Tab'); await p.keyboard.press('Enter')
-        log = await p.inner_text('#k-log')
-        check('kernel: prompt focused on load', focused == 'cmd')
-        check('kernel: Tab completion + cd + cat work from the keyboard', 'CLAIMETAPP' in log and (await p.inner_text('#k-ps1')).endswith('~/work$'))
-        await p.keyboard.press('ArrowUp'); v1 = await p.input_value('#cmd')
-        await p.keyboard.press('ArrowUp'); v2 = await p.input_value('#cmd')
-        check('kernel: history recall with arrow keys', v1 == 'cat claimetapp.md' and v2 == 'cd work/')
-        await p.fill('#cmd', '')
-        await p.keyboard.type('echo <img src=x onerror="window.__pwned=1">'); await p.keyboard.press('Enter'); await p.wait_for_timeout(200)
-        pwned = await p.evaluate('window.__pwned === 1')
-        imgs = await p.locator('#k-log img').count()
-        check('kernel: typed markup is inert text (no element, no script)', not pwned and imgs == 0 and '<img src=x' in await p.inner_text('#k-log'))
-        await p.keyboard.type('nonsense'); await p.keyboard.press('Enter')
-        check('kernel: unknown command is reported, not faked', 'command not found: nonsense' in await p.inner_text('#k-log'))
-        # clickable navigation without typing
-        await p.click('#k-entries button:has-text("../")'); await p.wait_for_timeout(100)
-        check('kernel: navigator buttons work without typing', (await p.inner_text('#k-ps1')).endswith(':~$'))
-        # launch + Escape returns focus
-        await p.fill('#cmd', 'launch field'); await p.press('#cmd', 'Enter'); await p.wait_for_timeout(800)
-        open_ = await p.locator('#k-stage').is_visible()
-        canvas = await p.locator('#k-stage canvas').count()
+        await p.goto(BASE + 'index.html'); await p.wait_for_timeout(400)
+        a = await p.inner_text('.field-l')
+        await p.evaluate("scrollTo(0, document.documentElement.scrollHeight / 2)"); await p.wait_for_timeout(700)
+        b2 = await p.inner_text('.field-l')
+        check('field changes with scroll', a != b2)
+
+        # 5. Terminal and page are one system.
+        await p.evaluate("scrollTo(0, 0)"); await p.wait_for_timeout(300)
+        await p.keyboard.press('/')
+        check('"/" focuses the terminal', await p.evaluate('document.activeElement.id') == 'cmd')
+        await p.keyboard.type('cd wo'); await p.keyboard.press('Tab'); await p.keyboard.type('claim'); await p.keyboard.press('Tab'); await p.keyboard.press('Enter')
+        await p.wait_for_timeout(1500)
+        top = await p.evaluate("document.getElementById('claimetapp').getBoundingClientRect().top")
+        check('cd scrolls the page to the stop', abs(top) < 80, f'top={top}')
+        check('prompt shows the stop', (await p.inner_text('#ps1')).endswith('~/work/claimetapp$'))
+        await p.evaluate("document.getElementById('lab').scrollIntoView()"); await p.wait_for_timeout(900)
+        check('scrolling changes the working directory', (await p.inner_text('#ps1')).endswith('~/lab$'))
+        await p.fill('#cmd', 'next'); await p.press('#cmd', 'Enter'); await p.wait_for_timeout(1500)
+        top = await p.evaluate("document.getElementById('experience').getBoundingClientRect().top")
+        check('next travels to the following stop', abs(top) < 80, f'top={top}')
+        await p.fill('#cmd', 'cat ~/work/syntara/README.md'); await p.press('#cmd', 'Enter'); await p.wait_for_timeout(300)
+        check('cat prints full notes into the dock', 'SYNTARA' in await p.inner_text('#dock-out') and await p.locator('#dock-out').is_visible())
+        await p.keyboard.press('ArrowUp')
+        check('history recall', await p.input_value('#cmd') == 'cat ~/work/syntara/README.md')
+        await p.fill('#cmd', 'echo <img src=x onerror="window.__pwned=1">'); await p.press('#cmd', 'Enter'); await p.wait_for_timeout(200)
+        check('typed markup is inert text', not await p.evaluate('window.__pwned === 1') and await p.locator('#dock-out img').count() == 0)
+        await p.click('#dock-toggle'); await p.evaluate("document.getElementById('lab').scrollIntoView()"); await p.wait_for_timeout(600)
+        await p.locator('#lab .lab-name').first.click(); await p.wait_for_timeout(300)
+        check('clicking a lab entry runs it in the terminal', 'cat ~/lab/' in await p.inner_text('#dock-out'))
+        await p.fill('#cmd', 'launch field'); await p.press('#cmd', 'Enter'); await p.wait_for_timeout(900)
+        opened = await p.locator('#stage canvas').count() == 1
         await p.keyboard.press('Escape'); await p.wait_for_timeout(100)
-        check('kernel: launch field opens a WebGL stage; Esc closes it and restores focus',
-              open_ and canvas == 1 and await p.locator('#k-stage').is_hidden() and await p.evaluate('document.activeElement.id') == 'cmd')
-        check('kernel: no console errors', not p.errors, '; '.join(p.errors[:3]))
+        check('launch field opens WebGL; Esc closes and restores focus', opened and await p.locator('#stage').is_hidden() and await p.evaluate('document.activeElement.id') == 'cmd')
+        check('no console errors during the journey', not p.errors, '; '.join(p.errors[:3]))
         await c.close()
 
-        # 6. Deep link runs a command.
+        # 6. Deep link and old URLs.
         c, p = await new_page(b)
-        await p.goto(BASE + 'kernel.html?run=projects%20production'); await p.wait_for_timeout(300)
-        check('kernel: ?run= deep link executes', 'ClaimetApp' in await p.inner_text('#k-log'))
+        await p.goto(BASE + 'index.html?run=projects'); await p.wait_for_timeout(400)
+        check('?run= deep link executes', 'Courier Radar' in await p.inner_text('#dock-out'))
+        await p.goto(BASE + 'claimetapp.html'); await p.wait_for_timeout(800)
+        check('old case-study URL lands on its stop', p.url.endswith('index.html#claimetapp'))
         await c.close()
         await b.close()
 
-        # 7. WebGL unavailable → the text renderer of the same field.
+        # 7. Without WebGL, launch field falls back to text.
         b = await pw.chromium.launch(channel='chrome', args=['--disable-webgl', '--disable-3d-apis'])
         c, p = await new_page(b)
-        await p.goto(BASE + 'kernel.html?run=launch%20field'); await p.wait_for_timeout(800)
-        note = await p.locator('.k-stage-note').count()
-        art = await p.locator('.k-field pre').first.inner_text() if await p.locator('.k-field pre').count() else ''
-        check('kernel: without WebGL, launch field falls back to text', note == 1 and len(art.strip()) > 100)
+        await p.goto(BASE + 'index.html?run=launch%20field'); await p.wait_for_timeout(800)
+        check('without WebGL, the stage uses the text field', await p.locator('.stage-note').count() == 1 and len((await p.locator('#stage .field-l').first.inner_text()).strip()) > 100)
         await c.close(); await b.close()
 
     passed = sum(results)

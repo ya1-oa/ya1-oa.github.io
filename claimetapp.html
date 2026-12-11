@@ -1,65 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-redirect>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ClaimetApp · Yakir Yaacov</title>
-<meta name="description" content="I lead architecture, development and production operations for a multi-tenant platform that turns field evidence into insurance documentation.">
-<meta name="color-scheme" content="light dark">
-<link rel="canonical" href="https://ya1-oa.github.io/claimetapp.html">
-<meta property="og:title" content="ClaimetApp · Yakir Yaacov">
-<meta property="og:description" content="I lead architecture, development and production operations for a multi-tenant platform that turns field evidence into insurance documentation.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://ya1-oa.github.io/claimetapp.html">
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/meridian.css">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=index.html#claimetapp">
+<link rel="canonical" href="https://ya1-oa.github.io/index.html#claimetapp">
 </head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="masthead">
-  <div class="frame masthead-row">
-    <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.2 12.6c0-5 4-9.2 9.1-9.2 4.6 0 8.5 3.6 8.5 8.4 0 5.3-4.3 8.9-9.3 8.9-4.6 0-8.3-3.3-8.3-8.1Z"/><path d="M7.2 12.9c0-2.9 2.4-5.3 5.4-5.3 2.6 0 4.6 2 4.6 4.6 0 2.9-2.4 4.9-5.2 4.9-2.7 0-4.8-1.7-4.8-4.2Z"/><circle cx="13.1" cy="12.4" r="1.3" fill="var(--signal)" stroke="none"/></svg>Yakir Yaacov</a>
-    <nav class="nav" aria-label="Main"><a href="index.html#work" aria-current="page">Work</a><a href="archive.html">Archive</a><a href="research.html">Research</a><a href="writing/index.html">Writing</a><a href="resume.html">Résumé</a><a href="kernel.html">Kernel</a></nav>
-  </div>
-</header>
-<main id="main">
-<article class="case frame">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html#work">Work</a> <span aria-hidden="true">/</span> <span aria-current="page">ClaimetApp</span></nav>
-  <header class="case-head">
-    <p class="kicker">Claims operations</p>
-    <h1>ClaimetApp</h1>
-    <p class="intro">I lead architecture, development and production operations for a multi-tenant platform that turns field evidence into insurance documentation.</p>
-  </header>
-  <dl class="facts"><div><dt>Stage</dt><dd><span class="tag" data-stage="production"><span class="tag-k">stage</span> production<span class="visually-hidden">: Used by a client or real users.</span></span> <span class="dim">Used by a client or real users.</span></dd></div><div><dt>Evidence</dt><dd><span class="tag" data-evidence="inspected"><span class="tag-k">evidence</span> inspected<span class="visually-hidden">: A private source was read for this site on the date shown. Not published.</span></span> <span class="dim">Private client repository; module structure read on 2026-12-10. Client confidential: no code, data or screens are published.</span></dd></div><div><dt>Role</dt><dd>Lead engineer: architecture, development and production operations</dd></div><div><dt>Period</dt><dd>2020–Present</dd></div><div><dt>Stack</dt><dd><ul class="stack"><li>Django</li><li>PostgreSQL row-level security</li><li>Celery</li><li>Redis</li><li>Encircle</li><li>Microsoft Graph / OneDrive</li><li>Claude Vision</li></ul></dd></div></dl>
-  <div class="case-body">
-<section><h2>What I built</h2><p>Django services, PostgreSQL row-level security, Celery/Redis workers, and integrations with Encircle and Microsoft Graph. Claude Vision workflows support contents inventories, equipment verification and pack-out estimates.</p></section>
-<section><h2>Production tradeoff</h2><p>Webhook notifications can arrive late or more than once. I paired OneDrive notifications with periodic delta reconciliation so synchronization can recover independently of notification delivery.</p></section>
-<section><h2>Evidence that can explain itself</h2><p>Room attribution is treated as its own pipeline: a photograph matched to the wrong room makes even a correct detection wrong. “Not detected” and “not evaluated” are kept as different states, and every confirmed item points back to the photograph that supports it.</p><p>Generated PDFs and spreadsheets read from one canonical claim record, so a change to the claim marks dependent documents stale instead of letting them disagree.</p></section>
-<section><h2>Measured result</h2><p>One roughly 190-photo audit went from approximately $9 to $1 in processing cost. This is a single batch comparison. The technical write-up explains the Python changes.</p></section>
-<figure class="diagram">
-  <div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: Two independent paths keep OneDrive in sync: notifications for speed, scheduled delta reconciliation for correctness."><pre aria-hidden="true">  OneDrive ──webhook (late, duplicated, or missing)──┐
-      │                                              ▼
-      │                                     ┌──────────────────┐
-      └──── scheduled delta query ────────► │  sync worker     │──► claim record
-            (cursor persisted)               │  idempotent by   │      (canonical)
-                                             │  item + version  │         │
-                                             └──────────────────┘         ▼
-                                                               reports marked stale
-                                                               → regenerated</pre></div>
-  <figcaption>Two independent paths keep OneDrive in sync: notifications for speed, scheduled delta reconciliation for correctness.</figcaption>
-</figure>
-<section><h2>Sources</h2><ul class="sources"><li><span class="source-kind">article</span> <a href="https://www.linkedin.com/pulse/i-cut-my-ai-photo-audit-cost-889-heres-python-behind-yakir-yaacov-8e22c/" rel="noopener">Cost breakdown: the Python behind the audit change<span class="ext" aria-hidden="true">↗</span></a></li><li><span class="source-kind">page</span> <a href="writing/reliable-vision-audits.html">Building Vision Audits That Can Explain Their Work</a></li><li><span class="source-kind">page</span> <a href="writing/documents-are-data-products.html">Documents Are Data Products</a></li><li><span class="source-kind">page</span> <a href="writing/token-budgets-are-architecture.html">Token Budgets Are an Architecture Decision</a></li></ul></section>
-<section class="limits"><h2>What this does not claim</h2><ul><li>Private client system: there is no public demo or source.</li><li>The cost figure is one batch comparison, not an average across audits.</li></ul></section>
-  </div>
-  <nav class="pager" aria-label="More case studies"><a href="systems.html" rel="prev"><span class="dim">Previous</span> Blockchain &amp; trading systems</a><a href="courier-radar.html" rel="next"><span class="dim">Next</span> Courier Radar</a></nav>
-</article>
-</main>
-<footer class="colophon">
-  <div class="frame colophon-row">
-    <p class="colophon-contact"><a href="mailto:galaxielsaga@gmail.com">galaxielsaga@gmail.com</a> · <a href="https://github.com/ya1-oa" rel="noopener">GitHub<span class="ext" aria-hidden="true">↗</span></a> · <a href="Yakir-Yaacov-Resume.pdf">Résumé PDF</a></p>
-    <p class="colophon-meta">Evidence reviewed <time datetime="2026-12-10">2026-12-10</time> · generated from <a href="https://github.com/ya1-oa/ya1-oa.github.io/blob/main/data/manifest.mjs">one manifest</a> · <a href="kernel.html">enter the kernel</a></p>
-  </div>
-</footer>
-
-</body>
+<body><p><a href="index.html#claimetapp">ClaimetApp has moved →</a></p></body>
 </html>
