@@ -97,7 +97,7 @@ test('preserved files still exist', () => {
 test('privacy tripwire: generated pages, docs and source contain no private planning details', () => {
   for (const [rel, h] of out) assert.deepEqual(findPrivate(h), [], rel);
   const files = ['README.md', ...readdirSync(join(ROOT, 'docs')).filter(f => f.endsWith('.md')).map(f => `docs/${f}`),
-    'data/manifest.mjs', 'js/journey.mjs', ...readdirSync(join(ROOT, 'js/kernel')).map(f => `js/kernel/${f}`)];
+    'data/manifest.mjs', 'data/syntara.mjs', 'js/art/runscene.mjs', 'js/journey.mjs', ...readdirSync(join(ROOT, 'js/kernel')).map(f => `js/kernel/${f}`)];
   for (const f of files) assert.deepEqual(findPrivate(readFileSync(join(ROOT, f), 'utf8')), [], f);
 });
 
@@ -111,5 +111,6 @@ test('the Syntara page: every chapter is a stop in order and the home page links
     last = at;
   }
   assert.match(index, /href="syntara\.html"/);
-  assert.match(syn, /class="lifecycle"/);
+  assert.match(syn, /test model/, 'the replay says it ran against the test model');
+  assert.match(syn, /Checkpoint commit 1d25210971/);
 });

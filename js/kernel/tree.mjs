@@ -3,7 +3,7 @@
 // filesystem moves through the page, and scrolling the page moves the working directory.
 
 import { dir, file } from './vfs.mjs';
-import { SYNTARA } from '../../data/syntara.mjs';
+import { SYNTARA, RUN } from '../../data/syntara.mjs';
 
 export const HOME = '/home/yakir';
 
@@ -41,6 +41,16 @@ export function chapterText(c) {
   return parts.join('\n\n') + '\n';
 }
 
+/** The recorded run as a plain log, exactly the lines the replay page shows. */
+export function runText(r) {
+  const head = [header(`run ${r.id} · ${r.project}`), kv([['objective', r.objective], ['model', r.mode], ['strategy', r.strategy]])];
+  const body = r.phases.map(ph => `## ${ph.title}\n${ph.log.map(([t, k, x]) => `${(t || '').padEnd(11)}  ${k.padEnd(22)}  ${x}`).join('\n')}`);
+  return [...head, ...body, kv(r.totals)].join('\n\n') + '\n';
+}
+
+// Chapters folded into the replay point at the part of it that tells their story.
+const CHAPTER_ANCHOR = { ascent: 'syn-top', shape: 'syn-top', confluence: 'run-dispatch', lifecycle: 'run-contract' };
+
 export function resumeText(m) {
   const { SITE, EXPERIENCE, SKILLS } = m;
   return [
@@ -57,7 +67,11 @@ export function buildTree(m, commandNames = []) {
   const featured = PROJECTS.filter(p => p.featured).sort((a, b) => a.featured - b.featured);
   const others = PROJECTS.filter(p => !p.featured);
 
-  const syn = (page => dir('architecture', SYNTARA.chapters.map(c => file(`${c.id}.md`, chapterText(c), { anchor: `syn-${c.id}`, page })), { anchor: 'syn-top', page }))('syntara.html');
+  const page = 'syntara.html';
+  const syn = dir('architecture', [
+    file(`run-${RUN.id}.log`, runText(RUN), { anchor: 'run-contract', page }),
+    ...SYNTARA.chapters.map(c => file(`${c.id}.md`, chapterText(c), { anchor: CHAPTER_ANCHOR[c.id] ?? `syn-${c.id}`, page }))
+  ], { anchor: 'syn-top', page });
   const work = featured.map(p => dir(p.slug, [
     file('README.md', projectText(p), { anchor: p.slug }),
     ...(p.slug === 'syntara' ? [syn] : []),

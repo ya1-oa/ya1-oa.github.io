@@ -3,6 +3,7 @@
 @font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Inter Tight"; src: url("fonts/inter-tight-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "VT323"; src: url("fonts/vt323-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 
 :root {
@@ -158,31 +159,65 @@ main { position: relative; z-index: 1; }
 @media (max-width: 640px) { .adrs li { grid-template-columns: 1fr; } .lifecycle { top: 3.4rem; font-size: 0.66rem; line-height: 1.7; padding: 0.5rem 0.7rem; } }
 .chapter .summary { font-size: 1.12rem; }
 
-/* Syntara: a flight through the cosmos, panels in Syntara Glass */
-.scene-cosmos { --bg: #04060c; }
-.scene-cosmos .route { display: none; }
-.has-cosmos::before { background: linear-gradient(90deg, rgba(4, 6, 12, 0.55) 0%, rgba(4, 6, 12, 0.15) 45%, rgba(4, 6, 12, 0) 60%); }
-.cosmos-labels { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-.cosmos-labels span { position: absolute; left: 0; top: 0; font: 500 0.66rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: #cfe0ff; text-shadow: 0 0 8px rgba(80, 140, 255, 0.6); white-space: nowrap; opacity: 0; transition: opacity 0.4s; will-change: transform; }
-.hud { position: fixed; left: clamp(1.25rem, 4vw, 3rem); top: 3.3rem; z-index: 5; margin: 0; font: 500 0.68rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: #9fb4d9; }
-.glass-stop { padding-top: 22vh; padding-bottom: 22vh; }
-.glass { max-width: 36rem; padding: clamp(1.25rem, 3vw, 2rem); border-radius: 14px; position: relative;
-  background: linear-gradient(180deg, rgba(22, 30, 48, 0.62), rgba(10, 14, 26, 0.72));
-  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow: inset 0 1px 0 rgba(220, 235, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(150, 180, 255, 0.1), 0 30px 60px -20px rgba(0, 0, 0, 0.7); }
-.glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: conic-gradient(from 210deg at 20% 0%, rgba(110, 220, 255, 0.5), rgba(160, 120, 255, 0.35), transparent 40%, transparent 85%, rgba(110, 220, 255, 0.5));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-.glass h2 { font-size: clamp(2.4rem, 5vw, 3.8rem); }
-.glass p { color: #d9e2f2; line-height: 1.6; }
-.glass .diagram-scroll { background: rgba(4, 6, 12, 0.7); }
-.chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 1rem 0 0; }
-.chips span { font: 500 0.66rem var(--mono); letter-spacing: 0.04em; padding: 0.25rem 0.5rem; border-radius: 999px; color: #cfe0ff; background: rgba(120, 160, 255, 0.1); border: 1px solid rgba(150, 190, 255, 0.22); }
-.syn-hero h1 { font-size: clamp(4rem, 14vw, 11rem); text-shadow: 0 0 40px rgba(120, 170, 255, 0.35); }
-.syn-pitch { max-width: 34rem; color: #d9e2f2; font-size: 1.1rem; margin: 0 0 1.6rem; }
-.scene-cosmos .facts dt { color: #8fd6ff; }
-.scene-cosmos .lifecycle { background: rgba(6, 9, 18, 0.85); border-radius: 8px; }
-@media (max-width: 640px) { .glass-stop { padding: 50vh 1rem 12vh; } .hud { display: none; } }
+/* Syntara: a replay of one run, drawn like 1996 hardware on a CRT */
+.journey { --tty: "VT323", "Geist Mono", ui-monospace, monospace; }
+.journey .path, .journey .ps1, .journey #cmd { font-family: var(--tty); font-size: 1.12rem; letter-spacing: 0.03em; }
+.scene-terrain .crt { opacity: 0.7; }
+.scene-psx { --bg: #020306; --tty: "VT323", "Geist Mono", ui-monospace, monospace; --phos: #9dffb8; --phos-dim: #4f8a66; --amber: #ffc46b; --ice: #8fd8ff; }
+.scene-psx .route { display: none; }
+.has-psx::before { background: linear-gradient(90deg, rgba(2, 3, 6, 0.6) 0%, rgba(2, 3, 6, 0.2) 42%, rgba(2, 3, 6, 0) 58%); }
+canvas.psx { image-rendering: pixelated; }
+.crt { position: fixed; inset: 0; z-index: 2; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 18vmin rgba(0, 0, 0, 0.75); }
+.psx-labels { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.psx-labels span { position: absolute; left: 0; top: 0; font: 400 1.05rem/1 var(--tty); letter-spacing: 0.04em; text-transform: uppercase; color: #cfe6ff; white-space: nowrap; opacity: 0; transition: opacity 0.25s steps(3); will-change: transform;
+  background: rgba(2, 3, 8, 0.72); padding: 1px 4px; border-left: 2px solid currentColor; }
+.psx-labels .lbl-planned { color: #8692aa; }
+.psx-labels .lbl-running { color: var(--amber); }
+.psx-labels .lbl-done { color: var(--phos); }
+.psx-labels .lbl-skipped { color: #59606f; text-decoration: line-through; }
+.psx-labels .lbl-small { font-size: 0.92rem; color: var(--ice); }
+.hud { position: fixed; left: clamp(1.25rem, 4vw, 3rem); top: 3.2rem; z-index: 5; margin: 0; font: 400 1.05rem var(--tty); letter-spacing: 0.06em; text-transform: uppercase; color: var(--phos); white-space: pre; text-shadow: 0 0 6px rgba(120, 255, 170, 0.45); }
+.scene-psx .syn-hero h1 { font: 400 clamp(4.5rem, 14vw, 10rem)/0.85 var(--tty); letter-spacing: 0.02em; color: #e8f2ff; text-shadow: 3px 0 0 rgba(255, 60, 90, 0.35), -3px 0 0 rgba(60, 200, 255, 0.35); }
+.scene-psx .syn-hero .intro { font-family: var(--tty); font-size: clamp(1.5rem, 3vw, 2rem); color: var(--phos); }
+.scene-psx .facts dt { color: var(--ice); font-family: var(--tty); font-size: 1rem; }
+.replay-tag { font: 400 1.15rem var(--tty); color: var(--amber); letter-spacing: 0.04em; margin: 1.4rem 0 0; }
+.run-stop { padding-top: 26vh; padding-bottom: 26vh; }
+.tty { max-width: 37rem; background: rgba(3, 6, 10, 0.86); border: 1px solid #1d3a2c; box-shadow: 0 0 0 1px #000, 6px 6px 0 rgba(0, 0, 0, 0.55); padding: 0 0 1rem; font-family: var(--tty); }
+.tty-bar { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 0.9rem; padding: 0.25rem 0.8rem; background: #0f2a1d; color: var(--phos); font-size: 1.02rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.tty-bar .path { color: var(--phos); }
+.tty h2 { font: 400 clamp(2.6rem, 6vw, 3.8rem)/1 var(--tty); margin: 0 0.9rem 0.6rem; color: #f1f7ff; text-transform: uppercase; letter-spacing: 0.03em; }
+.tty > p, .tty .note { margin: 0.6rem 0.9rem; font-size: 1.28rem; line-height: 1.3; color: #c8d6c9; }
+.tty .note { color: var(--phos-dim); }
+.tty .note::before { content: "# "; }
+.log { list-style: none; margin: 0 0.9rem; padding: 0; font-size: 1.15rem; line-height: 1.25; }
+.log li { display: grid; grid-template-columns: 6.6rem 11.5rem minmax(0, 1fr); gap: 0.6rem; padding: 0.18rem 0; border-bottom: 1px dashed #14261c; color: #d7f5df; }
+.log time { color: #7c8ea2; }
+.log code { font: inherit; color: var(--ice); overflow-wrap: anywhere; }
+.js-motion .run-stop .log li { opacity: 0; transform: translateX(-6px); transition: opacity 0.2s steps(2), transform 0.2s steps(2); }
+.js-motion .run-stop.in .log li { opacity: 1; transform: none; }
+.js-motion .run-stop.in .log li:nth-child(2) { transition-delay: 0.12s; } .js-motion .run-stop.in .log li:nth-child(3) { transition-delay: 0.24s; }
+.js-motion .run-stop.in .log li:nth-child(4) { transition-delay: 0.36s; } .js-motion .run-stop.in .log li:nth-child(5) { transition-delay: 0.48s; }
+.js-motion .run-stop.in .log li:nth-child(6) { transition-delay: 0.6s; } .js-motion .run-stop.in .log li:nth-child(7) { transition-delay: 0.72s; }
+.kv { margin: 0.9rem 0.9rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem 1rem; }
+.kv dt { font-size: 0.95rem; color: #7c8ea2; text-transform: uppercase; letter-spacing: 0.08em; }
+.kv dd { margin: 0; font-size: 1.3rem; color: #eef6ff; }
+.kv dd.warn { color: var(--amber); }
+.totals dd { color: var(--phos); }
+.scene-psx .chips { margin: 0.8rem 0.9rem 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.scene-psx .chips span { overflow-wrap: anywhere; max-width: 100%; }
+.scene-psx .chips span { font: 400 1rem var(--tty); border-radius: 0; border-color: #24313f; color: #8692aa; background: transparent; }
+.scene-psx .chips span.on { color: #02150b; background: var(--phos); border-color: var(--phos); }
+.scene-psx .diagram, .scene-psx .adrs { margin-left: 0.9rem; margin-right: 0.9rem; }
+.scene-psx .diagram-scroll { background: #010203; border-radius: 0; }
+.scene-psx .adrs { font-family: var(--tty); font-size: 1.1rem; }
+@media (max-width: 640px) {
+  .run-stop { padding: 55vh 0.75rem 14vh; }
+  .log li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .hud { font-size: 0.85rem; top: 2.9rem; white-space: normal; right: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .js-motion .run-stop .log li { opacity: 1; transform: none; transition: none; } }
 
 /* terminal dock -------------------------------------------------------- */
 .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; font: 13px/1.55 var(--mono); background: rgba(9, 10, 9, 0.9); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--rule); }

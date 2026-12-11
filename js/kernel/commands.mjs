@@ -255,14 +255,6 @@ export function createCommands(m) {
       run(_, ctx) { ctx.effect({ type: 'clear' }); }
     },
     {
-      name: 'ascii', summary: 'redraw the 3D scene in glyphs', usage: 'ascii [on | off]',
-      run(args, ctx) {
-        const v = args[0];
-        if (v && v !== 'on' && v !== 'off') return ctx.error('ascii: use on or off');
-        ctx.effect(v ? { type: 'ascii', on: v === 'on' } : { type: 'ascii' });
-      }
-    },
-    {
       name: 'next', summary: 'travel to the next stop', usage: 'next',
       run(_, ctx) { ctx.effect({ type: 'step', by: 1 }); }
     },

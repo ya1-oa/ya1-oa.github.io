@@ -166,19 +166,17 @@ test('linkify recognises URLs and page names only', () => {
 });
 
 test('the Syntara architecture lives in the filesystem and points at its own page', async () => {
-  const { SYNTARA } = await import('../data/syntara.mjs');
+  const { SYNTARA, RUN } = await import('../data/syntara.mjs');
+  const fold = { ascent: 'syn-top', shape: 'syn-top', confluence: 'run-dispatch', lifecycle: 'run-contract' };
   const sh = fresh();
   assert.deepEqual(sh.exec('cd ~/work/syntara/architecture').effects, [{ type: 'goto', anchor: 'syn-top', page: 'syntara.html' }]);
   for (const c of SYNTARA.chapters) {
     const r = sh.exec(`cat ${c.id}.md`);
     assert.ok(text(r).startsWith(c.title.toUpperCase()), c.id);
-    assert.deepEqual(r.effects, [{ type: 'goto', anchor: `syn-${c.id}`, page: 'syntara.html' }]);
+    assert.deepEqual(r.effects, [{ type: 'goto', anchor: fold[c.id] ?? `syn-${c.id}`, page: 'syntara.html' }]);
   }
+  const log = sh.exec(`cat run-${RUN.id}.log`);
+  assert.deepEqual(log.effects, [{ type: 'goto', anchor: 'run-contract', page: 'syntara.html' }]);
+  for (const ph of RUN.phases) for (const [, , line] of ph.log) assert.ok(text(log).includes(line), line);
 });
 
-test('ascii toggles the 3D scene through an effect', () => {
-  const sh = fresh();
-  assert.deepEqual(sh.exec('ascii').effects, [{ type: 'ascii' }]);
-  assert.deepEqual(sh.exec('ascii on').effects, [{ type: 'ascii', on: true }]);
-  assert.match(text(sh.exec('ascii maybe')), /use on or off/);
-});

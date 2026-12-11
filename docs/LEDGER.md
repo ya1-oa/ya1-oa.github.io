@@ -106,7 +106,7 @@ Raw outputs are in `docs/evidence/`.
 | Suite | Result | Command |
 |---|---|---|
 | Generated pages match manifest | 22 files up to date | `node tools/build.mjs --check` |
-| Unit, manifest, site, simulation tests | **55/55 pass** | `node --test tests/*.test.mjs` |
+| Unit, manifest, site, simulation tests | **54/54 pass** | `node --test tests/*.test.mjs` |
 | Browser acceptance + axe-core WCAG 2.2 AA (light and dark) | **50/50 pass** | `AXE=… python3 tools/browser-check.py` |
 | Courier Radar (external evidence) | 39/40 (known failure) | `node --test tests/*.test.js` in that repo |
 
@@ -152,3 +152,17 @@ The private planning documents contain material that does not belong on a public
    - Selah's voice scope (needs AJ's permission)
    - The archive one-liners for WILTED, Agency and Audrey
 6. **Optional:** pin `courier-radar` and this repository on your GitHub profile. Fix the Courier Radar smoke test so its suite passes in full.
+
+## Syntara replay (PS1 / CRT rebuild)
+
+The constellation flight was removed after review: its visuals were decorative. The page now replays one recorded run.
+
+| Item | State | Evidence |
+|---|---|---|
+| Run data transcribed from Syntara's console and Signals log (design audit, 2026-12-10) | done | `RUN` in data/syntara.mjs; rows with times are verbatim, `console`/`graph` rows are the console header and node captions |
+| Run labelled as test-model output on the page, HUD and terminal | done | site.test asserts "test model"; HUD ends `[test model]` |
+| HUD numbers match each stop's log (calls 5/6 at Weaver, checks 12/12 at Verify) | done | field.test `totalsAt`; browser check "HUD replays the run at Weaver" |
+| `cat run-8a737927.log` in the terminal prints the same log | done | shell.test checks every row; browser check |
+| Real sky (HYG, mag ≤ 5) with attribution | done | data/stars.mjs header, assets/fonts/LICENSES.txt for VT323 |
+| Scroll onto a file stop sets cwd to its folder (bug found by the browser check) | fixed | js/journey.mjs `setStop` |
+| CRT layer on the home page | done | `.crt` overlay, VT323 for paths and prompt |

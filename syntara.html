@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Syntara · a flight through its architecture · Yakir Yaacov</title>
+<title>Syntara · replay of a run · Yakir Yaacov</title>
 <meta name="description" content="A self-hostable, model-independent engineering platform. Connect any model, describe one change, and get back a real diff, real verification, an independent review and a commit you can roll back.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07080c">
 <link rel="canonical" href="https://ya1-oa.github.io/syntara.html">
-<meta property="og:title" content="Syntara · a flight through its architecture · Yakir Yaacov">
+<meta property="og:title" content="Syntara · replay of a run · Yakir Yaacov">
 <meta property="og:description" content="A self-hostable, model-independent engineering platform. Connect any model, describe one change, and get back a real diff, real verification, an independent review and a commit you can roll back.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ya1-oa.github.io/syntara.html">
@@ -16,7 +16,7 @@
 <link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/meridian.css">
 </head>
-<body class="journey scene-cosmos" data-theme="2" data-scene="cosmos">
+<body class="journey scene-psx" data-theme="2" data-scene="psx">
 <a class="skip" href="#main">Skip to content</a>
 <div class="field" aria-hidden="true"><pre class="field-l">                                                                       ||                                        |  .                          .  //    ... .
                                                                        |                                         | .     .                   .   ||
@@ -125,128 +125,146 @@
   <a class="brand" href="/index.html">yakir yaacov</a>
   <a class="bar-cv" href="/Yakir-Yaacov-Resume.pdf">résumé.pdf</a>
 </header>
-<nav class="route" aria-label="Journey"><ol><li><a href="#syn-top" data-stop="syn-top"><span class="r-n">00</span> syntara</a></li><li><a href="#syn-ascent" data-stop="syn-ascent"><span class="r-n">01</span> ascent</a></li><li><a href="#syn-shape" data-stop="syn-shape"><span class="r-n">02</span> shape</a></li><li><a href="#syn-confluence" data-stop="syn-confluence"><span class="r-n">03</span> confluence</a></li><li><a href="#syn-lifecycle" data-stop="syn-lifecycle"><span class="r-n">04</span> lifecycle</a></li><li><a href="#syn-skills" data-stop="syn-skills"><span class="r-n">05</span> skills</a></li><li><a href="#syn-skillvm" data-stop="syn-skillvm"><span class="r-n">06</span> skillvm</a></li><li><a href="#syn-models" data-stop="syn-models"><span class="r-n">07</span> models</a></li><li><a href="#syn-dch" data-stop="syn-dch"><span class="r-n">08</span> dch</a></li><li><a href="#syn-decisions" data-stop="syn-decisions"><span class="r-n">09</span> decisions</a></li></ol></nav>
-<div class="cosmos-labels" id="cosmos-labels" aria-hidden="true"></div><p class="hud" id="hud" aria-hidden="true"></p>
+<nav class="route" aria-label="Journey"><ol><li><a href="#syn-top" data-stop="syn-top"><span class="r-n">00</span> syntara</a></li><li><a href="#run-contract" data-stop="run-contract"><span class="r-n">01</span> contract</a></li><li><a href="#run-dispatch" data-stop="run-dispatch"><span class="r-n">02</span> dispatch</a></li><li><a href="#run-quill" data-stop="run-quill"><span class="r-n">03</span> quill</a></li><li><a href="#run-axiom" data-stop="run-axiom"><span class="r-n">04</span> axiom</a></li><li><a href="#run-weaver" data-stop="run-weaver"><span class="r-n">05</span> weaver</a></li><li><a href="#run-verify" data-stop="run-verify"><span class="r-n">06</span> verify</a></li><li><a href="#run-review" data-stop="run-review"><span class="r-n">07</span> review</a></li><li><a href="#run-checkpoint" data-stop="run-checkpoint"><span class="r-n">08</span> checkpoint</a></li><li><a href="#syn-skills" data-stop="syn-skills"><span class="r-n">09</span> skills</a></li><li><a href="#syn-skillvm" data-stop="syn-skillvm"><span class="r-n">10</span> skillvm</a></li><li><a href="#syn-models" data-stop="syn-models"><span class="r-n">11</span> models</a></li><li><a href="#syn-dch" data-stop="syn-dch"><span class="r-n">12</span> dch</a></li><li><a href="#syn-decisions" data-stop="syn-decisions"><span class="r-n">13</span> decisions</a></li></ol></nav>
+<div class="psx-labels" id="psx-labels" aria-hidden="true"></div><p class="hud" id="hud" aria-hidden="true"></p>
+<div class="crt" aria-hidden="true"></div>
 <main id="main">
 <section class="stop hero syn-hero" id="syn-top" data-path="~/work/syntara/architecture" data-chapter="0" aria-labelledby="syn-top-h">
   <p class="path">~/work/syntara/architecture</p>
-  <p class="role">A flight through</p>
   <h1 id="syn-top-h">Syntara</h1>
   <p class="intro">From idea to engineered software.</p>
   <p class="syn-pitch">A self-hostable, model-independent engineering platform. Connect any model, describe one change, and get back a real diff, real verification, an independent review and a commit you can roll back.</p>
   <dl class="facts"><div><dt>runtime</dt><dd>One Node 24 process, TypeScript by type stripping</dd></div><div><dt>dependencies</dt><dd>0 at runtime</dd></div><div><dt>storage</dt><dd>SQLite (WAL) + a Git repository per project</dd></div><div><dt>skills</dt><dd>15 built-in · 553 imported from 12 repositories</dd></div></dl>
-  <p class="actions"><a class="btn" href="/index.html#syntara">← back to the journey</a><button type="button" class="btn cmd-btn" data-cmd="ascii">render as ascii</button></p>
-  <p class="hint">Scroll to fly. Stars converge into each component as you arrive.</p>
+  <p class="replay-tag">▸ replay · run 8a737927 · Corner Bakery site · test model (forge-test-script)</p>
+  <p class="actions"><a class="btn" href="/index.html#syntara">← back</a><button type="button" class="btn cmd-btn" data-cmd="cat ~/work/syntara/architecture/run-8a737927.log">cat run log</button></p>
+  <p class="hint">Scroll to step through the run. Every number below is from Syntara’s own log of it.</p>
 </section>
-<section class="stop chapter glass-stop" id="syn-ascent" data-path="~/work/syntara/architecture/ascent.md" data-chapter="0" aria-labelledby="syn-ascent-h">
-  <div class="glass">
-  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/ascent.md" title="cat ~/work/syntara/architecture/ascent.md">~/work/syntara/architecture/ascent.md</button></p>
-  <p class="meta"><span class="n">01 / 09</span> constellation</p>
-  <h2 id="syn-ascent-h">The Ascent</h2>
-  <p>Syntara’s interface is a universe: stars at three depths, a distant galaxy, a GLSL planet with a moon on its orbit. It never reloads between destinations, so moving through the product reads as changing position.</p>
-  <p>The mark is five stars, A → B → C → D → E. D is the objective, drawn as a four-point anchor; the others are capabilities, and the lines are the infrastructure that makes them reachable.</p>
-  
-  
+<section class="stop run-stop" id="run-contract" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="1" aria-labelledby="run-contract-h">
+  <div class="tty">
+    <p class="tty-bar"><span>run 8a737927</span><span>01/08</span></p>
+    <h2 id="run-contract-h">Contract</h2>
+    <ol class="log"><li><time>—</time><code>console</code><span>Corner Bakery site · run 8A737927</span></li><li><time>—</time><code>console</code><span>Add an opening hours section to the home page</span></li></ol>
+    <dl class="kv"><div><dt>project</dt><dd>Corner Bakery site</dd></div><div><dt>objective</dt><dd>Add an opening hours section to the home page</dd></div><div><dt>model</dt><dd class="warn">test model (forge-test-script)</dd></div></dl>
+    <p class="note">Confluence compiles the request into a versioned TaskContract before any model is called.</p>
   </div>
 </section>
-<section class="stop chapter glass-stop" id="syn-shape" data-path="~/work/syntara/architecture/shape.md" data-chapter="1" aria-labelledby="syn-shape-h">
-  <div class="glass">
-  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/shape.md" title="cat ~/work/syntara/architecture/shape.md">~/work/syntara/architecture/shape.md</button></p>
-  <p class="meta"><span class="n">02 / 09</span> constellation</p>
-  <h2 id="syn-shape-h">One process</h2>
-  <p>The platform API and UI run on :3000. Every running app gets its own port in :4100–4119 and local hosting runs on :3100, so generated JavaScript never shares an origin with platform sessions.</p>
-  <figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: One process"><pre aria-hidden="true">browser ──HTTP/SSE──▶ :3000  platform API + UI
-                        ├─ auth · workspaces · projects
-                        ├─ model gateway ──────▶ provider APIs
-                        ├─ task engine ─ skills · context · agent loop · verify · policy
-                        ├─ Confluence kernel ─ contract · topology · execution graph
-                        ├─ runtime supervisor ─▶ :4100–4119
-                        └─ deploy service ─────▶ :3100
-data/  forge.db (SQLite, WAL) · projects/&lt;id&gt;/repo (git) · deployments/</pre></div></figure>
-  
+<section class="stop run-stop" id="run-dispatch" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="2" aria-labelledby="run-dispatch-h">
+  <div class="tty">
+    <p class="tty-bar"><span>run 8a737927</span><span>02/08</span></p>
+    <h2 id="run-dispatch-h">Dispatch</h2>
+    <ol class="log"><li><time>—</time><code>console</code><span>Strategy SPECIALIST_SEQUENCE · INDEPENDENT_REVIEW</span></li><li><time>—</time><code>console</code><span>Confluence dispatch: SPECIALIST_SEQUENCE + INDEPENDENT_REVIEW: the simplest admissible plan (4 workers, 1 writer)</span></li></ol>
+    <p class="chips"><span>ZERO_MODEL</span><span>SINGLE</span><span>SINGLE_MULTI_SKILL</span><span class="on">SPECIALIST_SEQUENCE</span><span>PARALLEL_FORK_JOIN</span><span class="on">INDEPENDENT_REVIEW</span><span>ISOLATED_EXPERIMENT</span><span>HUMAN_GATE</span></p>
+    <p class="note">Eight topologies are checked for eligibility and ranked by an explicit rule table. Two compose this run.</p>
   </div>
 </section>
-<section class="stop chapter glass-stop" id="syn-confluence" data-path="~/work/syntara/architecture/confluence.md" data-chapter="2" aria-labelledby="syn-confluence-h">
-  <div class="glass">
-  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/confluence.md" title="cat ~/work/syntara/architecture/confluence.md">~/work/syntara/architecture/confluence.md</button></p>
-  <p class="meta"><span class="n">03 / 09</span> constellation</p>
-  <h2 id="syn-confluence-h">Confluence</h2>
-  <p>The dispatch kernel. Trusted, deterministic code compiles intent into a versioned TaskContract, picks the simplest sufficient topology from eight, then builds and validates an execution graph whose nodes move through compare-and-swap state transitions, so a crash leaves an honest record.</p>
-  <p>Ten faculties are versioned, model-independent kinds of reasoning with strict signatures: tools, permissions and write scope are declared, never self-granted. Five run in every model task: Quill, Axiom, Weaver, Verity and Mend.</p>
-  <p>Two read-only specialists analyse the same contract in separate contexts. Reconciliation is deterministic: the contract outranks every specialist, mandatory beats optional, and two conflicting mandatory positions block until a person decides.</p>
-  
-  <p class="chips" aria-label="Topologies"><span>ZERO_MODEL</span><span>SINGLE</span><span>SINGLE_MULTI_SKILL</span><span>SPECIALIST_SEQUENCE</span><span>PARALLEL_FORK_JOIN</span><span>INDEPENDENT_REVIEW</span><span>ISOLATED_EXPERIMENT</span><span>HUMAN_GATE</span></p>
+<section class="stop run-stop" id="run-quill" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="3" aria-labelledby="run-quill-h">
+  <div class="tty">
+    <p class="tty-bar"><span>run 8a737927</span><span>03/08</span></p>
+    <h2 id="run-quill-h">Quill</h2>
+    <ol class="log"><li><time>—</time><code>graph</code><span>Quill succeeded</span></li></ol>
+    
+    <p class="note">Knowledge: locate and compile the skills and project files the task needs. No model call.</p>
   </div>
 </section>
-<section class="stop chapter glass-stop" id="syn-lifecycle" data-path="~/work/syntara/architecture/lifecycle.md" data-chapter="3" aria-labelledby="syn-lifecycle-h">
-  <div class="glass">
-  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/lifecycle.md" title="cat ~/work/syntara/architecture/lifecycle.md">~/work/syntara/architecture/lifecycle.md</button></p>
-  <p class="meta"><span class="n">04 / 09</span> constellation</p>
-  <h2 id="syn-lifecycle-h">One task, end to end</h2>
-  <p>Every step is a persisted event streamed over SSE. Tasks interrupted by a restart can be resumed.</p>
-  
-  <div class="lifecycle" aria-hidden="true"><span class="st" data-state="0">queued</span><span class="arrow"> → </span><span class="st" data-state="1">analyzing</span><span class="arrow"> → </span><span class="st" data-state="2">planning</span><span class="arrow"> → </span><span class="st" data-state="3">awaiting approval</span><span class="arrow"> → </span><span class="st" data-state="4">executing</span><span class="arrow"> → </span><span class="st" data-state="5">verifying</span><span class="arrow"> → </span><span class="st" data-state="6">repairing</span><span class="arrow"> → </span><span class="st" data-state="7">reviewing</span><span class="arrow"> → </span><span class="st" data-state="8">completed</span></div><ol class="steps"><li data-step-state="0"><span class="n">01</span><div><h3>Snapshot</h3><p>Uncommitted work is committed first, so the task diff is exactly the agent’s change.</p></div></li><li data-step-state="1"><span class="n">02</span><div><h3>Context</h3><p>File tree, anchor files, ranked excerpts and earlier outcomes inside a 12k-token budget. Every item records why it was included.</p></div></li><li data-step-state="2"><span class="n">03</span><div><h3>Plan</h3><p>A structured spec: requirements, acceptance criteria, steps and risk. Optional human approval resumes from the persisted plan.</p></div></li><li data-step-state="4"><span class="n">04</span><div><h3>Execute</h3><p>One JSON action per turn. Paths validated, commands policy-filtered, written files locked to the task.</p></div></li><li data-step-state="5"><span class="n">05</span><div><h3>Verify</h3><p>Real install, build, typecheck, lint and test, plus executable skill checks.</p></div></li><li data-step-state="6"><span class="n">06</span><div><h3>Repair</h3><p>Failures feed back for up to two rounds; partial completion is reported as partial.</p></div></li><li data-step-state="7"><span class="n">07</span><div><h3>Review</h3><p>A separate model sees only the spec, the diff and the verification result.</p></div></li><li data-step-state="8"><span class="n">08</span><div><h3>Checkpoint</h3><p>A commit with Forge-Task and Verification trailers, and a rollback point.</p></div></li></ol>
+<section class="stop run-stop" id="run-axiom" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="4" aria-labelledby="run-axiom-h">
+  <div class="tty">
+    <p class="tty-bar"><span>run 8a737927</span><span>04/08</span></p>
+    <h2 id="run-axiom-h">Axiom</h2>
+    <ol class="log"><li><time>—</time><code>graph</code><span>Axiom succeeded · 1 call</span></li></ol>
+    
+    <p class="note">Structure: what must change, in which files, in what order.</p>
   </div>
 </section>
-<section class="stop chapter glass-stop" id="syn-skills" data-path="~/work/syntara/architecture/skills.md" data-chapter="4" aria-labelledby="syn-skills-h">
-  <div class="glass">
-  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/skills.md" title="cat ~/work/syntara/architecture/skills.md">~/work/syntara/architecture/skills.md</button></p>
-  <p class="meta"><span class="n">05 / 09</span> constellation</p>
-  <h2 id="syn-skills-h">Multi-skill selection</h2>
-  <p>568 skills: 15 written for Syntara and 553 imported from 12 repositories at pinned commits. A task gets a few, chosen from its intent, stack and failures.</p>
-  <p>Selection is deterministic: task facets from an intent classifier (no single word decides), each skill’s declared facet weights, stacks and negative criteria, lexical relevance to its headings, repository signals and the budget. Each strongly needed facet reserves its best skill.</p>
-  <p>Assembly loads whole sections, critical first, inside a per-call budget that leaves the escalation reserve untouched. Nothing is cut mid-section; what does not fit is listed with its size and served by read_skill.</p>
-  
-  <p class="chips" aria-label="Built-in skills"><span>accessibility-enforcement</span><span>anti-slop-design-review</span><span>architecture-planning</span><span>auth-audit</span><span>data-modeling</span><span>deployment-readiness-audit</span><span>independent-implementation-review</span><span>regression-prevention</span><span>repository-analysis</span><span>requirements-compiler</span><span>root-cause-investigation</span><span>secrets-detection</span><span>surgical-code-editing</span><span>syntara-brand</span><span>test-driven-implementation</span></p>
+<section class="stop run-stop" id="run-weaver" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="5" aria-labelledby="run-weaver-h">
+  <div class="tty">
+    <p class="tty-bar"><span>run 8a737927</span><span>05/08</span></p>
+    <h2 id="run-weaver-h">Weaver</h2>
+    <ol class="log"><li><time>—</time><code>graph</code><span>Weaver succeeded · 4 calls</span></li></ol>
+    
+    <p class="note">The only writer. It turns the plan into a scoped patch through policy-filtered tools.</p>
   </div>
 </section>
-<section class="stop chapter glass-stop" id="syn-skillvm" data-path="~/work/syntara/architecture/skillvm.md" data-chapter="5" aria-labelledby="syn-skillvm-h">
-  <div class="glass">
-  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/skillvm.md" title="cat ~/work/syntara/architecture/skillvm.md">~/work/syntara/architecture/skillvm.md</button></p>
-  <p class="meta"><span class="n">06 / 09</span> constellation</p>
-  <h2 id="syn-skillvm-h">SkillVM</h2>
-  <p>Skills are paged like virtual memory. L3 is the canonical archive, pinned with a SHA-256 per file. L2 is lossless pages, split at headings. L0 is residency: which pages a task holds, persisted so a restart knows what to read again.</p>
-  <p>The SIR compiler turns a skill into operational instructions, each mapped to its exact byte range, and reports its own coverage. Instructions become the Obligation Ledger, which survives compaction and restarts. Reading a rule is never proof it was met: only a check’s real result marks it satisfied.</p>
-  <p>A SkillFault fires when a needed page is not resident. Each one is classified (absent, evicted, reference, skill not loaded or pagination) and is either resolved or refused as a loop or as over budget. Execution runs NATIVE_FULL when a skill fits, VIRTUALIZED_FIDELITY with global rules pinned when it does not, or COMPILED_CAPABILITY when an approved check exists.</p>
-  <figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: SkillVM"><pre aria-hidden="true">L3  canonical archive    pinned commits · SHA-256 per file · content-addressed cache
+<section class="stop run-stop" id="run-verify" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="6" aria-labelledby="run-verify-h">
+  <div class="tty">
+    <p class="tty-bar"><span>run 8a737927</span><span>06/08</span></p>
+    <h2 id="run-verify-h">Verify</h2>
+    <ol class="log"><li><time>03:01:45 PM</time><code>verification.completed</code><span>Verification passed (6 passed, 0 failed, 0 skipped, 1 unsupported, 5 not applicable)</span></li><li><time>03:01:45 PM</time><code>obligation.updated</code><span>Obligations updated: 4 satisfied</span></li><li><time>03:01:45 PM</time><code>decision.recorded</code><span>Policy decision: complete — All executed checks passed</span></li><li><time>03:01:45 PM</time><code>node.transition</code><span>Verity / verify / 8a73 — verify succeeded</span></li><li><time>03:01:45 PM</time><code>node.transition</code><span>Mend — repair skipped</span></li></ol>
+    
+    <p class="note">Real checks, not a model’s opinion. Nothing failed, so the repair branch never ran.</p>
+  </div>
+</section>
+<section class="stop run-stop" id="run-review" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="7" aria-labelledby="run-review-h">
+  <div class="tty">
+    <p class="tty-bar"><span>run 8a737927</span><span>07/08</span></p>
+    <h2 id="run-review-h">Review</h2>
+    <ol class="log"><li><time>03:01:45 PM</time><code>skill.considered</code><span>158 skills considered for review</span></li><li><time>03:01:45 PM</time><code>skill.activated</code><span>1 skill activated for review: independent-implementation-review (130 of 4,000 tokens)</span></li><li><time>03:01:45 PM</time><code>obligation.updated</code><span>1 obligation recorded from review’s skills (7 blocking of 15)</span></li><li><time>03:01:45 PM</time><code>skill.mode</code><span>Execution modes for review: independent-implementation-review native full</span></li><li><time>03:01:45 PM</time><code>page.loaded</code><span>1 page resident (+173 tokens)</span></li><li><time>03:01:45 PM</time><code>model.request</code><span>review request to test / forge-test-script: 609 in, 35 out, 2 ms (test mode)</span></li><li><time>03:01:45 PM</time><code>review.completed</code><span>Independent review: approve</span></li></ol>
+    
+    <p class="note">A separate pass sees only the spec, the diff and the evidence. One skill out of 568 earns its place.</p>
+  </div>
+</section>
+<section class="stop run-stop" id="run-checkpoint" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="8" aria-labelledby="run-checkpoint-h">
+  <div class="tty">
+    <p class="tty-bar"><span>run 8a737927</span><span>08/08</span></p>
+    <h2 id="run-checkpoint-h">Checkpoint</h2>
+    <ol class="log"><li><time>03:01:46 PM</time><code>artifact.produced</code><span>Checkpoint commit 1d25210971</span></li><li><time>03:01:46 PM</time><code>execution.completed</code><span>Run completed</span></li><li><time>03:01:46 PM</time><code>node.transition</code><span>Checkpoint — checkpoint succeeded</span></li></ol>
+    <dl class="kv totals"><div><dt>elapsed</dt><dd>695 ms</dd></div><div><dt>model calls</dt><dd>6</dd></div><div><dt>tokens in / out</dt><dd>7,018 / 376</dd></div><div><dt>tool calls</dt><dd>4</dd></div><div><dt>checks</dt><dd>12 pass · 0 fail</dd></div><div><dt>cost</dt><dd>unpriced</dd></div></dl>
+    <p class="note">A commit with its verification attached, and a rollback point.</p>
+  </div>
+</section>
+<section class="stop run-stop arch-stop" id="syn-skills" data-path="~/work/syntara/architecture/skills.md" data-chapter="9" aria-labelledby="syn-skills-h">
+  <div class="tty">
+    <p class="tty-bar"><p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/skills.md" title="cat ~/work/syntara/architecture/skills.md">~/work/syntara/architecture/skills.md</button></p></p>
+    <h2 id="syn-skills-h">Multi-skill selection</h2>
+    <p>568 skills: 15 written for Syntara and 553 imported from 12 repositories at pinned commits. A task gets a few, chosen from its intent, stack and failures.</p>
+    <p>Selection is deterministic: task facets from an intent classifier (no single word decides), each skill’s declared facet weights, stacks and negative criteria, lexical relevance to its headings, repository signals and the budget. Each strongly needed facet reserves its best skill.</p>
+    <p>Assembly loads whole sections, critical first, inside a per-call budget that leaves the escalation reserve untouched. Nothing is cut mid-section; what does not fit is listed with its size and served by read_skill.</p>
+    
+    <p class="chips" aria-label="Built-in skills"><span>accessibility-enforcement</span><span>anti-slop-design-review</span><span>architecture-planning</span><span>auth-audit</span><span>data-modeling</span><span>deployment-readiness-audit</span><span>independent-implementation-review</span><span>regression-prevention</span><span>repository-analysis</span><span>requirements-compiler</span><span>root-cause-investigation</span><span>secrets-detection</span><span>surgical-code-editing</span><span>syntara-brand</span><span>test-driven-implementation</span></p>
+  </div>
+</section>
+<section class="stop run-stop arch-stop" id="syn-skillvm" data-path="~/work/syntara/architecture/skillvm.md" data-chapter="10" aria-labelledby="syn-skillvm-h">
+  <div class="tty">
+    <p class="tty-bar"><p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/skillvm.md" title="cat ~/work/syntara/architecture/skillvm.md">~/work/syntara/architecture/skillvm.md</button></p></p>
+    <h2 id="syn-skillvm-h">SkillVM</h2>
+    <p>Skills are paged like virtual memory. L3 is the canonical archive, pinned with a SHA-256 per file. L2 is lossless pages, split at headings. L0 is residency: which pages a task holds, persisted so a restart knows what to read again.</p>
+    <p>The SIR compiler turns a skill into operational instructions, each mapped to its exact byte range, and reports its own coverage. Instructions become the Obligation Ledger, which survives compaction and restarts. Reading a rule is never proof it was met: only a check’s real result marks it satisfied.</p>
+    <p>A SkillFault fires when a needed page is not resident. Each one is classified (absent, evicted, reference, skill not loaded or pagination) and is either resolved or refused as a loop or as over budget. Execution runs NATIVE_FULL when a skill fits, VIRTUALIZED_FIDELITY with global rules pinned when it does not, or COMPILED_CAPABILITY when an approved check exists.</p>
+    <figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: SkillVM"><pre aria-hidden="true">L3  canonical archive    pinned commits · SHA-256 per file · content-addressed cache
 L2  pages                lossless sections · stable identity by content hash
 L1  compiled state       SIR · obligations
 L0  residency            budgeted per call · persisted per task
 
 fault ─▶ classify ─▶ resolve | refused-loop | refused-budget</pre></div></figure>
-  
+    
   </div>
 </section>
-<section class="stop chapter glass-stop" id="syn-models" data-path="~/work/syntara/architecture/models.md" data-chapter="6" aria-labelledby="syn-models-h">
-  <div class="glass">
-  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/models.md" title="cat ~/work/syntara/architecture/models.md">~/work/syntara/architecture/models.md</button></p>
-  <p class="meta"><span class="n">07 / 09</span> constellation</p>
-  <h2 id="syn-models-h">Model gateway</h2>
-  <p>One adapter interface for every provider. Keys are AES-256-GCM encrypted and never reach the browser, logs, prompts or generated apps. Local runtimes are detected and scored (native tools +4, coding +3, instruct +1, loaded +1, reasoning −1).</p>
-  <p>A measured failure shaped the design: Ollama’s OpenAI-compatible endpoint silently processed a 9,000-token prompt as 2,050 tokens. Syntara uses the native API with an explicit context window and fails loudly when a server processes less than half of what was sent.</p>
-  
-  
+<section class="stop run-stop arch-stop" id="syn-models" data-path="~/work/syntara/architecture/models.md" data-chapter="11" aria-labelledby="syn-models-h">
+  <div class="tty">
+    <p class="tty-bar"><p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/models.md" title="cat ~/work/syntara/architecture/models.md">~/work/syntara/architecture/models.md</button></p></p>
+    <h2 id="syn-models-h">Model gateway</h2>
+    <p>One adapter interface for every provider. Keys are AES-256-GCM encrypted and never reach the browser, logs, prompts or generated apps. Local runtimes are detected and scored (native tools +4, coding +3, instruct +1, loaded +1, reasoning −1).</p>
+    <p>A measured failure shaped the design: Ollama’s OpenAI-compatible endpoint silently processed a 9,000-token prompt as 2,050 tokens. Syntara uses the native API with an explicit context window and fails loudly when a server processes less than half of what was sent.</p>
+    
+    
   </div>
 </section>
-<section class="stop chapter glass-stop" id="syn-dch" data-path="~/work/syntara/architecture/dch.md" data-chapter="7" aria-labelledby="syn-dch-h">
-  <div class="glass">
-  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/dch.md" title="cat ~/work/syntara/architecture/dch.md">~/work/syntara/architecture/dch.md</button></p>
-  <p class="meta"><span class="n">08 / 09</span> constellation</p>
-  <h2 id="syn-dch-h">forge-dch</h2>
-  <p>A zero-dependency development continuity harness: requirements, decisions, evidence, blockers and next actions in versioned JSON, so any agent or person can resume exactly where work stopped.</p>
-  <p>Implemented is not verified. A requirement is verified only by an executed, passing run, and goes stale when its linked files change. Release gates re-run their checks before a milestone is declared. A test suite also fails on any test with no assertion, unconditional success or an unexplained skip.</p>
-  
-  
+<section class="stop run-stop arch-stop" id="syn-dch" data-path="~/work/syntara/architecture/dch.md" data-chapter="12" aria-labelledby="syn-dch-h">
+  <div class="tty">
+    <p class="tty-bar"><p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/dch.md" title="cat ~/work/syntara/architecture/dch.md">~/work/syntara/architecture/dch.md</button></p></p>
+    <h2 id="syn-dch-h">forge-dch</h2>
+    <p>A zero-dependency development continuity harness: requirements, decisions, evidence, blockers and next actions in versioned JSON, so any agent or person can resume exactly where work stopped.</p>
+    <p>Implemented is not verified. A requirement is verified only by an executed, passing run, and goes stale when its linked files change. Release gates re-run their checks before a milestone is declared. A test suite also fails on any test with no assertion, unconditional success or an unexplained skip.</p>
+    
+    
   </div>
 </section>
-<section class="stop chapter glass-stop" id="syn-decisions" data-path="~/work/syntara/architecture/decisions.md" data-chapter="8" aria-labelledby="syn-decisions-h">
-  <div class="glass">
-  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/decisions.md" title="cat ~/work/syntara/architecture/decisions.md">~/work/syntara/architecture/decisions.md</button></p>
-  <p class="meta"><span class="n">09 / 09</span> constellation</p>
-  <h2 id="syn-decisions-h">Decisions</h2>
-  
-  
-  <ol class="adrs"><li><strong>Type-stripped TypeScript, no framework</strong><span>Less supply-chain surface, instant start, identical code in dev and Docker.</span></li><li><strong>SQLite, not Postgres</strong><span>Zero-ops and one file; Postgres behind the same queries when hosting goes multi-node.</span></li><li><strong>A text tool protocol as the baseline</strong><span>Works on every provider, including local models with no tool API.</span></li><li><strong>Serialise tasks per project</strong><span>Correct and conflict-free until concurrent tasks need worktrees.</span></li><li><strong>Previews on separate ports</strong><span>Separate origins isolate generated code from platform sessions.</span></li><li><strong>Disabled, not faked</strong><span>Every enabled control has to be real.</span></li></ol>
+<section class="stop run-stop arch-stop" id="syn-decisions" data-path="~/work/syntara/architecture/decisions.md" data-chapter="13" aria-labelledby="syn-decisions-h">
+  <div class="tty">
+    <p class="tty-bar"><p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/decisions.md" title="cat ~/work/syntara/architecture/decisions.md">~/work/syntara/architecture/decisions.md</button></p></p>
+    <h2 id="syn-decisions-h">Decisions</h2>
+    
+    
+    <ol class="adrs"><li><strong>Type-stripped TypeScript, no framework</strong><span>Less supply-chain surface, instant start, identical code in dev and Docker.</span></li><li><strong>SQLite, not Postgres</strong><span>Zero-ops and one file; Postgres behind the same queries when hosting goes multi-node.</span></li><li><strong>A text tool protocol as the baseline</strong><span>Works on every provider, including local models with no tool API.</span></li><li><strong>Serialise tasks per project</strong><span>Correct and conflict-free until concurrent tasks need worktrees.</span></li><li><strong>Previews on separate ports</strong><span>Separate origins isolate generated code from platform sessions.</span></li><li><strong>Disabled, not faked</strong><span>Every enabled control has to be real.</span></li></ol>
   </div>
 </section>
 </main>

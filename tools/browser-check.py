@@ -45,7 +45,7 @@ async def main():
                       '; '.join(p.errors[:3]) + (f' overflow={overflow}' if overflow > 1 else ''))
                 if AXE and w == 1280:
                     # Judge the settled state: reveal every stop as if scrolled to it.
-                    await p.evaluate("document.querySelectorAll('.stop').forEach(s => s.classList.add('in'))")
+                    await p.evaluate("document.querySelectorAll('.stop').forEach(s => s.classList.add('in'))"); await p.wait_for_timeout(1500)
                     await p.wait_for_timeout(1100)
                     await p.add_script_tag(path=AXE)
                     for scheme in ('light', 'dark'):
@@ -108,14 +108,15 @@ async def main():
         await p.fill('#cmd', 'cd ~/work/syntara/architecture'); await p.press('#cmd', 'Enter'); await p.wait_for_timeout(2000)
         check('cd crosses into the Syntara page', 'syntara.html' in p.url and (await p.inner_text('#ps1')).endswith('architecture$'))
         await p.wait_for_timeout(1200)
-        await p.evaluate("document.querySelectorAll('[data-step-state]')[4].scrollIntoView({block:'center', behavior:'instant'})"); await p.wait_for_timeout(1500)
-        check('lifecycle highlights the state in view', (await p.text_content('.lifecycle .st.on')) == 'verifying')
-        check('Syntara page flies through a WebGL cosmos', await p.locator('canvas.cosmos').count() == 1)
-        await p.evaluate("document.getElementById('syn-skills').scrollIntoView({block:'center'})"); await p.wait_for_timeout(2500)
-        check('HUD follows the chapter in view', 'multi-skill' in (await p.text_content('#hud')))
-        check('component labels appear for the chapter in view', await p.evaluate("[...document.querySelectorAll('#cosmos-labels span')].some(s => s.textContent.startsWith('imported') && +s.style.opacity > 0.5)"))
-        await p.fill('#cmd', 'ascii on'); await p.press('#cmd', 'Enter'); await p.wait_for_timeout(400)
-        check('ascii redraws the cosmos in glyphs', (await p.text_content('#hud')).endswith('ascii'))
+        check('Syntara page renders the PSX replay', await p.locator('canvas.psx').count() == 1)
+        await p.evaluate("document.getElementById('run-weaver').scrollIntoView({block:'center', behavior:'instant'})"); await p.wait_for_timeout(2500)
+        hud = await p.text_content('#hud')
+        check('HUD replays the run at Weaver', 'weaver' in hud.lower() and 'calls 5/6' in hud.lower() and 'test model' in hud.lower(), hud)
+        check('node labels show recorded outcomes', await p.evaluate("[...document.querySelectorAll('#psx-labels span')].some(s => s.textContent.startsWith('Axiom · succeeded · 1 call') && +s.style.opacity > 0.5)"))
+        await p.evaluate("document.getElementById('run-checkpoint').scrollIntoView({block:'center', behavior:'instant'})"); await p.wait_for_timeout(2500)
+        check('replay ends completed with the recorded totals', 'completed' in (await p.text_content('#hud')).lower() and 'checks 12/12' in (await p.text_content('#hud')).lower())
+        await p.fill('#cmd', 'cat run-8a737927.log'); await p.press('#cmd', 'Enter'); await p.wait_for_timeout(500)
+        check('the run log is a real file in the terminal', 'Checkpoint commit 1d25210971' in (await p.text_content('#dock-out') or ''))
         check('no console errors during the journey', not p.errors, '; '.join(p.errors[:3]))
         await c.close()
 

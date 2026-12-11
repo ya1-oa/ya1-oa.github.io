@@ -38,11 +38,11 @@ PASS  typed markup is inert text
 PASS  clicking a lab entry runs it in the terminal
 PASS  launch field opens WebGL; Esc closes and restores focus
 PASS  cd crosses into the Syntara page
-PASS  lifecycle highlights the state in view
-PASS  Syntara page flies through a WebGL cosmos
-PASS  HUD follows the chapter in view
-PASS  component labels appear for the chapter in view
-PASS  ascii redraws the cosmos in glyphs
+PASS  Syntara page renders the PSX replay
+PASS  HUD replays the run at Weaver  — run 8a737927 ▸ weaver   calls 5/6   tools 4/4   checks 0/12   [test model]
+PASS  node labels show recorded outcomes
+PASS  replay ends completed with the recorded totals
+PASS  the run log is a real file in the terminal
 PASS  no console errors during the journey
 PASS  ?run= deep link executes
 PASS  old case-study URL lands on its stop

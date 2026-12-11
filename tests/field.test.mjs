@@ -74,22 +74,27 @@ test('terrain camera path and palette are deterministic and well-formed', async 
   assert.ok(cameraAt(1).eye[2] < cameraAt(0).eye[2], 'scrolling moves the camera forward');
 });
 
-test('cosmos: every chapter forms a constellation in its own region of space', async () => {
-  const { buildConstellations, chapterCenter, cameraAlong } = await import('../js/art/cosmos.mjs');
-  const { SYNTARA } = await import('../data/syntara.mjs');
-  const { nodes, edges } = buildConstellations(SYNTARA.chapters);
-  assert.deepEqual(buildConstellations(SYNTARA.chapters), { nodes, edges }, 'deterministic');
-  for (let c = 0; c < SYNTARA.chapters.length; c++) {
-    const own = nodes.filter(n => n.chapter === c && n.size > 0.01);
-    assert.ok(own.length > 0, `chapter ${c} has stars`);
-    const centre = chapterCenter(c);
-    for (const n of own) assert.ok(Math.hypot(...n.home.map((v, j) => v - centre[j])) < 12, `chapter ${c} star stays near its centre`);
-  }
-  const skills = SYNTARA.chapters.findIndex(c => c.id === 'skills');
-  assert.equal(nodes.filter(n => n.chapter === skills).length, 568, 'one star per skill');
-  for (const [a, b, al] of edges) assert.ok(nodes[a] && nodes[b] && al > 0 && al <= 1);
-  const labels = nodes.filter(n => n.label).map(n => n.label).join(' ');
-  for (const f of ['Quill', 'Axiom', 'Weaver', 'Verity', 'Mend', 'Checkpoint', 'L3 archive', 'gateway']) assert.ok(labels.includes(f), f);
-  const a = cameraAlong(0, SYNTARA.chapters.length), z = cameraAlong(SYNTARA.chapters.length - 1, SYNTARA.chapters.length);
-  assert.ok(z.eye[2] < a.eye[2], 'the flight moves forward');
+test('replay: run data is self-consistent and the scene follows it', async () => {
+  const { RUN } = await import('../data/syntara.mjs');
+  const { nodeState, totalsAt, LAYOUT, EDGES, STOPS } = await import('../js/art/runscene.mjs');
+  const c = RUN.checks;
+  assert.equal(c.passed + c.failed + c.skipped + c.unsupported + c.notApplicable, 12, '12 checks');
+  assert.equal(RUN.phases.length + 6, STOPS.length, 'one scene stop per phase, plus hero and five chapters');
+  for (const n of RUN.nodes) assert.ok(LAYOUT[n.id], n.id);
+  for (const [a, b] of EDGES) assert.ok(LAYOUT[a] && LAYOUT[b]);
+  // Calls in the graph captions add up to the run's total of 6.
+  const calls = RUN.nodes.reduce((s, n) => s + Number((n.result.match(/(\d+) call/) || [0, 0])[1]), 0);
+  assert.equal(calls, 6);
+  const end = totalsAt(99);
+  assert.deepEqual(end, { modelCalls: 6, toolCalls: 4, checks: 12, done: true });
+  assert.deepEqual(totalsAt(0), { modelCalls: 0, toolCalls: 0, checks: 0, done: false });
+  assert.equal(nodeState('mend', 99), 'skipped');
+  assert.equal(nodeState('mend', 0), 'planned');
+  assert.equal(nodeState('weaver', 4.7), 'running');
+  assert.equal(nodeState('weaver', 5), 'done');
+  assert.equal(totalsAt(5).modelCalls, 5, 'at the Weaver stop, Axiom 1 + Weaver 4');
+  assert.equal(totalsAt(6).checks, 12, 'at the Verify stop, all 12 checks are in');
+  assert.equal(nodeState('quill', 5), 'done');
+  // Every timestamped row is inside the run's one second of logging.
+  for (const ph of RUN.phases) for (const [t] of ph.log) if (t) assert.match(t, /^03:01:4[56] PM$/);
 });

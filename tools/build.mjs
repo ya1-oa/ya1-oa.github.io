@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as M from '../data/manifest.mjs';
 import * as A from '../data/articles.mjs';
-import { SYNTARA } from '../data/syntara.mjs';
+import { SYNTARA, RUN } from '../data/syntara.mjs';
 import { renderFrame } from '../js/art/field.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -154,7 +154,8 @@ ${fieldBackdrop()}
   <a class="bar-cv" href="/${SITE.resumePdf}">résumé.pdf</a>
 </header>
 ${route(stops)}
-${scene === 'cosmos' ? '<div class="cosmos-labels" id="cosmos-labels" aria-hidden="true"></div><p class="hud" id="hud" aria-hidden="true"></p>' : ''}
+${scene === 'psx' ? '<div class="psx-labels" id="psx-labels" aria-hidden="true"></div><p class="hud" id="hud" aria-hidden="true"></p>' : ''}
+<div class="crt" aria-hidden="true"></div>
 <main id="main">${main}</main>
 
 <footer class="foot"><span>${esc(SITE.name)} · ${esc(SITE.location)}</span><a href="https://github.com/ya1-oa/ya1-oa.github.io">source</a></footer>
@@ -180,51 +181,65 @@ ${scene === 'cosmos' ? '<div class="cosmos-labels" id="cosmos-labels" aria-hidde
 `;
 }
 
-// ── Syntara architecture ────────────────────────────────────────────────────
+// ── Syntara: a replay of one real run, then the architecture ────────────────
+const SYN_KEEP = ['skills', 'skillvm', 'models', 'dch', 'decisions'];
 export const SYN_STOPS = [
   { id: 'syn-top', path: '~/work/syntara/architecture', label: 'syntara' },
-  ...SYNTARA.chapters.map(c => ({ id: `syn-${c.id}`, path: `~/work/syntara/architecture/${c.id}.md`, label: c.id }))
+  ...RUN.phases.map(ph => ({ id: `run-${ph.id}`, path: `~/work/syntara/architecture/run-${RUN.id}.log`, label: ph.id })),
+  ...SYNTARA.chapters.filter(c => SYN_KEEP.includes(c.id)).map(c => ({ id: `syn-${c.id}`, path: `~/work/syntara/architecture/${c.id}.md`, label: c.id }))
 ];
 
 function synPage() {
-  const X = SYNTARA;
-  const n = X.chapters.length;
+  const X = SYNTARA, R = RUN;
+  const total = R.phases.length;
+  const phase = (ph, i) => {
+    const rows = ph.log.map(([time, kind, text]) => `<li><time>${esc(time || '—')}</time><code>${esc(kind)}</code><span>${esc(text)}</span></li>`).join('');
+    let extra = '';
+    if (ph.id === 'contract') extra = `<dl class="kv"><div><dt>project</dt><dd>${esc(R.project)}</dd></div><div><dt>objective</dt><dd>${esc(R.objective)}</dd></div><div><dt>model</dt><dd class="warn">${esc(R.mode)}</dd></div></dl>`;
+    if (ph.id === 'dispatch') extra = `<p class="chips">${R.topologies.map(t => `<span${R.chosen.includes(t) ? ' class="on"' : ''}>${esc(t)}</span>`).join('')}</p>`;
+    if (ph.id === 'checkpoint') extra = `<dl class="kv totals">${R.totals.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+    return `<section class="stop run-stop" id="run-${ph.id}" data-path="~/work/syntara/architecture/run-${R.id}.log" data-chapter="${i + 1}" aria-labelledby="run-${ph.id}-h">
+  <div class="tty">
+    <p class="tty-bar"><span>run ${R.id}</span><span>${String(i + 1).padStart(2, '0')}/${String(total).padStart(2, '0')}</span></p>
+    <h2 id="run-${ph.id}-h">${esc(ph.title)}</h2>
+    <ol class="log">${rows}</ol>
+    ${extra}
+    <p class="note">${esc(ph.note)}</p>
+  </div>
+</section>`;
+  };
+  const kept = X.chapters.filter(c => SYN_KEEP.includes(c.id));
   const chapter = (c, i) => {
     const path = `~/work/syntara/architecture/${c.id}.md`;
     let extra = '';
-    if (c.topologies) extra += `<p class="chips" aria-label="Topologies">${c.topologies.map(t => `<span>${esc(t)}</span>`).join('')}</p>`;
     if (c.builtin) extra += `<p class="chips" aria-label="Built-in skills">${c.builtin.map(t => `<span>${esc(t)}</span>`).join('')}</p>`;
-    if (c.states) {
-      extra += `<div class="lifecycle" aria-hidden="true">${c.states.map((st, k) => `<span class="st" data-state="${k}">${esc(st)}</span>`).join('<span class="arrow"> → </span>')}</div>`;
-      extra += `<ol class="steps">${c.steps.map(([st, h, b], k) => `<li data-step-state="${st}"><span class="n">${String(k + 1).padStart(2, '0')}</span><div><h3>${esc(h)}</h3><p>${esc(b)}</p></div></li>`).join('')}</ol>`;
-    }
     if (c.adrs) extra += `<ol class="adrs">${c.adrs.map(([d, w]) => `<li><strong>${esc(d)}</strong><span>${esc(w)}</span></li>`).join('')}</ol>`;
     const diagram = c.diagram ? `<figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: ${esc(c.title)}"><pre aria-hidden="true">${esc(c.diagram.join('\n'))}</pre></div></figure>` : '';
-    return `<section class="stop chapter glass-stop" id="syn-${c.id}" data-path="${path}" data-chapter="${i}" aria-labelledby="syn-${c.id}-h">
-  <div class="glass">
-  ${pathLabel(path, `cat ${path}`)}
-  <p class="meta"><span class="n">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</span> constellation</p>
-  <h2 id="syn-${c.id}-h">${esc(c.title)}</h2>
-  ${(c.body ?? []).map(p => `<p>${prose(p)}</p>`).join('\n  ')}
-  ${diagram}
-  ${extra}
+    return `<section class="stop run-stop arch-stop" id="syn-${c.id}" data-path="${path}" data-chapter="${total + 1 + i}" aria-labelledby="syn-${c.id}-h">
+  <div class="tty">
+    <p class="tty-bar">${pathLabel(path, `cat ${path}`)}</p>
+    <h2 id="syn-${c.id}-h">${esc(c.title)}</h2>
+    ${(c.body ?? []).map(p => `<p>${prose(p)}</p>`).join('\n    ')}
+    ${diagram}
+    ${extra}
   </div>
 </section>`;
   };
   const main = `
 <section class="stop hero syn-hero" id="syn-top" data-path="~/work/syntara/architecture" data-chapter="0" aria-labelledby="syn-top-h">
   <p class="path">~/work/syntara/architecture</p>
-  <p class="role">A flight through</p>
   <h1 id="syn-top-h">${esc(X.title)}</h1>
   <p class="intro">${esc(X.tagline)}</p>
   <p class="syn-pitch">${esc(X.pitch)}</p>
   <dl class="facts">${X.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-  <p class="actions"><a class="btn" href="/index.html#syntara">← back to the journey</a><button type="button" class="btn cmd-btn" data-cmd="ascii">render as ascii</button></p>
-  <p class="hint">Scroll to fly. Stars converge into each component as you arrive.</p>
+  <p class="replay-tag">▸ replay · run ${R.id} · ${esc(R.project)} · ${esc(R.mode)}</p>
+  <p class="actions"><a class="btn" href="/index.html#syntara">← back</a><button type="button" class="btn cmd-btn" data-cmd="cat ~/work/syntara/architecture/run-${R.id}.log">cat run log</button></p>
+  <p class="hint">Scroll to step through the run. Every number below is from Syntara’s own log of it.</p>
 </section>
-${X.chapters.map(chapter).join('\n')}
+${R.phases.map(phase).join('\n')}
+${kept.map(chapter).join('\n')}
 `;
-  return journeyPage({ path: 'syntara.html', title: `Syntara · a flight through its architecture · ${SITE.name}`, description: X.pitch, stops: SYN_STOPS, main, theme: 2, brandHref: '/index.html', scene: 'cosmos' });
+  return journeyPage({ path: 'syntara.html', title: `Syntara · replay of a run · ${SITE.name}`, description: X.pitch, stops: SYN_STOPS, main, theme: 2, brandHref: '/index.html', scene: 'psx' });
 }
 
 // Secondary pages (articles, playable console, 404): same look, no journey.
