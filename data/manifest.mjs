@@ -375,6 +375,7 @@ export const PROJECTS = [
   {
     "slug": "syntara",
     "title": "Syntara",
+    "deep": "syntara.html",
     "status": "Active development",
     "group": "active",
     "access": "Private repository",

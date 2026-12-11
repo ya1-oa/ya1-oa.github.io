@@ -6,7 +6,8 @@ data/manifest.mjs ──► tools/build.mjs ──► index.html (+ articles, 40
         └──────────► js/kernel/tree.mjs ──► virtual filesystem ──► js/kernel/shell.mjs ──► js/journey.mjs
                                                                      (pure interpreter)     (DOM: field, dock, sync)
 js/art/field.mjs   contour field → text (used by the build, the page and the terminal)
-js/art/shader.mjs  same field in GLSL (launch field), falls back to text without WebGL
+js/art/terrain.mjs 3D heightfield rendered to a cell-sized target, then drawn as coloured ASCII glyphs (WebGL2)
+js/art/shader.mjs  2D contour field in GLSL (launch field)
 ```
 
 No runtime server, bundler or npm dependency. GitHub Pages serves the repository root.
@@ -20,6 +21,8 @@ No runtime server, bundler or npm dependency. GitHub Pages serves the repository
 | `tools/build.mjs` | Generates `index.html`, the articles, `404.html`, redirect pages for old URLs, `sitemap.xml`. `--check` fails on stale output. |
 | `assets/meridian.css` | The whole design system. |
 | `assets/fonts/` | Self-hosted woff2 files and their OFL licenses. |
+| `data/syntara.mjs` | Syntara architecture, condensed from that repository's docs. Rendered as `syntara.html` and `~/work/syntara/architecture/`. |
+| `js/art/terrain.mjs` | The background: a heightfield flown over by a scroll-driven camera, contour bands on the surface, rendered in two passes (scene at one pixel per character cell, then a glyph atlas by brightness). Palette drifts through `THEMES` along the path. Without WebGL2 the page falls back to the text field. |
 | `js/journey.mjs` | Animates the field from scroll and pointer, reveals stops, runs the docked terminal, keeps the working directory in sync with the visible stop, opens the launch stage. |
 | `js/kernel/vfs.mjs` | Immutable tree, path normalization and resolution, listing, tree drawing. |
 | `js/kernel/tree.mjs` | Builds the filesystem from the manifest; every stop has an `anchor`. |
@@ -34,7 +37,11 @@ No runtime server, bundler or npm dependency. GitHub Pages serves the repository
 - Input is capped at 512 characters; pipes and redirection are refused; nothing is evaluated.
 - Scroll → filesystem: the stop crossing 40–55% of the viewport sets the working directory from its `data-path`.
 
-## Field
+## Terrain
+
+Pass 1 draws the mesh (220×220, re-centred on the camera so the land is endless) into a texture with one pixel per character cell. Pass 2 reads each cell's pixel, picks a glyph from ` .·:-=+*%#@` by brightness, and tints it. Empty sky cells get a sparse star field. Scroll drives the camera along `cameraAt(s)` and the palette along `themeAt(s)`; the pointer tilts the view.
+
+## Field (text fallback)
 
 For each character cell: sample the field (five drifting Gaussian wells over a three-term interference pattern), take its gradient, and draw a glyph (`- \ | /`, heavier on every fifth level) when the cell lies within half a cell of an iso-line. On the page, `t = 40 + 70·scroll + drift` and the level count oscillates with scroll, so the map re-forms as you move.
 

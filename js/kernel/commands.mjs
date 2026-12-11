@@ -95,7 +95,7 @@ export function createCommands(m) {
         if (node.type !== 'dir') return ctx.error(`cd: ${args[0]}: not a directory. Try: cat ${args[0]}`);
         ctx.state.prev = ctx.state.cwd;
         ctx.state.cwd = abs;
-        if (node.meta?.anchor) ctx.effect({ type: 'goto', anchor: node.meta.anchor });
+        if (node.meta?.anchor) ctx.effect({ type: 'goto', anchor: node.meta.anchor, ...(node.meta.page ? { page: node.meta.page } : {}) });
       }
     },
     {
@@ -113,7 +113,7 @@ export function createCommands(m) {
           for (const line of node.content.replace(/\n$/, '').split('\n')) ctx.print(...linkify(line, toneFor(line)));
           if (node.meta?.launch) ctx.print({ text: '→ ', tone: 'dim' }, { text: `launch ${node.meta.launch}`, cmd: `launch ${node.meta.launch}` });
           else if (node.meta?.href) ctx.print({ text: '→ ', tone: 'dim' }, { text: `open ${node.meta.href}`, href: node.meta.href });
-          if (node.meta?.anchor && args.length === 1) ctx.effect({ type: 'goto', anchor: node.meta.anchor });
+          if (node.meta?.anchor && args.length === 1) ctx.effect({ type: 'goto', anchor: node.meta.anchor, ...(node.meta.page ? { page: node.meta.page } : {}) });
         }
       }
     },
@@ -201,7 +201,7 @@ export function createCommands(m) {
         const node = ctx.lookup(args[0]);
         if (!node) return ctx.error(`open: ${args[0]}: no such file`);
         if (node.meta?.launch && !node.meta?.href) return ctx.effect({ type: 'launch', target: node.meta.launch });
-        if (node.meta?.anchor) return ctx.effect({ type: 'goto', anchor: node.meta.anchor });
+        if (node.meta?.anchor) return ctx.effect({ type: 'goto', anchor: node.meta.anchor, ...(node.meta.page ? { page: node.meta.page } : {}) });
         if (!node.meta?.href) return ctx.error(`open: ${args[0]} has nothing to open. Try: cat ${args[0]}`);
         ctx.print({ text: `Opening ${node.meta.href}…`, tone: 'dim' });
         ctx.effect({ type: 'navigate', href: node.meta.href });

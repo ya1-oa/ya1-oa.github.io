@@ -3,6 +3,7 @@
 // filesystem moves through the page, and scrolling the page moves the working directory.
 
 import { dir, file } from './vfs.mjs';
+import { SYNTARA } from '../../data/syntara.mjs';
 
 export const HOME = '/home/yakir';
 
@@ -32,6 +33,14 @@ export function projectText(p) {
   return parts.join('\n\n') + '\n';
 }
 
+export function chapterText(c) {
+  const parts = [header(c.title), ...(c.body ?? [])];
+  if (c.steps) parts.push(c.steps.map(([, h, b], i) => `${String(i + 1).padStart(2, '0')} ${h}\n   ${b}`).join('\n'));
+  if (c.diagram) parts.push(c.diagram.join('\n'));
+  if (c.adrs) parts.push(c.adrs.map(([d, w]) => `- ${d}: ${w}`).join('\n'));
+  return parts.join('\n\n') + '\n';
+}
+
 export function resumeText(m) {
   const { SITE, EXPERIENCE, SKILLS } = m;
   return [
@@ -48,8 +57,10 @@ export function buildTree(m, commandNames = []) {
   const featured = PROJECTS.filter(p => p.featured).sort((a, b) => a.featured - b.featured);
   const others = PROJECTS.filter(p => !p.featured);
 
+  const syn = (page => dir('architecture', SYNTARA.chapters.map(c => file(`${c.id}.md`, chapterText(c), { anchor: `syn-${c.id}`, page })), { anchor: 'syn-top', page }))('syntara.html');
   const work = featured.map(p => dir(p.slug, [
     file('README.md', projectText(p), { anchor: p.slug }),
+    ...(p.slug === 'syntara' ? [syn] : []),
     ...(p.sources?.length ? [file('links.txt', p.sources.map(s => `${s.label}\n  ${s.href}`).join('\n') + '\n')] : [])
   ], { anchor: p.slug }));
 

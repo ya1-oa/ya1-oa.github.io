@@ -14,7 +14,7 @@ from playwright.async_api import async_playwright
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8765/').rstrip('/') + '/'
 AXE = os.environ.get('AXE')
-PAGES = ['index.html', 'journal.html', 'courier-evidence.html', 'console.html', '404.html']
+PAGES = ['index.html', 'syntara.html', 'journal.html', 'courier-evidence.html', 'console.html', '404.html']
 results = []
 
 def check(name, ok, detail=''):
@@ -62,20 +62,21 @@ async def main():
         check('no-JS: contour field is pre-rendered; terminal stays hidden', len((await p.inner_text('.field-l')).strip()) > 500 and await p.locator('#dock').is_hidden())
         await c.close()
 
-        # 3. Reduced motion: the field holds still, even while scrolling.
-        c, p = await new_page(b, reduced_motion='reduce')
-        await p.goto(BASE + 'index.html'); await p.wait_for_timeout(300)
-        a = await p.inner_text('.field-l'); await p.mouse.wheel(0, 2000); await p.wait_for_timeout(900); b2 = await p.inner_text('.field-l')
-        check('reduced motion: field is static', a == b2)
+        # 3. Reduced motion: the background holds still.
+        c, p = await new_page(b, reduced_motion='reduce', viewport={'width': 1280, 'height': 800})
+        await p.goto(BASE + 'index.html'); await p.wait_for_timeout(800)
+        a = await p.screenshot(); await p.wait_for_timeout(900); b2 = await p.screenshot()
+        check('reduced motion: background is static', a == b2)
         await c.close()
 
-        # 4. With motion the field re-forms as you scroll.
+        # 4. With motion: the 3D terrain is drawn and moves as you scroll.
         c, p = await new_page(b, viewport={'width': 1280, 'height': 800})
-        await p.goto(BASE + 'index.html'); await p.wait_for_timeout(400)
-        a = await p.inner_text('.field-l')
-        await p.evaluate("scrollTo(0, document.documentElement.scrollHeight / 2)"); await p.wait_for_timeout(700)
-        b2 = await p.inner_text('.field-l')
-        check('field changes with scroll', a != b2)
+        await p.goto(BASE + 'index.html'); await p.wait_for_timeout(900)
+        check('3D terrain is active (WebGL2)', await p.locator('canvas.terrain').count() == 1 and await p.locator('.field').is_hidden())
+        a = await p.screenshot(clip={'x': 700, 'y': 400, 'width': 500, 'height': 300})
+        await p.evaluate("scrollTo(0, document.documentElement.scrollHeight / 2)"); await p.wait_for_timeout(1500)
+        b2 = await p.screenshot(clip={'x': 700, 'y': 400, 'width': 500, 'height': 300})
+        check('terrain changes with scroll', a != b2)
 
         # 5. Terminal and page are one system.
         await p.evaluate("scrollTo(0, 0)"); await p.wait_for_timeout(300)
@@ -104,6 +105,10 @@ async def main():
         opened = await p.locator('#stage canvas').count() == 1
         await p.keyboard.press('Escape'); await p.wait_for_timeout(100)
         check('launch field opens WebGL; Esc closes and restores focus', opened and await p.locator('#stage').is_hidden() and await p.evaluate('document.activeElement.id') == 'cmd')
+        await p.fill('#cmd', 'cd ~/work/syntara/architecture'); await p.press('#cmd', 'Enter'); await p.wait_for_timeout(2000)
+        check('cd crosses into the Syntara page', 'syntara.html' in p.url and (await p.inner_text('#ps1')).endswith('architecture$'))
+        await p.evaluate("document.querySelectorAll('[data-step-state]')[4].scrollIntoView({block:'center'})"); await p.wait_for_timeout(900)
+        check('lifecycle highlights the state in view', (await p.inner_text('.lifecycle .st.on')) == 'executing')
         check('no console errors during the journey', not p.errors, '; '.join(p.errors[:3]))
         await c.close()
 
@@ -121,6 +126,8 @@ async def main():
         c, p = await new_page(b)
         await p.goto(BASE + 'index.html?run=launch%20field'); await p.wait_for_timeout(800)
         check('without WebGL, the stage uses the text field', await p.locator('.stage-note').count() == 1 and len((await p.locator('#stage .field-l').first.inner_text()).strip()) > 100)
+        await p.goto(BASE + 'index.html'); await p.wait_for_timeout(500)
+        check('without WebGL, the page falls back to the text field', await p.locator('canvas.terrain').count() == 0 and await p.locator('.field').is_visible())
         await c.close(); await b.close()
 
     passed = sum(results)

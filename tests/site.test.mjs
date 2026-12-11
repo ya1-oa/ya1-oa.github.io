@@ -100,3 +100,16 @@ test('privacy tripwire: generated pages, docs and source contain no private plan
     'data/manifest.mjs', 'js/journey.mjs', ...readdirSync(join(ROOT, 'js/kernel')).map(f => `js/kernel/${f}`)];
   for (const f of files) assert.deepEqual(findPrivate(readFileSync(join(ROOT, f), 'utf8')), [], f);
 });
+
+test('the Syntara page: every chapter is a stop in order and the home page links to it', async () => {
+  const { SYN_STOPS } = await import('../tools/build.mjs');
+  const syn = out.get('syntara.html');
+  let last = -1;
+  for (const s of SYN_STOPS) {
+    const at = syn.indexOf(`id="${s.id}" data-path="${s.path}"`);
+    assert.ok(at > last, `${s.id} missing or out of order`);
+    last = at;
+  }
+  assert.match(index, /href="syntara\.html"/);
+  assert.match(syn, /class="lifecycle"/);
+});

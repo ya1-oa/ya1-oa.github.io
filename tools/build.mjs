@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as M from '../data/manifest.mjs';
 import * as A from '../data/articles.mjs';
+import { SYNTARA } from '../data/syntara.mjs';
 import { renderFrame } from '../js/art/field.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,7 +39,7 @@ function head({ path, title, description }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0b0c0b">
+<meta name="theme-color" content="#07080c">
 <link rel="canonical" href="${esc(canonical)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
@@ -67,8 +68,8 @@ export const STOPS = [
   { id: 'contact', path: '~/contact.txt', label: 'contact' }
 ];
 
-function route() {
-  const items = STOPS.map((s, i) => `<li><a href="#${s.id}" data-stop="${s.id}"><span class="r-n">${String(i).padStart(2, '0')}</span> ${esc(s.label)}</a></li>`).join('');
+function route(stops = STOPS) {
+  const items = stops.map((s, i) => `<li><a href="#${s.id}" data-stop="${s.id}"><span class="r-n">${String(i).padStart(2, '0')}</span> ${esc(s.label)}</a></li>`).join('');
   return `<nav class="route" aria-label="Journey"><ol>${items}</ol></nav>`;
 }
 
@@ -88,7 +89,7 @@ function projectStop(p, i) {
   <ul class="hl">${p.highlights.map(h => `<li>${prose(h)}</li>`).join('')}</ul>
   <p class="stack">${p.stack.map(esc).join(' · ')}</p>
   ${diagram}
-  <p class="links">${links}<button type="button" class="cmd" data-cmd="cat ~/work/${p.slug}/README.md">full notes in terminal</button></p>
+  <p class="links">${p.deep ? `<a class="deep" href="${p.deep}">read the architecture →</a>` : ''}${links}<button type="button" class="cmd" data-cmd="cat ~/work/${p.slug}/README.md">full notes in terminal</button></p>
 </article>`;
 }
 
@@ -98,15 +99,7 @@ function indexPage() {
   const services = SERVICES.map(s => `<li><strong>${esc(s.title)}.</strong> ${esc(s.body)}</li>`).join('');
   const writing = WRITING.map(w => `<li><a href="${w.href}">${esc(w.title)}</a></li>`).join('');
 
-  const body = `<body class="journey">
-<a class="skip" href="#main">Skip to content</a>
-${fieldBackdrop()}
-<header class="bar">
-  <a class="brand" href="#top">yakir yaacov</a>
-  <a class="bar-cv" href="${SITE.resumePdf}">résumé.pdf</a>
-</header>
-${route()}
-<main id="main">
+  const main = `
 <section class="stop hero" id="top" data-path="~" aria-labelledby="top-h">
   <p class="path">~</p>
   <h1 id="top-h">${esc(SITE.name)}</h1>
@@ -147,7 +140,21 @@ ${FEATURED.map(projectStop).join('\n\n')}
   <h3>Writing</h3>
   <ul class="writing">${writing}</ul>
 </section>
-</main>
+`;
+  return journeyPage({ path: 'index.html', title: `${SITE.name} · ${SITE.role}`, description: `${SITE.name}, ${SITE.role.toLowerCase()} in ${SITE.location}. ${SITE.intro}`, stops: STOPS, main });
+}
+
+function journeyPage({ path, title, description, stops, main, theme = 0, brandHref = '#top' }) {
+  return head({ path, title, description }) + `
+<body class="journey" data-theme="${theme}">
+<a class="skip" href="#main">Skip to content</a>
+${fieldBackdrop()}
+<header class="bar">
+  <a class="brand" href="${brandHref}">yakir yaacov</a>
+  <a class="bar-cv" href="/${SITE.resumePdf}">résumé.pdf</a>
+</header>
+${route(stops)}
+<main id="main">${main}</main>
 
 <footer class="foot"><span>${esc(SITE.name)} · ${esc(SITE.location)}</span><a href="https://github.com/ya1-oa/ya1-oa.github.io">source</a></footer>
 
@@ -155,7 +162,7 @@ ${FEATURED.map(projectStop).join('\n\n')}
   <div class="dock-out" id="dock-out" role="log" aria-live="polite" aria-label="Terminal output" tabindex="-1" hidden></div>
   <form class="dock-in" id="dock-form" autocomplete="off">
     <label for="cmd" class="ps1" id="ps1">yakir@meridian:~$</label>
-    <input id="cmd" name="cmd" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="help">
+    <input id="cmd" name="cmd" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="type help, or cd work">
     <button type="button" class="dock-btn" data-cmd="prev" aria-label="Previous stop">↑</button>
     <button type="button" class="dock-btn" data-cmd="next" aria-label="Next stop">↓</button>
     <button type="button" class="dock-btn" id="dock-toggle" aria-expanded="false" aria-controls="dock-out">output</button>
@@ -170,7 +177,46 @@ ${FEATURED.map(projectStop).join('\n\n')}
 </body>
 </html>
 `;
-  return head({ path: 'index.html', title: `${SITE.name} · ${SITE.role}`, description: `${SITE.name}, ${SITE.role.toLowerCase()} in ${SITE.location}. ${SITE.intro}` }) + '\n' + body;
+}
+
+// ── Syntara architecture ────────────────────────────────────────────────────
+export const SYN_STOPS = [
+  { id: 'syn-top', path: '~/work/syntara/architecture', label: 'syntara' },
+  ...SYNTARA.chapters.map(c => ({ id: `syn-${c.id}`, path: `~/work/syntara/architecture/${c.id}.md`, label: c.id }))
+];
+
+function synPage() {
+  const X = SYNTARA;
+  const chapter = c => {
+    const path = `~/work/syntara/architecture/${c.id}.md`;
+    let extra = '';
+    if (c.states) {
+      extra += `<div class="lifecycle" aria-hidden="true">${c.states.map((st, i) => `<span class="st" data-state="${i}">${esc(st)}</span>`).join('<span class="arrow"> → </span>')}</div>`;
+      extra += `<ol class="steps">${c.steps.map(([st, h, b], i) => `<li data-step-state="${st}"><span class="n">${String(i + 1).padStart(2, '0')}</span><div><h3>${esc(h)}</h3><p>${esc(b)}</p></div></li>`).join('')}</ol>`;
+    }
+    if (c.adrs) extra += `<ol class="adrs">${c.adrs.map(([d, w]) => `<li><strong>${esc(d)}</strong><span>${esc(w)}</span></li>`).join('')}</ol>`;
+    const diagram = c.diagram ? `<figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: ${esc(c.title)}"><pre aria-hidden="true">${esc(c.diagram.join('\n'))}</pre></div></figure>` : '';
+    return `<section class="stop chapter${c.states ? ' has-lifecycle' : ''}" id="syn-${c.id}" data-path="${path}" aria-labelledby="syn-${c.id}-h">
+  ${pathLabel(path, `cat ${path}`)}
+  <h2 id="syn-${c.id}-h">${esc(c.title)}</h2>
+  ${(c.body ?? []).map(p => `<p class="summary">${prose(p)}</p>`).join('\n  ')}
+  ${diagram}
+  ${extra}
+</section>`;
+  };
+  const main = `
+<section class="stop hero" id="syn-top" data-path="~/work/syntara/architecture" aria-labelledby="syn-top-h">
+  <p class="path">~/work/syntara/architecture</p>
+  <h1 id="syn-top-h">${esc(X.title)}</h1>
+  <p class="role">Architecture</p>
+  <p class="intro">${esc(X.tagline)}</p>
+  <p class="summary">${esc(X.pitch)}</p>
+  <dl class="facts">${X.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+  <p class="actions"><a class="btn" href="/index.html#syntara">← back to the journey</a><button type="button" class="btn cmd-btn" data-cmd="tree ~/work/syntara">tree ~/work/syntara</button></p>
+</section>
+${X.chapters.map(chapter).join('\n')}
+`;
+  return journeyPage({ path: 'syntara.html', title: `Syntara architecture · ${SITE.name}`, description: X.tagline, stops: SYN_STOPS, main, theme: 2, brandHref: '/index.html' });
 }
 
 // Secondary pages (articles, playable console, 404): same look, no journey.
@@ -218,6 +264,7 @@ export const REDIRECTS = [
 export function generate() {
   const out = new Map();
   out.set('index.html', indexPage());
+  out.set('syntara.html', synPage());
   out.set('journal.html', simplePage({ path: 'journal.html', title: `Engineering journal · ${SITE.name}`, description: 'Start with a simulation you can replay.', html: A.journal }));
   out.set('courier-evidence.html', simplePage({ path: 'courier-evidence.html', title: `An absent offer is not a decline · ${SITE.name}`, description: 'Courier Radar engineering note.', html: A.courierNote }));
   out.set('console.html', simplePage({ path: 'console.html', title: `ASI Console · ${SITE.name}`, description: 'A playable, deterministic five-turn simulation from The Hall.', html: A.asiConsole, scripts: ['console.mjs'] }));
@@ -225,7 +272,7 @@ export function generate() {
   for (const [p, t, title] of REDIRECTS) out.set(p, redirect(t, title));
   out.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['', 'journal.html', 'courier-evidence.html', 'console.html', 'writing/index.html', ...WRITING.filter(w => w.href.startsWith('writing/')).map(w => w.href)].map(p => `  <url><loc>${SITE.origin}/${p}</loc></url>`).join('\n')}
+${['', 'syntara.html', 'journal.html', 'courier-evidence.html', 'console.html', 'writing/index.html', ...WRITING.filter(w => w.href.startsWith('writing/')).map(w => w.href)].map(p => `  <url><loc>${SITE.origin}/${p}</loc></url>`).join('\n')}
 </urlset>
 `);
   out.set('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE.origin}/sitemap.xml\n`);

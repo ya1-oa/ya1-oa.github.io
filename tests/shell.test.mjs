@@ -164,3 +164,14 @@ test('linkify recognises URLs and page names only', () => {
   const segs = linkify('see https://github.com/ya1-oa and claimetapp.html or resume pdf');
   assert.deepEqual(segs.filter(s => s.href).map(s => s.href), ['https://github.com/ya1-oa', 'claimetapp.html']);
 });
+
+test('the Syntara architecture lives in the filesystem and points at its own page', async () => {
+  const { SYNTARA } = await import('../data/syntara.mjs');
+  const sh = fresh();
+  assert.deepEqual(sh.exec('cd ~/work/syntara/architecture').effects, [{ type: 'goto', anchor: 'syn-top', page: 'syntara.html' }]);
+  for (const c of SYNTARA.chapters) {
+    const r = sh.exec(`cat ${c.id}.md`);
+    assert.ok(text(r).startsWith(c.title.toUpperCase()), c.id);
+    assert.deepEqual(r.effects, [{ type: 'goto', anchor: `syn-${c.id}`, page: 'syntara.html' }]);
+  }
+});

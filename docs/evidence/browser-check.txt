@@ -2,6 +2,10 @@ PASS  index.html @1280px loads cleanly, no horizontal overflow
 PASS  index.html axe WCAG 2.2 AA (light)
 PASS  index.html axe WCAG 2.2 AA (dark)
 PASS  index.html @360px loads cleanly, no horizontal overflow
+PASS  syntara.html @1280px loads cleanly, no horizontal overflow
+PASS  syntara.html axe WCAG 2.2 AA (light)
+PASS  syntara.html axe WCAG 2.2 AA (dark)
+PASS  syntara.html @360px loads cleanly, no horizontal overflow
 PASS  journal.html @1280px loads cleanly, no horizontal overflow
 PASS  journal.html axe WCAG 2.2 AA (light)
 PASS  journal.html axe WCAG 2.2 AA (dark)
@@ -20,8 +24,9 @@ PASS  404.html axe WCAG 2.2 AA (dark)
 PASS  404.html @360px loads cleanly, no horizontal overflow
 PASS  no-JS: résumé, work, experience and contact present
 PASS  no-JS: contour field is pre-rendered; terminal stays hidden
-PASS  reduced motion: field is static
-PASS  field changes with scroll
+PASS  reduced motion: background is static
+PASS  3D terrain is active (WebGL2)
+PASS  terrain changes with scroll
 PASS  "/" focuses the terminal
 PASS  cd scrolls the page to the stop  — top=0
 PASS  prompt shows the stop
@@ -32,9 +37,12 @@ PASS  history recall
 PASS  typed markup is inert text
 PASS  clicking a lab entry runs it in the terminal
 PASS  launch field opens WebGL; Esc closes and restores focus
+PASS  cd crosses into the Syntara page
+PASS  lifecycle highlights the state in view
 PASS  no console errors during the journey
 PASS  ?run= deep link executes
 PASS  old case-study URL lands on its stop
 PASS  without WebGL, the stage uses the text field
+PASS  without WebGL, the page falls back to the text field
 
-38/38 checks passed
+46/46 checks passed

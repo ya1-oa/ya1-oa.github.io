@@ -58,3 +58,18 @@ test('wells stay inside the frame and the field is finite', () => {
   for (const w of ws) { assert.ok(Math.abs(w.y) <= 1); assert.ok(Math.abs(w.x) <= 1.6); }
   assert.ok(Number.isFinite(sample(0, 0, 3, ws)));
 });
+
+test('terrain camera path and palette are deterministic and well-formed', async () => {
+  const { cameraAt, themeAt, THEMES } = await import('../js/art/terrain.mjs');
+  for (const s of [0, 0.25, 0.5, 1]) {
+    const { eye, target } = cameraAt(s);
+    assert.ok(eye.every(Number.isFinite) && target.every(Number.isFinite));
+    assert.ok(target[2] < eye[2], 'camera looks forward along -z');
+    assert.ok(eye[1] > target[1], 'camera looks down at the terrain');
+    const th = themeAt(s);
+    for (const k of ['low', 'mid', 'high', 'line']) assert.ok(th[k].every(v => v >= 0 && v <= 1), k);
+  }
+  assert.deepEqual(themeAt(0).mid.map(v => Math.round(v * 255)), [0x2f, 0xb8, 0xff]);
+  assert.ok(THEMES.length >= 3);
+  assert.ok(cameraAt(1).eye[2] < cameraAt(0).eye[2], 'scrolling moves the camera forward');
+});

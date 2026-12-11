@@ -66,7 +66,25 @@ function tick(now) {
   draw();
 }
 
-if (field) {
+// Prefer the 3D terrain; keep the text field when WebGL2 is unavailable.
+let terrain = null;
+if (field && document.body.dataset.terrain !== 'off') {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'terrain';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.prepend(canvas);
+  try {
+    const { mountTerrain } = await import('./art/terrain.mjs');
+    const seed = Number(document.body.dataset.theme || 0);
+    const { THEMES } = await import('./art/terrain.mjs');
+    const themes = seed ? [...THEMES.slice(seed), ...THEMES.slice(0, seed)] : THEMES;
+    terrain = mountTerrain(canvas, { progress, reducedMotion: reduce, themes });
+  } catch (err) { console.warn('[meridian] terrain failed', err); }
+  if (terrain) { field.hidden = true; document.body.classList.add('has-terrain'); }
+  else canvas.remove();
+}
+
+if (field && !terrain) {
   measure();
   draw();
   addEventListener('resize', () => { measure(); if (reduce) draw(); });
@@ -139,9 +157,9 @@ function columns() {
   if (cw > 0) shell.state.columns = Math.floor((out.clientWidth || innerWidth) / cw) - 6;
 }
 
-function goTo(id) {
+function goTo(id, page) {
   const el = document.getElementById(id);
-  if (!el) return;
+  if (!el) { if (/^[\w-]+$/.test(id)) location.href = `/${page || 'index.html'}#${id}`; return; }
   el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   history.replaceState(null, '', `#${id}`);
 }
@@ -163,7 +181,7 @@ function run(cmdLine) {
   draft = '';
   for (const e of effects) {
     if (e.type === 'clear') out.replaceChildren();
-    else if (e.type === 'goto') goTo(e.anchor);
+    else if (e.type === 'goto') goTo(e.anchor, e.page);
     else if (e.type === 'step') {
       const next = stops[Math.max(0, Math.min(stops.length - 1, currentIndex() + e.by))];
       goTo(next.id);
@@ -231,7 +249,7 @@ function setStop(stop) {
   for (const a of routeLinks.values()) a.removeAttribute('aria-current');
   routeLinks.get(stop.id)?.setAttribute('aria-current', 'step');
   const p = stop.dataset.path || '~';
-  const dirPath = p.endsWith('.txt') ? p.slice(0, p.lastIndexOf('/')) || '~' : p;
+  const dirPath = /\.(txt|md)$/.test(p) ? p.slice(0, p.lastIndexOf('/')) || '~' : p;
   const abs = dirPath.replace(/^~/, HOME);
   if (shell.state.cwd !== abs) { shell.state.prev = shell.state.cwd; shell.state.cwd = abs; }
   syncPrompt();
@@ -250,6 +268,21 @@ stops.forEach(s => io.observe(s));
 // Reveal anything already on screen at load (and everything when motion is reduced).
 const reveal = new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: 0.08 });
 stops.forEach(s => reveal.observe(s));
+
+// Lifecycle diagram: the state for the step in view lights up.
+const states = [...document.querySelectorAll('.lifecycle .st')];
+const steps = [...document.querySelectorAll('[data-step-state]')];
+if (steps.length) {
+  const so = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      steps.forEach(s => s.classList.toggle('on', s === e.target));
+      const n = Number(e.target.dataset.stepState);
+      states.forEach((s, i) => { s.classList.toggle('on', i === n); s.classList.toggle('done', i < n); });
+    }
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  steps.forEach(s => so.observe(s));
+}
 
 // ── launch stage ─────────────────────────────────────────────────────────────
 const stage = $('stage'), stageBody = $('stage-body'), stageTitle = $('stage-title'), stageClose = $('stage-close');
