@@ -2,325 +2,325 @@ TAP version 13
 # Subtest: rng is deterministic and in [0, 1)
 ok 1 - rng is deterministic and in [0, 1)
   ---
-  duration_ms: 1.713234
+  duration_ms: 1.997964
   type: 'test'
   ...
 # Subtest: frames are deterministic for the same time and seed
 ok 2 - frames are deterministic for the same time and seed
   ---
-  duration_ms: 12.76941
+  duration_ms: 17.804551
   type: 'test'
   ...
 # Subtest: frames have the requested rows, never exceed the column count, and use only the glyph set
 ok 3 - frames have the requested rows, never exceed the column count, and use only the glyph set
   ---
-  duration_ms: 3.426313
+  duration_ms: 3.492197
   type: 'test'
   ...
 # Subtest: the two layers never draw in the same cell
 ok 4 - the two layers never draw in the same cell
   ---
-  duration_ms: 2.387143
+  duration_ms: 2.62327
   type: 'test'
   ...
 # Subtest: a frame actually contains contours (not blank, not saturated)
 ok 5 - a frame actually contains contours (not blank, not saturated)
   ---
-  duration_ms: 2.17666
+  duration_ms: 2.03327
   type: 'test'
   ...
 # Subtest: glyphFor draws the tangent, perpendicular to the gradient (screen y down)
 ok 6 - glyphFor draws the tangent, perpendicular to the gradient (screen y down)
   ---
-  duration_ms: 0.085999
+  duration_ms: 0.098476
   type: 'test'
   ...
 # Subtest: wells stay inside the frame and the field is finite
 ok 7 - wells stay inside the frame and the field is finite
   ---
-  duration_ms: 0.129473
+  duration_ms: 0.132789
   type: 'test'
   ...
 # Subtest: terrain camera path and palette are deterministic and well-formed
 ok 8 - terrain camera path and palette are deterministic and well-formed
   ---
-  duration_ms: 1.021137
+  duration_ms: 1.240886
   type: 'test'
   ...
 # Subtest: replay: run data is self-consistent and the scene follows it
 ok 9 - replay: run data is self-consistent and the scene follows it
   ---
-  duration_ms: 1.912309
+  duration_ms: 3.034837
   type: 'test'
   ...
 # Subtest: slugs are unique and URL-safe
 ok 10 - slugs are unique and URL-safe
   ---
-  duration_ms: 0.586411
+  duration_ms: 1.04676
   type: 'test'
   ...
 # Subtest: every project has a status, domain, summary and stack; provenance is recorded
 ok 11 - every project has a status, domain, summary and stack; provenance is recorded
   ---
-  duration_ms: 0.174093
+  duration_ms: 0.365784
   type: 'test'
   ...
 # Subtest: featured projects are ordered 1..n with three highlights; the rest have a one-liner
 ok 12 - featured projects are ordered 1..n with three highlights; the rest have a one-liner
   ---
-  duration_ms: 0.464089
+  duration_ms: 0.873435
   type: 'test'
   ...
 # Subtest: archive covers every requested entry; unpublished ones are hidden, not invented
 ok 13 - archive covers every requested entry; unpublished ones are hidden, not invented
   ---
-  duration_ms: 0.096556
+  duration_ms: 0.117472
   type: 'test'
   ...
 # Subtest: sources are https URLs or site-relative pages
 ok 14 - sources are https URLs or site-relative pages
   ---
-  duration_ms: 0.336264
+  duration_ms: 0.278201
   type: 'test'
   ...
 # Subtest: no markup in manifest prose
 ok 15 - no markup in manifest prose
   ---
-  duration_ms: 0.194779
+  duration_ms: 1.25205
   type: 'test'
   ...
 # Subtest: privacy tripwire: no private planning details in the manifest
 ok 16 - privacy tripwire: no private planning details in the manifest
   ---
-  duration_ms: 18.865861
+  duration_ms: 19.806262
   type: 'test'
   ...
 # Subtest: tokenize handles quotes, escapes and whitespace
 ok 17 - tokenize handles quotes, escapes and whitespace
   ---
-  duration_ms: 1.151944
+  duration_ms: 1.261298
   type: 'test'
   ...
 # Subtest: splitSequence splits on ; outside quotes only
 ok 18 - splitSequence splits on ; outside quotes only
   ---
-  duration_ms: 0.202506
+  duration_ms: 0.237105
   type: 'test'
   ...
 # Subtest: parseFlags separates combined flags and honours --
 ok 19 - parseFlags separates combined flags and honours --
   ---
-  duration_ms: 0.889968
+  duration_ms: 0.184779
   type: 'test'
   ...
 # Subtest: starts at home; cd, pwd, cd - and cd ~ work
 ok 20 - starts at home; cd, pwd, cd - and cd ~ work
   ---
-  duration_ms: 1.677979
+  duration_ms: 1.875963
   type: 'test'
   ...
 # Subtest: the filesystem mirrors the page: featured work as directories, the rest in the lab
 ok 21 - the filesystem mirrors the page: featured work as directories, the rest in the lab
   ---
-  duration_ms: 6.320337
+  duration_ms: 9.961832
   type: 'test'
   ...
 # Subtest: cat prints every project from the manifest
 ok 22 - cat prints every project from the manifest
   ---
-  duration_ms: 1.926401
+  duration_ms: 3.230995
   type: 'test'
   ...
 # Subtest: moving through the filesystem moves the page
 ok 23 - moving through the filesystem moves the page
   ---
-  duration_ms: 0.479318
+  duration_ms: 0.850553
   type: 'test'
   ...
 # Subtest: tree, projects, research, services, help
 ok 24 - tree, projects, research, services, help
   ---
-  duration_ms: 1.267623
+  duration_ms: 2.287862
   type: 'test'
   ...
 # Subtest: narrow terminals get a stacked projects layout
 ok 25 - narrow terminals get a stacked projects layout
   ---
-  duration_ms: 0.644097
+  duration_ms: 0.918903
   type: 'test'
   ...
 # Subtest: launch, open and exit produce effects instead of acting directly
 ok 26 - launch, open and exit produce effects instead of acting directly
   ---
-  duration_ms: 0.731847
+  duration_ms: 1.073769
   type: 'test'
   ...
 # Subtest: grep searches content case-insensitively
 ok 27 - grep searches content case-insensitively
   ---
-  duration_ms: 1.256347
+  duration_ms: 1.925277
   type: 'test'
   ...
 # Subtest: unknown commands, pipes and redirection are refused
 ok 28 - unknown commands, pipes and redirection are refused
   ---
-  duration_ms: 0.355276
+  duration_ms: 0.432472
   type: 'test'
   ...
 # Subtest: hostile input never becomes a link or markup
 ok 29 - hostile input never becomes a link or markup
   ---
-  duration_ms: 1.301396
+  duration_ms: 1.418871
   type: 'test'
   ...
 # Subtest: input length is bounded and history skips duplicates
 ok 30 - input length is bounded and history skips duplicates
   ---
-  duration_ms: 0.734892
+  duration_ms: 1.09431
   type: 'test'
   ...
 # Subtest: tab completion completes commands and paths
 ok 31 - tab completion completes commands and paths
   ---
-  duration_ms: 0.502013
+  duration_ms: 1.004053
   type: 'test'
   ...
 # Subtest: linkify recognises URLs and page names only
 ok 32 - linkify recognises URLs and page names only
   ---
-  duration_ms: 0.069278
+  duration_ms: 0.218782
   type: 'test'
   ...
 # Subtest: the Syntara architecture lives in the filesystem and points at its own page
 ok 33 - the Syntara architecture lives in the filesystem and points at its own page
   ---
-  duration_ms: 0.923593
+  duration_ms: 1.58666
   type: 'test'
   ...
 # Subtest: identical action sequences give identical results
 ok 34 - identical action sequences give identical results
   ---
-  duration_ms: 0.892097
+  duration_ms: 1.041191
   type: 'test'
   ...
 # Subtest: a passing run exists and is reported as passed
 ok 35 - a passing run exists and is reported as passed
   ---
-  duration_ms: 0.150908
+  duration_ms: 0.210168
   type: 'test'
   ...
 # Subtest: missing a criterion holds the run; result is empty before five turns
 ok 36 - missing a criterion holds the run; result is empty before five turns
   ---
-  duration_ms: 0.1269
+  duration_ms: 0.110776
   type: 'test'
   ...
 # Subtest: extra turns and unknown actions are ignored
 ok 37 - extra turns and unknown actions are ignored
   ---
-  duration_ms: 0.081946
+  duration_ms: 0.07934
   type: 'test'
   ...
 # Subtest: committed files match the generator (run node tools/build.mjs if this fails)
 ok 38 - committed files match the generator (run node tools/build.mjs if this fails)
   ---
-  duration_ms: 1.336964
+  duration_ms: 2.549049
   type: 'test'
   ...
 # Subtest: pages have lang, title, description, viewport, one h1, main and a skip link
 ok 39 - pages have lang, title, description, viewport, one h1, main and a skip link
   ---
-  duration_ms: 0.347909
+  duration_ms: 0.388208
   type: 'test'
   ...
 # Subtest: no external scripts, stylesheets or fonts
 ok 40 - no external scripts, stylesheets or fonts
   ---
-  duration_ms: 0.365455
+  duration_ms: 0.613848
   type: 'test'
   ...
 # Subtest: internal links and anchors resolve
 ok 41 - internal links and anchors resolve
   ---
-  duration_ms: 2.520007
+  duration_ms: 1.046235
   type: 'test'
   ...
 # Subtest: the journey: every stop exists in order with its filesystem path
 ok 42 - the journey: every stop exists in order with its filesystem path
   ---
-  duration_ms: 0.302895
+  duration_ms: 0.356082
   type: 'test'
   ...
 # Subtest: the home page leads with résumé and contact, and works without JS
 ok 43 - the home page leads with résumé and contact, and works without JS
   ---
-  duration_ms: 0.159283
+  duration_ms: 0.185338
   type: 'test'
   ...
 # Subtest: every command button carries a command; every diagram is focusable and labelled
 ok 44 - every command button carries a command; every diagram is focusable and labelled
   ---
-  duration_ms: 0.239533
+  duration_ms: 0.258064
   type: 'test'
   ...
 # Subtest: old URLs forward to the matching stop
 ok 45 - old URLs forward to the matching stop
   ---
-  duration_ms: 0.189911
+  duration_ms: 0.154996
   type: 'test'
   ...
 # Subtest: preserved files still exist
 ok 46 - preserved files still exist
   ---
-  duration_ms: 0.229457
+  duration_ms: 0.310787
   type: 'test'
   ...
 # Subtest: privacy tripwire: generated pages, docs and source contain no private planning details
 ok 47 - privacy tripwire: generated pages, docs and source contain no private planning details
   ---
-  duration_ms: 52.778377
+  duration_ms: 60.54172
   type: 'test'
   ...
 # Subtest: the Syntara page: every chapter is a stop in order and the home page links to it
 ok 48 - the Syntara page: every chapter is a stop in order and the home page links to it
   ---
-  duration_ms: 0.380683
+  duration_ms: 0.498297
   type: 'test'
   ...
 # Subtest: normalize resolves relative, absolute, ~, . and ..
 ok 49 - normalize resolves relative, absolute, ~, . and ..
   ---
-  duration_ms: 0.580919
+  duration_ms: 0.594789
   type: 'test'
   ...
 # Subtest: normalize never climbs above root
 ok 50 - normalize never climbs above root
   ---
-  duration_ms: 0.096765
+  duration_ms: 0.09517
   type: 'test'
   ...
 # Subtest: resolve finds nodes and rejects missing or file-traversing paths
 ok 51 - resolve finds nodes and rejects missing or file-traversing paths
   ---
-  duration_ms: 0.134575
+  duration_ms: 0.183984
   type: 'test'
   ...
 # Subtest: resolve does not follow prototype keys
 ok 52 - resolve does not follow prototype keys
   ---
-  duration_ms: 0.937809
+  duration_ms: 1.053568
   type: 'test'
   ...
 # Subtest: list puts directories first, sorts names and hides dotfiles by default
 ok 53 - list puts directories first, sorts names and hides dotfiles by default
   ---
-  duration_ms: 6.040054
+  duration_ms: 6.061376
   type: 'test'
   ...
 # Subtest: treeLines draws connectors and walkFiles/countNodes agree
 ok 54 - treeLines draws connectors and walkFiles/countNodes agree
   ---
-  duration_ms: 0.425175
+  duration_ms: 0.399869
   type: 'test'
   ...
 1..54
@@ -331,4 +331,4 @@ ok 54 - treeLines draws connectors and walkFiles/countNodes agree
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 423.54147
+# duration_ms 491.765403

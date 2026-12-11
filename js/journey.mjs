@@ -88,7 +88,7 @@ if (field && document.body.dataset.scene === 'psx') {
     return centres.length - 1;
   };
   try {
-    const [{ mountRun, STOPS: RS }, { RUN }, { STARS, CONSTELLATIONS }] = await Promise.all([import('./art/runscene.mjs'), import('../data/syntara.mjs'), import('../data/stars.mjs')]);
+    const [{ mountRun, STOPS: RS }, { RUN, SYNTARA, SKILL_SOURCES, PROVIDERS }, { STARS, CONSTELLATIONS }] = await Promise.all([import('./art/runscene.mjs'), import('../data/syntara.mjs'), import('../data/stars.mjs')]);
     let lastHud = '';
     const setHud = (tot, t) => {
       if (!hud) return;
@@ -96,7 +96,7 @@ if (field && document.body.dataset.scene === 'psx') {
       const txt = `run ${RUN.id} ▸ ${RS[i]}   calls ${tot.modelCalls}/6   tools ${tot.toolCalls}/4   checks ${tot.checks}/12${tot.done ? '   ✓ completed' : ''}   [test model]`;
       if (txt !== lastHud) { hud.textContent = txt; lastHud = txt; }
     };
-    replay = mountRun(canvas, { t: replayT, labels: document.getElementById('psx-labels'), hud: setHud, reducedMotion: reduce, stars: STARS, constellations: CONSTELLATIONS, run: RUN });
+    replay = mountRun(canvas, { t: replayT, labels: document.getElementById('psx-labels'), hud: setHud, reducedMotion: reduce, stars: STARS, constellations: CONSTELLATIONS, run: RUN, chapters: SYNTARA.chapters, sources: SKILL_SOURCES, providers: PROVIDERS });
   } catch (err) { console.warn('[meridian] replay failed', err); }
   if (replay) { field.hidden = true; document.body.classList.add('has-terrain', 'has-psx'); }
   else canvas.remove();
