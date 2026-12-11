@@ -20,8 +20,8 @@ export const SITE = {
   // Date the evidence in this file was last reviewed. Shown in the footer and `uname`.
   reviewed: '2026-12-10',
   version: '1.0.0',
-  intro: 'I build software for teams that need to turn complex fieldwork into reliable, repeatable operations.',
-  lead: 'I lead engineering for ClaimetApp, a production claims platform spanning Django, PostgreSQL, external integrations, and applied AI.',
+  intro: 'I write the consensus code, the production backend and the interface on top of it, and I can show my work for each.',
+  lead: 'Ten years of shipped software. On a Layer-1 founding team I wrote C++ peer networking and chain reorganization and Rust cryptography and serialization. I built and ran a commercial Python trading system for paying subscribers. Today I lead ClaimetApp, a Django and PostgreSQL platform where vision models turn field photographs into insurance documentation. The contour map on this page is drawn from first principles: a scalar field, its gradient and a glyph chosen per cell.',
   since: 'Production software since 2016, from client web delivery to commercial Python systems and application engineering.'
 };
 
