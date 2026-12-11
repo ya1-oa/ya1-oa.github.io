@@ -73,3 +73,23 @@ test('terrain camera path and palette are deterministic and well-formed', async 
   assert.ok(THEMES.length >= 3);
   assert.ok(cameraAt(1).eye[2] < cameraAt(0).eye[2], 'scrolling moves the camera forward');
 });
+
+test('cosmos: every chapter forms a constellation in its own region of space', async () => {
+  const { buildConstellations, chapterCenter, cameraAlong } = await import('../js/art/cosmos.mjs');
+  const { SYNTARA } = await import('../data/syntara.mjs');
+  const { nodes, edges } = buildConstellations(SYNTARA.chapters);
+  assert.deepEqual(buildConstellations(SYNTARA.chapters), { nodes, edges }, 'deterministic');
+  for (let c = 0; c < SYNTARA.chapters.length; c++) {
+    const own = nodes.filter(n => n.chapter === c && n.size > 0.01);
+    assert.ok(own.length > 0, `chapter ${c} has stars`);
+    const centre = chapterCenter(c);
+    for (const n of own) assert.ok(Math.hypot(...n.home.map((v, j) => v - centre[j])) < 12, `chapter ${c} star stays near its centre`);
+  }
+  const skills = SYNTARA.chapters.findIndex(c => c.id === 'skills');
+  assert.equal(nodes.filter(n => n.chapter === skills).length, 568, 'one star per skill');
+  for (const [a, b, al] of edges) assert.ok(nodes[a] && nodes[b] && al > 0 && al <= 1);
+  const labels = nodes.filter(n => n.label).map(n => n.label).join(' ');
+  for (const f of ['Quill', 'Axiom', 'Weaver', 'Verity', 'Mend', 'Checkpoint', 'L3 archive', 'gateway']) assert.ok(labels.includes(f), f);
+  const a = cameraAlong(0, SYNTARA.chapters.length), z = cameraAlong(SYNTARA.chapters.length - 1, SYNTARA.chapters.length);
+  assert.ok(z.eye[2] < a.eye[2], 'the flight moves forward');
+});

@@ -32,7 +32,7 @@ async def new_page(browser, **ctx):
 
 async def main():
     async with async_playwright() as pw:
-        b = await pw.chromium.launch(channel='chrome', args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
+        b = await pw.chromium.launch(channel='chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
 
         # 1. Every page loads without console errors or failed same-origin requests,
         #    and has no horizontal overflow on a 360px phone.
@@ -107,8 +107,15 @@ async def main():
         check('launch field opens WebGL; Esc closes and restores focus', opened and await p.locator('#stage').is_hidden() and await p.evaluate('document.activeElement.id') == 'cmd')
         await p.fill('#cmd', 'cd ~/work/syntara/architecture'); await p.press('#cmd', 'Enter'); await p.wait_for_timeout(2000)
         check('cd crosses into the Syntara page', 'syntara.html' in p.url and (await p.inner_text('#ps1')).endswith('architecture$'))
-        await p.evaluate("document.querySelectorAll('[data-step-state]')[4].scrollIntoView({block:'center'})"); await p.wait_for_timeout(900)
-        check('lifecycle highlights the state in view', (await p.inner_text('.lifecycle .st.on')) == 'executing')
+        await p.wait_for_timeout(1200)
+        await p.evaluate("document.querySelectorAll('[data-step-state]')[4].scrollIntoView({block:'center', behavior:'instant'})"); await p.wait_for_timeout(1500)
+        check('lifecycle highlights the state in view', (await p.text_content('.lifecycle .st.on')) == 'verifying')
+        check('Syntara page flies through a WebGL cosmos', await p.locator('canvas.cosmos').count() == 1)
+        await p.evaluate("document.getElementById('syn-skills').scrollIntoView({block:'center'})"); await p.wait_for_timeout(2500)
+        check('HUD follows the chapter in view', 'multi-skill' in (await p.text_content('#hud')))
+        check('component labels appear for the chapter in view', await p.evaluate("[...document.querySelectorAll('#cosmos-labels span')].some(s => s.textContent.startsWith('imported') && +s.style.opacity > 0.5)"))
+        await p.fill('#cmd', 'ascii on'); await p.press('#cmd', 'Enter'); await p.wait_for_timeout(400)
+        check('ascii redraws the cosmos in glyphs', (await p.text_content('#hud')).endswith('ascii'))
         check('no console errors during the journey', not p.errors, '; '.join(p.errors[:3]))
         await c.close()
 

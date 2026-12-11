@@ -6,6 +6,7 @@
 ✔ glyphFor draws the tangent, perpendicular to the gradient (screen y down)
 ✔ wells stay inside the frame and the field is finite
 ✔ terrain camera path and palette are deterministic and well-formed
+✔ cosmos: every chapter forms a constellation in its own region of space
 ✔ slugs are unique and URL-safe
 ✔ every project has a status, domain, summary and stack; provenance is recorded
 ✔ featured projects are ordered 1..n with three highlights; the rest have a one-liner
@@ -30,6 +31,7 @@
 ✔ tab completion completes commands and paths
 ✔ linkify recognises URLs and page names only
 ✔ the Syntara architecture lives in the filesystem and points at its own page
+✔ ascii toggles the 3D scene through an effect
 ✔ identical action sequences give identical results
 ✔ a passing run exists and is reported as passed
 ✔ missing a criterion holds the run; result is empty before five turns
@@ -51,11 +53,11 @@
 ✔ resolve does not follow prototype keys
 ✔ list puts directories first, sorts names and hides dotfiles by default
 ✔ treeLines draws connectors and walkFiles/countNodes agree
-ℹ tests 53
+ℹ tests 55
 ℹ suites 0
-ℹ pass 53
+ℹ pass 55
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 449.575589
+ℹ duration_ms 474.195414

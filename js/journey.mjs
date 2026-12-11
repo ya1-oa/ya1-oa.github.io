@@ -68,7 +68,39 @@ function tick(now) {
 
 // Prefer the 3D terrain; keep the text field when WebGL2 is unavailable.
 let terrain = null;
-if (field && document.body.dataset.terrain !== 'off') {
+let cosmos = null;
+if (field && document.body.dataset.scene === 'cosmos') {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'terrain cosmos';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.prepend(canvas);
+  const chapters = [...document.querySelectorAll('[data-chapter]')];
+  const hud = document.getElementById('hud');
+  // Continuous chapter position from scroll, measured between section centres, so a chapter is
+  // exactly in view (t = its index) when its panel sits in the middle of the screen.
+  const chapterT = () => {
+    const mid = innerHeight * 0.5;
+    const secs = chapters.slice(1);
+    const centres = secs.map(el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
+    if (!centres.length || mid <= centres[0]) return 0;
+    for (let i = 0; i < centres.length - 1; i++) {
+      if (mid <= centres[i + 1]) return i + (mid - centres[i]) / Math.max(1, centres[i + 1] - centres[i]);
+    }
+    return centres.length - 1;
+  };
+  try {
+    const [{ mountCosmos }, { SYNTARA }] = await Promise.all([import('./art/cosmos.mjs'), import('../data/syntara.mjs')]);
+    cosmos = mountCosmos(canvas, { chapters: SYNTARA.chapters, chapterT, reducedMotion: reduce, labels: document.getElementById('cosmos-labels') });
+    if (cosmos && hud) {
+      const setHud = () => { const i = Math.round(chapterT()); hud.textContent = `syntara · ${String(i + 1).padStart(2, '0')}/${String(SYNTARA.chapters.length).padStart(2, '0')} · ${SYNTARA.chapters[i].title.toLowerCase()}${cosmos.ascii ? ' · ascii' : ''}`; };
+      addEventListener('scroll', setHud, { passive: true }); setHud();
+      cosmos.onHud = setHud;
+    }
+  } catch (err) { console.warn('[meridian] cosmos failed', err); }
+  if (cosmos) { field.hidden = true; document.body.classList.add('has-terrain', 'has-cosmos'); }
+  else canvas.remove();
+}
+if (field && !cosmos && document.body.dataset.scene !== 'cosmos') {
   const canvas = document.createElement('canvas');
   canvas.className = 'terrain';
   canvas.setAttribute('aria-hidden', 'true');
@@ -84,7 +116,7 @@ if (field && document.body.dataset.terrain !== 'off') {
   else canvas.remove();
 }
 
-if (field && !terrain) {
+if (field && !terrain && !cosmos) {
   measure();
   draw();
   addEventListener('resize', () => { measure(); if (reduce) draw(); });
@@ -188,6 +220,10 @@ function run(cmdLine) {
     } else if (e.type === 'launch') openStage(e.target);
     else if (e.type === 'navigate' && SAFE_HREF.test(e.href)) location.href = e.href;
     else if (e.type === 'close') { showOutput(false); input.blur(); }
+    else if (e.type === 'ascii') {
+      if (cosmos) { const on = e.on ?? !cosmos.ascii; cosmos.setAscii(on); cosmos.onHud?.(); line([{ text: on ? 'ascii on. The universe is now drawn in glyphs.' : 'ascii off.', tone: 'dim' }]); showOutput(true); }
+      else { line([{ text: 'This page is already drawn in ASCII. Try it on the Syntara page: cd ~/work/syntara/architecture', tone: 'dim' }]); showOutput(true); }
+    }
   }
   syncPrompt();
   out.scrollTop = out.scrollHeight;

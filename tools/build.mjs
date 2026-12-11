@@ -144,9 +144,9 @@ ${FEATURED.map(projectStop).join('\n\n')}
   return journeyPage({ path: 'index.html', title: `${SITE.name} · ${SITE.role}`, description: `${SITE.name}, ${SITE.role.toLowerCase()} in ${SITE.location}. ${SITE.intro}`, stops: STOPS, main });
 }
 
-function journeyPage({ path, title, description, stops, main, theme = 0, brandHref = '#top' }) {
+function journeyPage({ path, title, description, stops, main, theme = 0, brandHref = '#top', scene = 'terrain' }) {
   return head({ path, title, description }) + `
-<body class="journey" data-theme="${theme}">
+<body class="journey scene-${scene}" data-theme="${theme}" data-scene="${scene}">
 <a class="skip" href="#main">Skip to content</a>
 ${fieldBackdrop()}
 <header class="bar">
@@ -154,6 +154,7 @@ ${fieldBackdrop()}
   <a class="bar-cv" href="/${SITE.resumePdf}">résumé.pdf</a>
 </header>
 ${route(stops)}
+${scene === 'cosmos' ? '<div class="cosmos-labels" id="cosmos-labels" aria-hidden="true"></div><p class="hud" id="hud" aria-hidden="true"></p>' : ''}
 <main id="main">${main}</main>
 
 <footer class="foot"><span>${esc(SITE.name)} · ${esc(SITE.location)}</span><a href="https://github.com/ya1-oa/ya1-oa.github.io">source</a></footer>
@@ -187,36 +188,43 @@ export const SYN_STOPS = [
 
 function synPage() {
   const X = SYNTARA;
-  const chapter = c => {
+  const n = X.chapters.length;
+  const chapter = (c, i) => {
     const path = `~/work/syntara/architecture/${c.id}.md`;
     let extra = '';
+    if (c.topologies) extra += `<p class="chips" aria-label="Topologies">${c.topologies.map(t => `<span>${esc(t)}</span>`).join('')}</p>`;
+    if (c.builtin) extra += `<p class="chips" aria-label="Built-in skills">${c.builtin.map(t => `<span>${esc(t)}</span>`).join('')}</p>`;
     if (c.states) {
-      extra += `<div class="lifecycle" aria-hidden="true">${c.states.map((st, i) => `<span class="st" data-state="${i}">${esc(st)}</span>`).join('<span class="arrow"> → </span>')}</div>`;
-      extra += `<ol class="steps">${c.steps.map(([st, h, b], i) => `<li data-step-state="${st}"><span class="n">${String(i + 1).padStart(2, '0')}</span><div><h3>${esc(h)}</h3><p>${esc(b)}</p></div></li>`).join('')}</ol>`;
+      extra += `<div class="lifecycle" aria-hidden="true">${c.states.map((st, k) => `<span class="st" data-state="${k}">${esc(st)}</span>`).join('<span class="arrow"> → </span>')}</div>`;
+      extra += `<ol class="steps">${c.steps.map(([st, h, b], k) => `<li data-step-state="${st}"><span class="n">${String(k + 1).padStart(2, '0')}</span><div><h3>${esc(h)}</h3><p>${esc(b)}</p></div></li>`).join('')}</ol>`;
     }
     if (c.adrs) extra += `<ol class="adrs">${c.adrs.map(([d, w]) => `<li><strong>${esc(d)}</strong><span>${esc(w)}</span></li>`).join('')}</ol>`;
     const diagram = c.diagram ? `<figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: ${esc(c.title)}"><pre aria-hidden="true">${esc(c.diagram.join('\n'))}</pre></div></figure>` : '';
-    return `<section class="stop chapter${c.states ? ' has-lifecycle' : ''}" id="syn-${c.id}" data-path="${path}" aria-labelledby="syn-${c.id}-h">
+    return `<section class="stop chapter glass-stop" id="syn-${c.id}" data-path="${path}" data-chapter="${i}" aria-labelledby="syn-${c.id}-h">
+  <div class="glass">
   ${pathLabel(path, `cat ${path}`)}
+  <p class="meta"><span class="n">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</span> constellation</p>
   <h2 id="syn-${c.id}-h">${esc(c.title)}</h2>
-  ${(c.body ?? []).map(p => `<p class="summary">${prose(p)}</p>`).join('\n  ')}
+  ${(c.body ?? []).map(p => `<p>${prose(p)}</p>`).join('\n  ')}
   ${diagram}
   ${extra}
+  </div>
 </section>`;
   };
   const main = `
-<section class="stop hero" id="syn-top" data-path="~/work/syntara/architecture" aria-labelledby="syn-top-h">
+<section class="stop hero syn-hero" id="syn-top" data-path="~/work/syntara/architecture" data-chapter="0" aria-labelledby="syn-top-h">
   <p class="path">~/work/syntara/architecture</p>
+  <p class="role">A flight through</p>
   <h1 id="syn-top-h">${esc(X.title)}</h1>
-  <p class="role">Architecture</p>
   <p class="intro">${esc(X.tagline)}</p>
-  <p class="summary">${esc(X.pitch)}</p>
+  <p class="syn-pitch">${esc(X.pitch)}</p>
   <dl class="facts">${X.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-  <p class="actions"><a class="btn" href="/index.html#syntara">← back to the journey</a><button type="button" class="btn cmd-btn" data-cmd="tree ~/work/syntara">tree ~/work/syntara</button></p>
+  <p class="actions"><a class="btn" href="/index.html#syntara">← back to the journey</a><button type="button" class="btn cmd-btn" data-cmd="ascii">render as ascii</button></p>
+  <p class="hint">Scroll to fly. Stars converge into each component as you arrive.</p>
 </section>
 ${X.chapters.map(chapter).join('\n')}
 `;
-  return journeyPage({ path: 'syntara.html', title: `Syntara architecture · ${SITE.name}`, description: X.tagline, stops: SYN_STOPS, main, theme: 2, brandHref: '/index.html' });
+  return journeyPage({ path: 'syntara.html', title: `Syntara · a flight through its architecture · ${SITE.name}`, description: X.pitch, stops: SYN_STOPS, main, theme: 2, brandHref: '/index.html', scene: 'cosmos' });
 }
 
 // Secondary pages (articles, playable console, 404): same look, no journey.

@@ -175,3 +175,10 @@ test('the Syntara architecture lives in the filesystem and points at its own pag
     assert.deepEqual(r.effects, [{ type: 'goto', anchor: `syn-${c.id}`, page: 'syntara.html' }]);
   }
 });
+
+test('ascii toggles the 3D scene through an effect', () => {
+  const sh = fresh();
+  assert.deepEqual(sh.exec('ascii').effects, [{ type: 'ascii' }]);
+  assert.deepEqual(sh.exec('ascii on').effects, [{ type: 'ascii', on: true }]);
+  assert.match(text(sh.exec('ascii maybe')), /use on or off/);
+});

@@ -7,6 +7,7 @@ data/manifest.mjs ──► tools/build.mjs ──► index.html (+ articles, 40
                                                                      (pure interpreter)     (DOM: field, dock, sync)
 js/art/field.mjs   contour field → text (used by the build, the page and the terminal)
 js/art/terrain.mjs 3D heightfield rendered to a cell-sized target, then drawn as coloured ASCII glyphs (WebGL2)
+js/art/cosmos.mjs  Syntara page: sky + planet + moon (fullscreen GLSL), constellations as point sprites and links, optional ASCII pass
 js/art/shader.mjs  2D contour field in GLSL (launch field)
 ```
 
@@ -21,7 +22,8 @@ No runtime server, bundler or npm dependency. GitHub Pages serves the repository
 | `tools/build.mjs` | Generates `index.html`, the articles, `404.html`, redirect pages for old URLs, `sitemap.xml`. `--check` fails on stale output. |
 | `assets/meridian.css` | The whole design system. |
 | `assets/fonts/` | Self-hosted woff2 files and their OFL licenses. |
-| `data/syntara.mjs` | Syntara architecture, condensed from that repository's docs. Rendered as `syntara.html` and `~/work/syntara/architecture/`. |
+| `data/syntara.mjs` | Syntara as built (Confluence, faculties, multi-skill selection, SkillVM, gateway, forge-dch), condensed from that repository. Each chapter has a `constellation` description. Rendered as `syntara.html` and `~/work/syntara/architecture/`. |
+| `js/art/cosmos.mjs` | `buildConstellations` turns chapters into stars and links in world space (pure, tested); `cameraAlong` flies a Catmull-Rom spline between chapter viewpoints; `mountCosmos` renders the sky (nebula fbm, three star layers, planet with clouds, night lights and atmosphere, moon), the links and stars (additive, diffraction spikes), labels projected into HTML, and an optional ASCII pass. Stars converge into formation when their chapter is in view. |
 | `js/art/terrain.mjs` | The background: a heightfield flown over by a scroll-driven camera, contour bands on the surface, rendered in two passes (scene at one pixel per character cell, then a glyph atlas by brightness). Palette drifts through `THEMES` along the path. Without WebGL2 the page falls back to the text field. |
 | `js/journey.mjs` | Animates the field from scroll and pointer, reveals stops, runs the docked terminal, keeps the working directory in sync with the visible stop, opens the launch stage. |
 | `js/kernel/vfs.mjs` | Immutable tree, path normalization and resolution, listing, tree drawing. |
@@ -40,6 +42,10 @@ No runtime server, bundler or npm dependency. GitHub Pages serves the repository
 ## Terrain
 
 Pass 1 draws the mesh (220×220, re-centred on the camera so the land is endless) into a texture with one pixel per character cell. Pass 2 reads each cell's pixel, picks a glyph from ` .·:-=+*%#@` by brightness, and tints it. Empty sky cells get a sparse star field. Scroll drives the camera along `cameraAt(s)` and the palette along `themeAt(s)`; the pointer tilts the view.
+
+## Syntara flight
+
+Scroll position becomes a continuous chapter index measured between section centres, so a chapter is exactly in view when its panel is centred. The camera eases along the spline; each chapter's stars spring from scattered positions into formation; the planet's place in the sky and the moon's orbit advance with the flight. `ascii` in the terminal renders the frame to a texture and redraws it with a glyph atlas.
 
 ## Field (text fallback)
 

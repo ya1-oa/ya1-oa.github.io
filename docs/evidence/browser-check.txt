@@ -39,10 +39,14 @@ PASS  clicking a lab entry runs it in the terminal
 PASS  launch field opens WebGL; Esc closes and restores focus
 PASS  cd crosses into the Syntara page
 PASS  lifecycle highlights the state in view
+PASS  Syntara page flies through a WebGL cosmos
+PASS  HUD follows the chapter in view
+PASS  component labels appear for the chapter in view
+PASS  ascii redraws the cosmos in glyphs
 PASS  no console errors during the journey
 PASS  ?run= deep link executes
 PASS  old case-study URL lands on its stop
 PASS  without WebGL, the stage uses the text field
 PASS  without WebGL, the page falls back to the text field
 
-46/46 checks passed
+50/50 checks passed

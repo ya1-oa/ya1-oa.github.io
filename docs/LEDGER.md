@@ -106,8 +106,8 @@ Raw outputs are in `docs/evidence/`.
 | Suite | Result | Command |
 |---|---|---|
 | Generated pages match manifest | 22 files up to date | `node tools/build.mjs --check` |
-| Unit, manifest, site, simulation tests | **53/53 pass** | `node --test tests/*.test.mjs` |
-| Browser acceptance + axe-core WCAG 2.2 AA (light and dark) | **46/46 pass** | `AXE=… python3 tools/browser-check.py` |
+| Unit, manifest, site, simulation tests | **55/55 pass** | `node --test tests/*.test.mjs` |
+| Browser acceptance + axe-core WCAG 2.2 AA (light and dark) | **50/50 pass** | `AXE=… python3 tools/browser-check.py` |
 | Courier Radar (external evidence) | 39/40 (known failure) | `node --test tests/*.test.js` in that repo |
 
 The browser run covers:
