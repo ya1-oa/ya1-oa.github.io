@@ -166,3 +166,16 @@ The constellation flight was removed after review: its visuals were decorative. 
 | Real sky (HYG, mag ≤ 5) with attribution | done | data/stars.mjs header, assets/fonts/LICENSES.txt for VT323 |
 | Scroll onto a file stop sets cwd to its folder (bug found by the browser check) | fixed | js/journey.mjs `setStop` |
 | CRT layer on the home page | done | `.crt` overlay, VT323 for paths and prompt |
+
+## Syntara components (second pass)
+
+| Item | State | Evidence |
+|---|---|---|
+| Planet, moon and stray cubes removed; every object on the page is a Syntara component or the real sky | done | js/art/runscene.mjs |
+| Verity drawn as one station with two passes (verify, then review), so it no longer reads as a duplicate | done | field.test asserts LAYOUT.verify === LAYOUT.review; phase titles "Verity, pass 1/2" |
+| Weaver shows its 4 recorded model calls in order | done | field.test `weaverCall` |
+| 158 considered skills shown as a count (a gauge), not as an invented selection; only the named skill is lit | done | runscene.mjs comments, SKILL_SOURCES |
+| Skill library by real source: 15 built-in + 553 from 15 repositories (manifest at 83d0afe) | done | field.test: sources add up to 568 |
+| Site text said "12 repositories"; the manifest lists 15 | fixed | data/syntara.mjs |
+| Model gateway shows the 9 provider kinds from MODEL_PROVIDERS.md, and the test provider this run used | done | PROVIDERS |
+| Browser suite and unit tests | 50/50, 54/54 | docs/evidence |

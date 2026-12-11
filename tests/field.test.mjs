@@ -76,7 +76,13 @@ test('terrain camera path and palette are deterministic and well-formed', async 
 
 test('replay: run data is self-consistent and the scene follows it', async () => {
   const { RUN } = await import('../data/syntara.mjs');
-  const { nodeState, totalsAt, LAYOUT, EDGES, STOPS } = await import('../js/art/runscene.mjs');
+  const { nodeState, totalsAt, weaverCall, LAYOUT, EDGES, STOPS } = await import('../js/art/runscene.mjs');
+  const { SKILL_SOURCES, PROVIDERS } = await import('../data/syntara.mjs');
+  assert.equal(LAYOUT.verify, LAYOUT.review, 'Verity is one station: its two passes share it');
+  assert.equal(SKILL_SOURCES.builtin.length + SKILL_SOURCES.upstream.reduce((s, [, n]) => s + n, 0), RUN.skills.total, 'sources add up to 568');
+  assert.ok(SKILL_SOURCES.builtin.includes(RUN.skills.activated), 'the activated skill is a built-in one');
+  assert.equal(PROVIDERS.cloud.length + PROVIDERS.local.length + 1, 9, 'nine provider kinds');
+  assert.deepEqual([4.4, 4.55, 4.7, 4.85, 5.0, 5.2].map(weaverCall), [-1, 0, 1, 2, 3, -1], "Weaver's 4 calls in order");
   const c = RUN.checks;
   assert.equal(c.passed + c.failed + c.skipped + c.unsupported + c.notApplicable, 12, '12 checks');
   assert.equal(RUN.phases.length + 6, STOPS.length, 'one scene stop per phase, plus hero and five chapters');
