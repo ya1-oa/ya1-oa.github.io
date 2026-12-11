@@ -1,0 +1,52 @@
+PASS  index.html @1280px loads cleanly, no horizontal overflow
+PASS  index.html axe WCAG 2.2 AA (light)
+PASS  index.html axe WCAG 2.2 AA (dark)
+PASS  index.html @360px loads cleanly, no horizontal overflow
+PASS  syntara.html @1280px loads cleanly, no horizontal overflow
+PASS  syntara.html axe WCAG 2.2 AA (light)
+PASS  syntara.html axe WCAG 2.2 AA (dark)
+PASS  syntara.html @360px loads cleanly, no horizontal overflow
+PASS  journal.html @1280px loads cleanly, no horizontal overflow
+PASS  journal.html axe WCAG 2.2 AA (light)
+PASS  journal.html axe WCAG 2.2 AA (dark)
+PASS  journal.html @360px loads cleanly, no horizontal overflow
+PASS  courier-evidence.html @1280px loads cleanly, no horizontal overflow
+PASS  courier-evidence.html axe WCAG 2.2 AA (light)
+PASS  courier-evidence.html axe WCAG 2.2 AA (dark)
+PASS  courier-evidence.html @360px loads cleanly, no horizontal overflow
+PASS  console.html @1280px loads cleanly, no horizontal overflow
+PASS  console.html axe WCAG 2.2 AA (light)
+PASS  console.html axe WCAG 2.2 AA (dark)
+PASS  console.html @360px loads cleanly, no horizontal overflow
+PASS  404.html @1280px loads cleanly, no horizontal overflow
+PASS  404.html axe WCAG 2.2 AA (light)
+PASS  404.html axe WCAG 2.2 AA (dark)
+PASS  404.html @360px loads cleanly, no horizontal overflow
+PASS  no-JS: résumé, work, experience and contact present
+PASS  no-JS: contour field is pre-rendered; terminal stays hidden
+PASS  reduced motion: background is static
+PASS  3D terrain is active (WebGL2)
+PASS  terrain changes with scroll
+PASS  "/" focuses the terminal
+PASS  cd scrolls the page to the stop  — top=0
+PASS  prompt shows the stop
+PASS  scrolling changes the working directory
+PASS  next travels to the following stop  — top=0.0625
+PASS  cat prints full notes into the dock
+PASS  history recall
+PASS  typed markup is inert text
+PASS  clicking a lab entry runs it in the terminal
+PASS  launch field opens WebGL; Esc closes and restores focus
+PASS  cd crosses into the Syntara page
+PASS  Syntara page renders the PSX replay
+PASS  HUD replays the run at Weaver  — run 8a737927 ▸ weaver   calls 5/6   tools 4/4   checks 0/12   [test model]
+PASS  node labels show recorded outcomes
+PASS  replay ends completed with the recorded totals
+PASS  the run log is a real file in the terminal
+PASS  no console errors during the journey
+PASS  ?run= deep link executes
+PASS  old case-study URL lands on its stop
+PASS  without WebGL, the stage uses the text field
+PASS  without WebGL, the page falls back to the text field
+
+50/50 checks passed

@@ -1,11 +1,13 @@
-# Yakir Yaacov’s engineering portfolio
+# Yakir Yaacov — portfolio
 
-This repository contains my engineering portfolio, built with static HTML, CSS, and JavaScript. It covers production application work, client projects, independent software, and engineering writing.
+One page you travel through. An ASCII contour field re-forms behind it as you scroll, and a terminal docked at the bottom mirrors the page as a filesystem: `cd work/claimetapp` takes you there, scrolling changes the working directory, `next` moves on.
 
-- [Work archive](archive.html)
-- [Résumé PDF](Yakir-Yaacov-Resume.pdf)
-- [Selah case study](selah.html)
-- [Courier Radar source](https://github.com/ya1-oa/courier-radar)
-- [Aesthetify source](https://github.com/ya1-oa/aesthetify)
+All content lives in [`data/manifest.mjs`](data/manifest.mjs). No dependencies.
 
-To run locally, serve the repository root with `python3 -m http.server 8000` and open `http://localhost:8000`. The ASI Console uses browser modules and runs without external services.
+```sh
+python3 -m http.server 8000      # then open http://localhost:8000
+node tools/build.mjs             # regenerate after editing the manifest
+node --test tests/*.test.mjs     # tests
+```
+
+Docs: [direction](docs/DIRECTION.md) · [architecture](docs/ARCHITECTURE.md) · [ledger](docs/LEDGER.md)

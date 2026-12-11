@@ -1,1 +1,268 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Yakir Yaacov, senior software engineer in Los Angeles."><title>Engineering portfolio · Yakir Yaacov</title><link rel="stylesheet" href="styles.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="wrap bar"><a class="brand" href="index.html">Yakir Yaacov</a><nav aria-label="Main"><a href="index.html#work">Work</a><a href="journal.html">Writing</a><a href="archive.html">Work archive</a><a href="Yakir-Yaacov-Resume.pdf">Résumé</a></nav></div></header><main id="main" class="wrap"><section class="hero"><div><p class="meta">Senior Software Engineer · Los Angeles</p><h1>Yakir Yaacov</h1><p class="intro">I build software for teams that need to turn complex fieldwork into reliable, repeatable operations.</p><p>I lead engineering for ClaimetApp, a production claims platform spanning Django, PostgreSQL, external integrations, and applied AI.</p><div class="actions"><a class="button" href="claimetapp.html">Read the ClaimetApp case study</a><a href="Yakir-Yaacov-Resume.pdf">View résumé</a></div></div><div class="monogram" aria-hidden="true">YY</div></section><section id="work"><h2>Selected work</h2><div class="grid"><article><p class="meta">Production · Claims operations</p><h3><a href="claimetapp.html">ClaimetApp <span aria-hidden="true">↗</span></a></h3><p>I lead architecture, development and production operations for a multi-tenant platform that turns field evidence into insurance documentation.</p></article><article><p class="meta">Mobile application · In development</p><h3><a href="selah.html">Selah <span aria-hidden="true">↗</span></a></h3><p>I work on AJ’s Selah app, an Expo and Supabase product for Bible reading, study, and guided practice.</p></article><article><p class="meta">Production · Mobile product</p><h3><a href="bluewayve.html">BlueWayve <span aria-hidden="true">↗</span></a></h3><p>I shipped a SwiftUI and Supabase social app with real-time chat, short video and push notifications.</p></article><article><p class="meta">Earlier engineering · C++, Rust & Python</p><h3><a href="systems.html">Blockchain & trading systems <span aria-hidden="true">↗</span></a></h3><p>I helped take a Layer-1 protocol from design to a public multi-node testnet and separately built and operated a commercial Python trading platform.</p></article><article><p class="meta">Research platform · Prototype</p><h3><a href="hall.html">The Hall <span aria-hidden="true">↗</span></a></h3><p>The Hall is my research platform for persistent AI systems, including memory, tool use, evaluation, and embodied interaction.</p></article></div></section><section class="section"><h2>Code you can inspect</h2><ul><li><a href="https://github.com/ya1-oa/courier-radar">Courier Radar on GitHub</a> — a location-aware planning tool with dispatch, observation, and replay logic.</li><li><a href="https://github.com/ya1-oa/aesthetify">Aesthetify on GitHub</a> — a React and TypeScript storefront built with Shopify Hydrogen.</li></ul><p><a href="archive.html">View the engineering work archive</a></p></section></main><footer class="wrap"><a href="https://github.com/ya1-oa">GitHub ↗</a><a href="mailto:galaxielsaga@gmail.com">Email ↗</a></footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Yakir Yaacov · Senior Software Engineer</title>
+<meta name="description" content="Yakir Yaacov, senior software engineer in Los Angeles. I write consensus code, production backends and the interfaces on top of them.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07080c">
+<link rel="canonical" href="https://ya1-oa.github.io/">
+<meta property="og:title" content="Yakir Yaacov · Senior Software Engineer">
+<meta property="og:description" content="Yakir Yaacov, senior software engineer in Los Angeles. I write consensus code, production backends and the interfaces on top of them.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ya1-oa.github.io/">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/meridian.css">
+</head>
+<body class="journey scene-terrain" data-theme="0" data-scene="terrain">
+<a class="skip" href="#main">Skip to content</a>
+<div class="field" aria-hidden="true"><pre class="field-l">                                                                       ||                                        |  .                          .  //    ... .
+                                                                       |                                         | .     .                   .   ||
+                                                        .              \|                                        ||              .        .      |            ./
+                                                    .                   \\                                        |                             ||    .    .  //
+                                       /------\\     .   .               \\                                       \|       ..           . .    ||             /
+                                    ////       \\           .             \\                                       \|     ..        .  ..      |   .      ...||
+                                   //           \\  .                      \\                      /--------\       \                    .    ||.       .   ||
+                                  //      ----   \|          ..             \                   ////        \\\     \|.  .  . .               |    .      . |
+                                 ||    ///-  \\\ .|                         \\                 //             \\\.   ||               .      ||            ||  .
+                                 |    //       |  |      /----\              \\               //    //-----\\   \\.   |   .          .       |   .    .    |  .
+                                 |    |         | |    ///    \\\\            \|             |/    //       \\\  \|.  |                     ||    ..       |
+                                 |    |        ||||   // ..    . \\            |             |    /           \   |   |          .          |     . .     ||
+                                 |    |       // /   // //---\\   \\           ||            |   ||    /-\    ||  |.  |        .            |        . .  |
+                                 ||    \\ . /// //  //.//  .  \\   |            ||           |   |     | |     |  |.  | .        . .     . ||  .     .    |
+                                  \\    \---/ ///  // /.       ||  ||            |           |   ||    \-/    ||  |.  |     .              |         .    |
+                                   \\\     .///   // //  .      |   |            ||          \\   \\        .//  /|  ||.  .     .         ||    .         |   ..
+                                     \-----//    // || .        |   |             \\          \\  .\\\   . ///  //  //. .                 |.              |
+                                          .      |  |          /|  ||              \\          \\\   \-----/  ///  //.                   .|        .      |
+                                     .        . ||  |\        //   /                \\\          \\\  .   . ///   //                     ||    ..  .      |
+                                          .      |   \\\   -///   //                  \\\\          --------/ . ///   ..                 |                |
+                                             ..  \\     ----    ///                      \\\\   .             ///                       || ..  .    ..    ||
+                                             .    \\\        ////                           \\\\\          ////   .         .   ...    //                  |
+                                                    \---------                                  \\--  .--///           ..             //  .                ||
+                                                                                                   \\-//  .                        ////  .                  \\
+                                                                                                 //----\\      .    .         ------      .   .              \\
+                                                                                               ///      \\\        ..     //---   ..  .  .                    \\
+                                                                                             ///          \\\ .    .   ////   .           .                    \
+                                                                                            //     ------   \\    .  .//    .  -          .
+                                                                                           |/    ///    \\\ .\|     .//  .//---------\\.
+                                                                                ..         |   //   ----  \\  |     |/  ///    .      \\\
+                                                                                ..         |   |  ///  \\\ \| |    || ///  /------\\    \\
+                                                                                           |  ||  |      || |.|    |  /  ///    .  \\    \\
+                                                                            .              |  ||  |   .  || | |.  .| || //   ---    \\    |
+                                                                       .                   ||  |  \\    // || |   || | ||   // -\\   ||   ||
+                                                                      .     .               \\ \\ .\\---/ // /|   | ||.|   ||.   |    |    |
+                                                                 .      . ..      .          \\  \\\    ///.//    | |  |   |\   //   ||   ||
+                                                                   .          . .          . .\\\  ------ ///    |. |  ||   \---/    /    |
+                                                            .  . .        .                 .   \\-------//      |  ||  \\         ///   //
+                                                                        .        .   .   .                    . /|   |   \\\    -///    //
+                                                           .  . .     .        .           . .                 // .  \\     -----     ///                   ----
+                                                                             .. .  .  .           ..   . . . .//      \\\           ///             /--------
+                                                                                  .    .             .    ..///         \\--    --///            ////
+                                                                .                  .   ..      .. .    ----//              ------              ///
+                                                      .      .         .         .    .  ...   ---------      . ..                           ///
+                                                         .     ..   .              .       ///--                                            //
+                                                         . .        .   .     . . .      ///..       .                                    ///
+                                                          .       ..  .                ///.   .                                          //
+                                                         . .         .    .  .     . ///                                                //
+                                                        .      ..   .       .      ///                                                  /
+                                                                  .       .   .  ///                . .  .                             ||
+                                                            .       .          ///  .          ..                                      |
+                                                         .          .         //       .    . .     .  .                              ||</pre><pre class="field-l field-i">                                                                                                                                    ||
+                                                                                                                                   ||
+                                                                                                                                   |
+                                                                                                                                  ||
+                                                                                                                                  |
+                                                                                                                                 ||
+                                                        /======\                                                                 |
+                                                      ///      \\\                                                              ||
+                                                     |/          \\\                                                            |
+\                                                    |             \\\                                                         ||
+\\\                                                 |/               \\                                                        |
+  \\\                                              ||                 \\                                                      ||
+    \\                                             /                   |                                                      |
+     \\\                                          //                   ||                                                    ||
+       \\                                        //                     |                                                    |
+        \\                                     ///                      |                                                   ||
+         \\                                   //                        |                                                  ||
+          \\                                 //                         |                                                  /
+           \                                //                          |                                                 //
+           ||                              ||                          |                                                 //
+            ||                             ||                         //                                               ///
+             |                              \                        //                                               //
+             |                              \\\                    ///                                              ///
+             ||                               \\\                ///                                               //
+              |                                 \\\==         =///                                                //
+              |                                     ===========                                                  ||
+              ||                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+              ||                                                                                                ||
+              |                                                                                                 |
+              |                                                                                                 |
+              |                                                                                                |
+             ||                                                                  /=====\\                     //
+             |                                                                ////      \\\\                ///
+            ||                                                              ///            \\\\\          ///
+            |                                                             ///                  ===========/
+           //                                                           ///
+          //                                                          ///
+        ///                                                          //
+       //                                                          ///
+    ////                                                         ///
+====/                                                           //
+                                                              ///
+                                                            ///
+                                                           //
+                                                         ///
+                                                        //                                                                                                   ///
+                                                      ///                                                                                                  ///</pre></div>
+<header class="bar">
+  <a class="brand" href="#top">yakir yaacov</a>
+  <a class="bar-cv" href="/Yakir-Yaacov-Resume.pdf">résumé.pdf</a>
+</header>
+<nav class="route" aria-label="Journey"><ol><li><a href="#top" data-stop="top"><span class="r-n">00</span> ~</a></li><li><a href="#about" data-stop="about"><span class="r-n">01</span> about</a></li><li><a href="#claimetapp" data-stop="claimetapp"><span class="r-n">02</span> claimetapp</a></li><li><a href="#systems" data-stop="systems"><span class="r-n">03</span> systems</a></li><li><a href="#syntara" data-stop="syntara"><span class="r-n">04</span> syntara</a></li><li><a href="#courier-radar" data-stop="courier-radar"><span class="r-n">05</span> courier-radar</a></li><li><a href="#bluewayve" data-stop="bluewayve"><span class="r-n">06</span> bluewayve</a></li><li><a href="#lab" data-stop="lab"><span class="r-n">07</span> lab</a></li><li><a href="#experience" data-stop="experience"><span class="r-n">08</span> experience</a></li><li><a href="#contact" data-stop="contact"><span class="r-n">09</span> contact</a></li></ol></nav>
+
+<div class="crt" aria-hidden="true"></div>
+<main id="main">
+<section class="stop hero" id="top" data-path="~" aria-labelledby="top-h">
+  <p class="path">~</p>
+  <h1 id="top-h">Yakir Yaacov</h1>
+  <p class="role">Senior Software Engineer · Los Angeles</p>
+  <p class="intro">I write consensus code, production backends and the interfaces on top of them.</p>
+  <p class="actions"><a class="btn" href="Yakir-Yaacov-Resume.pdf">résumé.pdf</a><a class="btn" href="#contact">contact</a><a class="btn" href="https://github.com/ya1-oa" rel="noopener">github ↗</a></p>
+  <p class="hint">Scroll to travel, or use the terminal below: <code>ls</code> <code>cd work</code> <code>next</code></p>
+</section>
+
+<section class="stop" id="about" data-path="~/about.txt" aria-label="About">
+  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/about.txt" title="cat ~/about.txt">~/about.txt</button></p>
+  <p class="lead">Ten years of shipped software. C++ and Rust on a Layer-1 founding team. A commercial Python trading system with paying subscribers. Today I lead ClaimetApp, where vision models turn field photographs into insurance documentation. The map behind this page is drawn the same way I build: a field, its gradient, one glyph per cell.</p>
+</section>
+
+<div id="work" data-path="~/work"></div>
+<article class="stop project" id="claimetapp" data-path="~/work/claimetapp" aria-labelledby="claimetapp-h">
+  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/claimetapp/README.md" title="cat ~/work/claimetapp/README.md">~/work/claimetapp</button></p>
+  <p class="meta"><span class="n">01</span> Claims operations <span class="status">In production</span></p>
+  <h2 id="claimetapp-h">ClaimetApp</h2>
+  <p class="summary">I lead architecture, development and production operations for a multi-tenant platform that turns field evidence into insurance documentation.</p>
+  <ul class="hl"><li>Multi-tenant Django and PostgreSQL with row-level security; Celery and Redis workers.</li><li>Encircle and Microsoft Graph integrations. Webhooks paired with delta reconciliation, so sync recovers on its own.</li><li>Claude Vision audits for contents, equipment and pack-outs: about $9 to $1 on a 190-photo audit.</li></ul>
+  <p class="stack">Django · PostgreSQL row-level security · Celery · Redis · Encircle · Microsoft Graph / OneDrive · Claude Vision</p>
+  <figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: Two independent paths keep OneDrive in sync: notifications for speed, scheduled delta reconciliation for correctness."><pre aria-hidden="true">  OneDrive ──webhook (late, duplicated, or missing)──┐
+      │                                              ▼
+      │                                     ┌──────────────────┐
+      └──── scheduled delta query ────────► │  sync worker     │──► claim record
+            (cursor persisted)               │  idempotent by   │      (canonical)
+                                             │  item + version  │         │
+                                             └──────────────────┘         ▼
+                                                               reports marked stale
+                                                               → regenerated</pre></div><figcaption>Two independent paths keep OneDrive in sync: notifications for speed, scheduled delta reconciliation for correctness.</figcaption></figure>
+  <p class="links"><a href="https://www.linkedin.com/pulse/i-cut-my-ai-photo-audit-cost-889-heres-python-behind-yakir-yaacov-8e22c/" rel="noopener">write-up<span aria-hidden="true"> ↗</span></a><button type="button" class="cmd" data-cmd="cat ~/work/claimetapp/README.md">full notes in terminal</button></p>
+</article>
+
+<article class="stop project" id="systems" data-path="~/work/systems" aria-labelledby="systems-h">
+  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/systems/README.md" title="cat ~/work/systems/README.md">~/work/systems</button></p>
+  <p class="meta"><span class="n">02</span> C++, Rust &amp; Python <span class="status">Shipped</span></p>
+  <h2 id="systems-h">Layer-1 &amp; Secretariat</h2>
+  <p class="summary">I helped take a Layer-1 protocol from design to a public multi-node testnet and separately built and operated a commercial Python trading platform.</p>
+  <ul class="hl"><li>Founding engineer on a Layer-1 chain, through a public multi-node testnet.</li><li>C++ peer networking, validation, mempool, sync and chain reorganization. Rust cryptography and deterministic serialization.</li><li>Secretariat: commercial Python trading automation for hundreds of paying subscribers. Architecture, licensing, deployment.</li></ul>
+  <p class="stack">C++ · Rust · Python · Nuitka · Alchemy RPC</p>
+  
+  <p class="links"><button type="button" class="cmd" data-cmd="cat ~/work/systems/README.md">full notes in terminal</button></p>
+</article>
+
+<article class="stop project" id="syntara" data-path="~/work/syntara" aria-labelledby="syntara-h">
+  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/README.md" title="cat ~/work/syntara/README.md">~/work/syntara</button></p>
+  <p class="meta"><span class="n">03</span> Agentic software engineering <span class="status">Active development</span></p>
+  <h2 id="syntara-h">Syntara</h2>
+  <p class="summary">A self-hostable, model-independent software engineering platform. You describe a change; it plans, edits a real Git repository through policy-filtered tools, runs verification and checkpoints the evidence.</p>
+  <ul class="hl"><li>Self-hostable and model-independent: hosted APIs or local Ollama and LM Studio, routed per step.</li><li>Plans a change, edits a real Git repository through policy-filtered tools, runs verification, checkpoints with rollback.</li><li>App Studio turns an idea into a blueprint, then builds it one verified milestone at a time.</li></ul>
+  <p class="stack">TypeScript on Node.js 24 · Vite web client · Git · Docker · Ollama / LM Studio / hosted APIs</p>
+  <figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: One change, end to end."><pre aria-hidden="true">  describe ──► plan ──► review plan ──► edit repo (policy-filtered tools)
+                                              │
+        rollback ◄── checkpoint ◄── verify (tests, typecheck) ◄─┘
+                         │
+                         └──► evidence ledger + preview</pre></div><figcaption>One change, end to end.</figcaption></figure>
+  <p class="links"><a class="deep" href="syntara.html">read the architecture →</a><button type="button" class="cmd" data-cmd="cat ~/work/syntara/README.md">full notes in terminal</button></p>
+</article>
+
+<article class="stop project" id="courier-radar" data-path="~/work/courier-radar" aria-labelledby="courier-radar-h">
+  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/courier-radar/README.md" title="cat ~/work/courier-radar/README.md">~/work/courier-radar</button></p>
+  <p class="meta"><span class="n">04</span> Location-aware decision support <span class="status">Open source</span></p>
+  <h2 id="courier-radar-h">Courier Radar</h2>
+  <p class="summary">A location-aware planning tool that helps a delivery courier assess where to spend the next idle interval, without treating missing observations as decisions.</p>
+  <ul class="hl"><li>Separates active delivery from waiting. GPS gaps are excluded, never counted as idle.</li><li>An unseen offer is unknown, not a decline. The model learns only from what it observed.</li><li>Zero-dependency test suite: dispatch, parsing, screen inspection, review.</li></ul>
+  <p class="stack">JavaScript (ES modules) · Node test runner · Vercel functions · Supabase · MapLibre · PWA</p>
+  <figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: Observation states. Only observed transitions change what the model believes about a decision."><pre aria-hidden="true">  offer seen ──► offer accepted ──► active delivery ──► idle (observed)
+      │                                                   ▲
+      ├──► offer gone, outcome observed ──► recorded       │
+      └──► offer gone, outcome unseen ──► UNKNOWN          │
+                                         (not a decline)  │
+  GPS gap ──────────────────────────────► excluded ───────┘
+                                         (not waiting)</pre></div><figcaption>Observation states. Only observed transitions change what the model believes about a decision.</figcaption></figure>
+  <p class="links"><a href="https://github.com/ya1-oa/courier-radar" rel="noopener">source<span aria-hidden="true"> ↗</span></a><button type="button" class="cmd" data-cmd="cat ~/work/courier-radar/README.md">full notes in terminal</button></p>
+</article>
+
+<article class="stop project" id="bluewayve" data-path="~/work/bluewayve" aria-labelledby="bluewayve-h">
+  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/bluewayve/README.md" title="cat ~/work/bluewayve/README.md">~/work/bluewayve</button></p>
+  <p class="meta"><span class="n">05</span> Mobile social platform <span class="status">Shipped</span></p>
+  <h2 id="bluewayve-h">BlueWayve</h2>
+  <p class="summary">I shipped a SwiftUI and Supabase social app with real-time chat, short video and push notifications.</p>
+  <ul class="hl"><li>Native SwiftUI with Swift concurrency: real-time chat, short video, push.</li><li>PostgreSQL row-level security with composite and partial indexes.</li><li>Database triggers feed a push queue drained by Deno edge functions.</li></ul>
+  <p class="stack">SwiftUI · Swift Concurrency · Supabase · PostgreSQL · Deno edge functions</p>
+  <figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: Three paths for one message. A message can succeed on one path and fail on another."><pre aria-hidden="true">  client ──insert──► messages (RLS) ──► realtime channel ──► other client
+                         │
+                         └─trigger─► push_queue ──► edge function ──► APNs
+
+  &quot;In chat but no push&quot; → message row exists, realtime ok, inspect push_queue + function logs</pre></div><figcaption>Three paths for one message. A message can succeed on one path and fail on another.</figcaption></figure>
+  <p class="links"><a href="https://github.com/ya1-oa/BlueWayve" rel="noopener">source<span aria-hidden="true"> ↗</span></a><a href="https://bluewayve.com/" rel="noopener">site<span aria-hidden="true"> ↗</span></a><button type="button" class="cmd" data-cmd="cat ~/work/bluewayve/README.md">full notes in terminal</button></p>
+</article>
+
+<section class="stop" id="lab" data-path="~/lab" aria-labelledby="lab-h">
+  <p class="path"><button type="button" class="cmd" data-cmd="ls ~/lab" title="ls ~/lab">~/lab</button></p>
+  <h2 id="lab-h">Also building</h2>
+  <ul class="lab"><li id="selah"><button type="button" class="cmd lab-name" data-cmd="cat ~/lab/selah.md">Selah</button><span class="lab-line">Expo and Supabase app for Bible reading and guided practice, with a voice agent.</span><span class="status">In development</span></li><li id="hall"><button type="button" class="cmd lab-name" data-cmd="cat ~/lab/hall.md">The Hall</button><span class="lab-line">Research platform for persistent AI: memory, tool use, evaluation. ASI Console is playable.</span><span class="status">Research</span></li><li id="opportunity-desk"><button type="button" class="cmd lab-name" data-cmd="cat ~/lab/opportunity-desk.md">Opportunity Desk</button><span class="lab-line">Timestamped review-and-proposal pipeline with Wilson-interval conversion stats.</span><span class="status">Built</span></li><li id="petals-and-peril"><button type="button" class="cmd lab-name" data-cmd="cat ~/lab/petals-and-peril.md">Petals &amp; Peril</button><span class="lab-line">Co-op RPG modpack: code-generated places, generated quests, a test harness.</span><span class="status">Active development</span></li><li id="diaspora"><button type="button" class="cmd lab-name" data-cmd="cat ~/lab/diaspora.md">Diaspora Protocol</button><span class="lab-line">Consensus and cryptography lab on a Bitcoin Core fork.</span><span class="status">Research</span></li><li id="aesthetify"><button type="button" class="cmd lab-name" data-cmd="cat ~/lab/aesthetify.md">Aesthetify</button><span class="lab-line">Headless Shopify storefront: Hydrogen, React, Sanity.</span><span class="status">Delivered</span></li><li id="trading-lab"><button type="button" class="cmd lab-name" data-cmd="cat ~/lab/trading-lab.md">The Trading Lab</button><span class="lab-line">Paper trading, order entry, positions and journaling in React and Node.</span><span class="status">Delivered</span></li><li id="breach-lab"><button type="button" class="cmd lab-name" data-cmd="cat ~/lab/breach-lab.md">Breach Lab</button><span class="lab-line">A staged method for teaching programming and defensive security.</span><span class="status">Curriculum in design</span></li><li id="taskscribe"><button type="button" class="cmd lab-name" data-cmd="cat ~/lab/taskscribe.md">TaskScribe</button><span class="lab-line">Audio notes to transcripts to structured tasks, across Next.js and Python.</span><span class="status">Prototype</span></li></ul>
+  <p class="links"><button type="button" class="cmd" data-cmd="launch field">launch field</button><a href="console.html">play ASI Console</a><button type="button" class="cmd" data-cmd="ls -a ~">look closer</button></p>
+</section>
+
+<section class="stop" id="experience" data-path="~/experience.txt" aria-labelledby="exp-h">
+  <p class="path"><button type="button" class="cmd" data-cmd="cat ~/resume.txt" title="cat ~/resume.txt">~/experience.txt</button></p>
+  <h2 id="exp-h">Experience</h2>
+  <ol class="exp"><li><span class="when">2020–Present</span><span class="org">All Phase Consulting</span><span class="role">Senior Software Engineer II</span><p>Lead engineering for ClaimetApp, a production platform that turns field evidence into insurance documentation. Own Django services, PostgreSQL access controls, asynchronous jobs, and production releases.</p></li><li><span class="when">2017–2021</span><span class="org">Secretariat</span><span class="role">Founding Engineer, Python Systems</span><p>Built and operated a commercial Python trading automation system serving hundreds of paying subscribers. Owned on-chain data integrations, licensing, deployments, and production support.</p></li><li><span class="when">2018–2019 (concurrent)</span><span class="org">Confidential Layer-1 Startup</span><span class="role">Core Blockchain Engineer, Founding Team</span><p>Co-designed consensus with the founding team through a public multi-node testnet. Implemented C++ peer networking, validation, and chain reorganization, plus Rust serialization and cryptography modules.</p></li><li><span class="when">Started 2016</span><span class="org">Image It Inc.</span><span class="role">Web Developer</span><p>Worked on the web delivery team building and maintaining production websites for clients. Handled website updates, feature changes, integrations, and releases.</p></li></ol>
+  <p class="stack">React · TypeScript · JavaScript · Python · Django · FastAPI · Node.js · PostgreSQL · Redis · Celery · Docker · SwiftUI · Supabase · REST · GraphQL · Microsoft Graph · Wix/Velo · C++ · Rust</p>
+</section>
+
+<section class="stop" id="contact" data-path="~/contact.txt" aria-labelledby="ct-h">
+  <p class="path"><button type="button" class="cmd" data-cmd="contact" title="contact">~/contact.txt</button></p>
+  <h2 id="ct-h">Let’s build something.</h2>
+  <p class="email"><a href="mailto:galaxielsaga@gmail.com">galaxielsaga@gmail.com</a></p>
+  <p class="actions"><a class="btn" href="Yakir-Yaacov-Resume.pdf">résumé.pdf</a><a class="btn" href="https://github.com/ya1-oa" rel="noopener">github ↗</a></p>
+  <ul class="services"><li><strong>Workflow reliability audit.</strong> A bounded diagnostic of one handoff, such as field photos and notes becoming a review-ready report. I map where work is repeated or silently lost, and you get a written fix plan with an implementation quote.</li><li><strong>One-workflow pilot.</strong> A fixed-scope build of one report, integration or automation, with written inputs and outputs, acceptance examples, a human review step and a handoff. Hosting, new scope and support are quoted separately.</li><li><strong>Integration and AI pipeline engineering.</strong> Python, Django, FastAPI and TypeScript work on webhooks with reconciliation, Microsoft Graph and third-party APIs, and LLM or vision workflows where cost, uncertainty and review are designed in from the start.</li></ul>
+  <h3>Writing</h3>
+  <ul class="writing"><li><a href="writing/reliable-vision-audits.html">Building Vision Audits That Can Explain Their Work</a></li><li><a href="writing/token-budgets-are-architecture.html">Token Budgets Are an Architecture Decision</a></li><li><a href="writing/documents-are-data-products.html">Documents Are Data Products</a></li><li><a href="journal.html">Start with a simulation you can replay</a></li><li><a href="courier-evidence.html">An absent offer is not a decline</a></li></ul>
+</section>
+</main>
+
+<footer class="foot"><span>Yakir Yaacov · Los Angeles</span><a href="https://github.com/ya1-oa/ya1-oa.github.io">source</a></footer>
+
+<section class="dock" id="dock" aria-label="Terminal" hidden>
+  <div class="dock-out" id="dock-out" role="log" aria-live="polite" aria-label="Terminal output" tabindex="-1" hidden></div>
+  <form class="dock-in" id="dock-form" autocomplete="off">
+    <label for="cmd" class="ps1" id="ps1">yakir@meridian:~$</label>
+    <input id="cmd" name="cmd" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="type help, or cd work">
+    <button type="button" class="dock-btn" data-cmd="prev" aria-label="Previous stop">↑</button>
+    <button type="button" class="dock-btn" data-cmd="next" aria-label="Next stop">↓</button>
+    <button type="button" class="dock-btn" id="dock-toggle" aria-expanded="false" aria-controls="dock-out">output</button>
+  </form>
+</section>
+
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-labelledby="stage-title" hidden>
+  <div class="stage-bar"><p id="stage-title"></p><button type="button" id="stage-close" class="dock-btn">close · esc</button></div>
+  <div class="stage-body" id="stage-body"></div>
+</div>
+<script type="module" src="/js/journey.mjs"></script>
+</body>
+</html>
