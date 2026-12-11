@@ -1,0 +1,44 @@
+# ya1-oa/courier-radar @ 04b3201, node v22.23.5, 2026-12-11
+ok 1 - OpenAI endpoint requires the private Radar token before any provider request
+ok 2 - missing server key returns an explicit configuration state without calling OpenAI
+ok 3 - expired screenshot cannot incur an AI charge
+ok 4 - valid native context uses structured Responses output and duplicate reviews are cached
+ok 5 - provider failure returns a usable native-math fallback without exposing provider body
+ok 6 - malformed screenshots are rejected before provider access
+ok 7 - incomplete responses never become a TAKE recommendation
+ok 8 - invalid and missing GPS never becomes a geographic zone
+ok 9 - correct time-of-day block, localized to Los Angeles
+ok 10 - background GPS gaps are censored; no synthetic hours counted
+ok 11 - delivery lifecycles remove busy minutes from waiting exposure
+ok 12 - identical OCR copies do not inflate offer count
+ok 13 - low-data default accepts guaranteed feasible money
+ok 14 - calibration collects offers without hour-rate rejection
+ok 15 - trained model may reject a weak order for real opportunity cost
+ok 16 - battery reserve check stops an unsafe order even during calibration
+ok 17 - unknown battery and sparse nearby data never invent a move target
+ok 18 - RETURN requires real comparative exposure, not restaurant density
+ok 19 - low e-bike range requires charge, not merchant hopping
+ok 20 - bracketed same-zone GPS gaps are inferred, not mislabeled verified
+ok 21 - travel that crosses neighborhoods is not fabricated as stationary wait
+ok 22 - accepted-trip range is deducted once and is anchored to latest rider update
+ok 23 - zone keys match the native MarketZone names
+ok 24 - workday rolls over at 04:00 Los Angeles time
+ok 25 - session review measures decisions, grades them and prices mistakes
+ok 26 - day review prefers the Uber daily total over captured payouts
+ok 27 - tier thresholds
+ok 28 - tuning is bounded per day, limited to observed zone/blocks, and bounded overall
+ok 29 - AI critique is optional, schema-bounded and never throws
+ok 30 - offer screenshot is an offer, not lifecycle
+ok 31 - duplicate offer screenshot remains offer signal
+ok 32 - pickup screen containing an old payout is classified as lifecycle
+ok 33 - stage screenshots recognize accepted, pickup, dropoff and completed
+ok 34 - imperative delivery button is NOT a completion confirmation
+ok 35 - unknown screenshot has no side effects
+ok 36 - screens cannot skip or regress lifecycle states
+ok 37 - all four screens share the same final design stylesheet
+ok 38 - all documented controls are actually wired and uniquely identified
+ok 39 - new style and algorithm are refreshed in offline cache
+not ok 40 - screen lifecycle remains an inferred observation; unseen offers are not user declines
+# tests 40
+# pass 39
+# fail 1

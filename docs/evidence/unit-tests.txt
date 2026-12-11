@@ -1,0 +1,60 @@
+✔ rng is deterministic and in [0, 1)
+✔ frames are deterministic for the same time and seed
+✔ frames have the requested rows, never exceed the column count, and use only the glyph set
+✔ the two layers never draw in the same cell
+✔ a frame actually contains contours (not blank, not saturated)
+✔ glyphFor draws the tangent, perpendicular to the gradient (screen y down)
+✔ wells stay inside the frame and the field is finite
+✔ slugs are unique and URL-safe
+✔ every entry has a known stage and evidence level
+✔ engineering projects carry an evidence note, stack and limits
+✔ "public" evidence means a public source is actually linked
+✔ "inspected" evidence names the date it was inspected
+✔ unrecovered entries do not describe invented detail
+✔ archive covers every requested research entry
+✔ sources are absolute https URLs or site-relative pages
+✔ no markup in manifest prose
+✔ privacy tripwire: no private planning details in the manifest
+✔ tokenize handles quotes, escapes and whitespace
+✔ splitSequence splits on ; outside quotes only
+✔ parseFlags separates combined flags and honours --
+✔ starts at home; cd, pwd, cd - and cd ~ work
+✔ ls lists every project file, and -l shows stage and evidence
+✔ cat prints project files generated from the manifest
+✔ tree, projects, research, resume, contact, services, help
+✔ narrow terminals get a stacked projects layout
+✔ launch and open produce effects instead of doing anything themselves
+✔ grep searches content case-insensitively
+✔ unknown commands, pipes and redirection are refused
+✔ hostile input never becomes a link or markup
+✔ input length is bounded and history skips duplicates
+✔ tab completion completes commands and paths
+✔ linkify recognises URLs and page names only
+✔ identical action sequences give identical results
+✔ a passing run exists and is reported as passed
+✔ missing a criterion holds the run; result is empty before five turns
+✔ extra turns and unknown actions are ignored
+✔ committed pages match the generator (run node tools/build.mjs if this fails)
+✔ every page has lang, title, description, one h1, a main landmark and a skip link
+✔ no external scripts, stylesheets or fonts
+✔ images and diagrams have text alternatives; buttons have names
+✔ internal links and anchors resolve
+✔ every project and archive entry is reachable from the plain site
+✔ the home page puts résumé, proofs and contact up front, and works without JS
+✔ preserved assets and legacy URLs still exist
+✔ privacy tripwire: generated pages contain no private planning details
+✔ privacy tripwire: documentation and source contain no private planning details
+✔ normalize resolves relative, absolute, ~, . and ..
+✔ normalize never climbs above root
+✔ resolve finds nodes and rejects missing or file-traversing paths
+✔ resolve does not follow prototype keys
+✔ list puts directories first, sorts names and hides dotfiles by default
+✔ treeLines draws connectors and walkFiles/countNodes agree
+ℹ tests 52
+ℹ suites 0
+ℹ pass 52
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 411.801292

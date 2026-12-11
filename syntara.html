@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Syntara · Yakir Yaacov</title>
+<meta name="description" content="A self-hostable, model-independent software engineering platform. You describe a change; it plans, edits a real Git repository through policy-filtered tools, runs verification and checkpoints the evidence.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://ya1-oa.github.io/syntara.html">
+<meta property="og:title" content="Syntara · Yakir Yaacov">
+<meta property="og:description" content="A self-hostable, model-independent software engineering platform. You describe a change; it plans, edits a real Git repository through policy-filtered tools, runs verification and checkpoints the evidence.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ya1-oa.github.io/syntara.html">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/meridian.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="frame masthead-row">
+    <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.2 12.6c0-5 4-9.2 9.1-9.2 4.6 0 8.5 3.6 8.5 8.4 0 5.3-4.3 8.9-9.3 8.9-4.6 0-8.3-3.3-8.3-8.1Z"/><path d="M7.2 12.9c0-2.9 2.4-5.3 5.4-5.3 2.6 0 4.6 2 4.6 4.6 0 2.9-2.4 4.9-5.2 4.9-2.7 0-4.8-1.7-4.8-4.2Z"/><circle cx="13.1" cy="12.4" r="1.3" fill="var(--signal)" stroke="none"/></svg>Yakir Yaacov</a>
+    <nav class="nav" aria-label="Main"><a href="index.html#work" aria-current="page">Work</a><a href="archive.html">Archive</a><a href="research.html">Research</a><a href="writing/index.html">Writing</a><a href="resume.html">Résumé</a><a href="kernel.html">Kernel</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="case frame">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html#work">Work</a> <span aria-hidden="true">/</span> <span aria-current="page">Syntara</span></nav>
+  <header class="case-head">
+    <p class="kicker">Agentic software engineering</p>
+    <h1>Syntara</h1>
+    <p class="intro">A self-hostable, model-independent software engineering platform. You describe a change; it plans, edits a real Git repository through policy-filtered tools, runs verification and checkpoints the evidence.</p>
+  </header>
+  <dl class="facts"><div><dt>Stage</dt><dd><span class="tag" data-stage="prototype"><span class="tag-k">stage</span> prototype<span class="visually-hidden">: Implemented and runnable; not released as a product.</span></span> <span class="dim">Implemented and runnable; not released as a product.</span></dd></div><div><dt>Evidence</dt><dd><span class="tag" data-evidence="inspected"><span class="tag-k">evidence</span> inspected<span class="visually-hidden">: A private source was read for this site on the date shown. Not published.</span></span> <span class="dim">Private repository; README and SECURITY.md read on 2026-12-10 at commit 83d0afe. No tests were rerun for this site.</span></dd></div><div><dt>Role</dt><dd>Independent: architecture and implementation</dd></div><div><dt>Period</dt><dd>2026</dd></div><div><dt>Stack</dt><dd><ul class="stack"><li>TypeScript on Node.js 24</li><li>Vite web client</li><li>Git</li><li>Docker</li><li>Ollama / LM Studio / hosted APIs</li></ul></dd></div></dl>
+  <div class="case-body">
+<section><h2>The loop</h2><p>A developer connects a model, imports a repository, describes one scoped change and reviews the plan. Syntara edits the repository through policy-filtered tools, runs real verification, checkpoints the result and shows the evidence, with a preview and an explicit rollback point.</p></section>
+<section><h2>Model independence</h2><p>Any model can drive it: a hosted API with your own key, or a local runtime such as Ollama or LM Studio. A routing strategy can assign a lighter or heavier model to each step (planning, implementation, review, debugging) from a pool across providers.</p></section>
+<section><h2>Security posture, stated plainly</h2><p>Version 0.1 is intended for a single trusted team on one machine or private network. It runs model-generated commands constrained by policy, not by a sandbox, so it must not be exposed as an open service. Public multi-tenant execution is blocked until a container-isolation milestone.</p><p>Within that boundary: scrypt password hashes, rate-limited sign-in, hashed session tokens, CSRF headers bound to the session, a setup token for first-run ownership, and role checks on every workspace handler.</p></section>
+<figure class="diagram">
+  <div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: One change, end to end."><pre aria-hidden="true">  describe ──► plan ──► review plan ──► edit repo (policy-filtered tools)
+                                              │
+        rollback ◄── checkpoint ◄── verify (tests, typecheck) ◄─┘
+                         │
+                         └──► evidence ledger + preview</pre></div>
+  <figcaption>One change, end to end.</figcaption>
+</figure>
+
+<section class="limits"><h2>What this does not claim</h2><ul><li>Early (v0.1) and private. Much of the roadmap is not built.</li><li>Not safe for untrusted users: policy filters are not a sandbox.</li></ul></section>
+  </div>
+  <nav class="pager" aria-label="More case studies"><a href="bluewayve.html" rel="prev"><span class="dim">Previous</span> BlueWayve</a><a href="selah.html" rel="next"><span class="dim">Next</span> Selah</a></nav>
+</article>
+</main>
+<footer class="colophon">
+  <div class="frame colophon-row">
+    <p class="colophon-contact"><a href="mailto:galaxielsaga@gmail.com">galaxielsaga@gmail.com</a> · <a href="https://github.com/ya1-oa" rel="noopener">GitHub<span class="ext" aria-hidden="true">↗</span></a> · <a href="Yakir-Yaacov-Resume.pdf">Résumé PDF</a></p>
+    <p class="colophon-meta">Evidence reviewed <time datetime="2026-12-10">2026-12-10</time> · generated from <a href="https://github.com/ya1-oa/ya1-oa.github.io/blob/main/data/manifest.mjs">one manifest</a> · <a href="kernel.html">enter the kernel</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

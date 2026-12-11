@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ya1-oa.github.io/sitemap.xml

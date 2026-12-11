@@ -1,11 +1,33 @@
-# Yakir Yaacov’s engineering portfolio
+# Meridian — Yakir Yaacov’s engineering portfolio
 
-This repository contains my engineering portfolio, built with static HTML, CSS, and JavaScript. It covers production application work, client projects, independent software, and engineering writing.
+A static portfolio with two entrances over one source of truth:
 
-- [Work archive](archive.html)
-- [Résumé PDF](Yakir-Yaacov-Resume.pdf)
-- [Selah case study](selah.html)
-- [Courier Radar source](https://github.com/ya1-oa/courier-radar)
-- [Aesthetify source](https://github.com/ya1-oa/aesthetify)
+- **The plain site** ([index.html](index.html)): résumé, three proofs, an engineering ledger
+  labelled by stage and evidence, case studies, services and contact. It works without
+  JavaScript.
+- **The kernel** ([kernel.html](kernel.html)): an opt-in workstation with a virtual filesystem
+  and a command interpreter (`help`, `ls`, `cd`, `cat`, `tree`, `projects`, `research`,
+  `resume`, `contact`, `launch`…), plus an original contour-field artwork in text and WebGL.
 
-To run locally, serve the repository root with `python3 -m http.server 8000` and open `http://localhost:8000`. The ASI Console uses browser modules and runs without external services.
+Every fact on both lives in [`data/manifest.mjs`](data/manifest.mjs).
+
+- [Résumé PDF](Yakir-Yaacov-Resume.pdf) · [Work archive](archive.html) · [Research archive](research.html)
+- [Courier Radar source](https://github.com/ya1-oa/courier-radar) · [Aesthetify source](https://github.com/ya1-oa/aesthetify)
+
+## Run, build, test
+
+Requires Node 20 or newer and no installed packages.
+
+```sh
+python3 -m http.server 8765         # serve the repo root → http://127.0.0.1:8765/
+node tools/build.mjs                # regenerate pages after editing data/manifest.mjs
+node tools/build.mjs --check        # CI: fail if generated pages are stale
+node --test tests/*.test.mjs        # unit, manifest-policy and site tests
+python3 tools/browser-check.py      # optional Playwright acceptance checks (see docs)
+```
+
+## Documentation
+
+- [docs/DIRECTION.md](docs/DIRECTION.md) — architectural and visual direction
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how it works and how to extend it
+- [docs/LEDGER.md](docs/LEDGER.md) — implementation ledger, test evidence, open items

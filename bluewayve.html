@@ -1,1 +1,60 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Yakir Yaacov, senior software engineer in Los Angeles."><title>BlueWayve · Yakir Yaacov</title><link rel="stylesheet" href="styles.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="wrap bar"><a class="brand" href="index.html">Yakir Yaacov</a><nav aria-label="Main"><a href="index.html#work">Work</a><a href="journal.html">Writing</a><a href="Yakir-Yaacov-Resume.pdf">Résumé</a></nav></div></header><main id="main" class="wrap"><article class="case"><p class="meta">Production · Mobile product</p><h1>BlueWayve</h1><p class="intro">I shipped a SwiftUI and Supabase social app with real-time chat, short video and push notifications.</p><section><h2>Backend work</h2><p>PostgreSQL row-level security controls access to records. Composite and partial indexes support access patterns. Database triggers feed a push queue handled by Deno edge functions.</p></section><section><h2>Interview walkthrough</h2><p>Trace message persistence, real-time delivery and push notification as separate paths. Explain how to investigate a message that appears in chat but never generates a push.</p></section><p><a href="https://bluewayve.com/">Visit the product site ↗</a></p><p><a href="index.html#work">← Selected work</a></p></article></main><footer class="wrap"><a href="https://github.com/ya1-oa">GitHub ↗</a><a href="mailto:galaxielsaga@gmail.com">Email ↗</a></footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BlueWayve · Yakir Yaacov</title>
+<meta name="description" content="I shipped a SwiftUI and Supabase social app with real-time chat, short video and push notifications.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://ya1-oa.github.io/bluewayve.html">
+<meta property="og:title" content="BlueWayve · Yakir Yaacov">
+<meta property="og:description" content="I shipped a SwiftUI and Supabase social app with real-time chat, short video and push notifications.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ya1-oa.github.io/bluewayve.html">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/meridian.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="frame masthead-row">
+    <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.2 12.6c0-5 4-9.2 9.1-9.2 4.6 0 8.5 3.6 8.5 8.4 0 5.3-4.3 8.9-9.3 8.9-4.6 0-8.3-3.3-8.3-8.1Z"/><path d="M7.2 12.9c0-2.9 2.4-5.3 5.4-5.3 2.6 0 4.6 2 4.6 4.6 0 2.9-2.4 4.9-5.2 4.9-2.7 0-4.8-1.7-4.8-4.2Z"/><circle cx="13.1" cy="12.4" r="1.3" fill="var(--signal)" stroke="none"/></svg>Yakir Yaacov</a>
+    <nav class="nav" aria-label="Main"><a href="index.html#work" aria-current="page">Work</a><a href="archive.html">Archive</a><a href="research.html">Research</a><a href="writing/index.html">Writing</a><a href="resume.html">Résumé</a><a href="kernel.html">Kernel</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="case frame">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html#work">Work</a> <span aria-hidden="true">/</span> <span aria-current="page">BlueWayve</span></nav>
+  <header class="case-head">
+    <p class="kicker">Mobile social platform</p>
+    <h1>BlueWayve</h1>
+    <p class="intro">I shipped a SwiftUI and Supabase social app with real-time chat, short video and push notifications.</p>
+  </header>
+  <dl class="facts"><div><dt>Stage</dt><dd><span class="tag" data-stage="production"><span class="tag-k">stage</span> production<span class="visually-hidden">: Used by a client or real users.</span></span> <span class="dim">Used by a client or real users.</span></dd></div><div><dt>Evidence</dt><dd><span class="tag" data-evidence="public"><span class="tag-k">evidence</span> public<span class="visually-hidden">: Anyone can open the source or use the artifact.</span></span> <span class="dim">iOS source and test targets are in a public repository. App Store availability was not rechecked for this site.</span></dd></div><div><dt>Role</dt><dd>iOS and backend engineering</dd></div><div><dt>Stack</dt><dd><ul class="stack"><li>SwiftUI</li><li>Swift Concurrency</li><li>Supabase</li><li>PostgreSQL</li><li>Deno edge functions</li></ul></dd></div></dl>
+  <div class="case-body">
+<section><h2>Product</h2><p>A social iOS app built around civic participation: people pair up with a friend and stay connected, with real-time chat, short video and push notifications.</p></section>
+<section><h2>Backend work</h2><p>PostgreSQL row-level security controls access to records. Composite and partial indexes support access patterns. Database triggers feed a push queue handled by Deno edge functions.</p></section>
+<section><h2>Walkthrough</h2><p>Trace message persistence, real-time delivery and push notification as separate paths. Explain how to investigate a message that appears in chat but never generates a push.</p></section>
+<figure class="diagram">
+  <div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: Three paths for one message. A message can succeed on one path and fail on another."><pre aria-hidden="true">  client ──insert──► messages (RLS) ──► realtime channel ──► other client
+                         │
+                         └─trigger─► push_queue ──► edge function ──► APNs
+
+  &quot;In chat but no push&quot; → message row exists, realtime ok, inspect push_queue + function logs</pre></div>
+  <figcaption>Three paths for one message. A message can succeed on one path and fail on another.</figcaption>
+</figure>
+<section><h2>Sources</h2><ul class="sources"><li><span class="source-kind">repo</span> <a href="https://github.com/ya1-oa/BlueWayve" rel="noopener">ya1-oa/BlueWayve<span class="ext" aria-hidden="true">↗</span></a></li><li><span class="source-kind">site</span> <a href="https://bluewayve.com/" rel="noopener">bluewayve.com<span class="ext" aria-hidden="true">↗</span></a></li></ul></section>
+<section class="limits"><h2>What this does not claim</h2><ul><li>Store listing and current release status not rechecked here.</li></ul></section>
+  </div>
+  <nav class="pager" aria-label="More case studies"><a href="courier-radar.html" rel="prev"><span class="dim">Previous</span> Courier Radar</a><a href="syntara.html" rel="next"><span class="dim">Next</span> Syntara</a></nav>
+</article>
+</main>
+<footer class="colophon">
+  <div class="frame colophon-row">
+    <p class="colophon-contact"><a href="mailto:galaxielsaga@gmail.com">galaxielsaga@gmail.com</a> · <a href="https://github.com/ya1-oa" rel="noopener">GitHub<span class="ext" aria-hidden="true">↗</span></a> · <a href="Yakir-Yaacov-Resume.pdf">Résumé PDF</a></p>
+    <p class="colophon-meta">Evidence reviewed <time datetime="2026-12-10">2026-12-10</time> · generated from <a href="https://github.com/ya1-oa/ya1-oa.github.io/blob/main/data/manifest.mjs">one manifest</a> · <a href="kernel.html">enter the kernel</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
