@@ -318,31 +318,68 @@ if (steps.length) {
 }
 
 // ── portal ───────────────────────────────────────────────────────────────────
-// The portal brightens as it comes to the middle of the screen. Tapping it closes a
-// dark iris from the portal outward, then the browser cross-fades into the run.
+// The portal is an ASCII tunnel in the field's own characters. It runs while on screen and
+// speeds up as it reaches the middle. Tapping it floods the whole screen with the tunnel,
+// then the browser cross-fades into the run.
 const portal = document.querySelector('[data-portal]');
 if (portal) {
-  if (!reduce) {
-    const po = new IntersectionObserver(es => es.forEach(e => portal.style.setProperty('--approach', e.intersectionRatio.toFixed(3))),
-      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
-    po.observe(portal);
-  }
+  const { renderTunnel } = await import('./art/tunnel.mjs');
+  const [pDim, pLit] = portal.querySelectorAll('.tl');
+  let pt = 0, pLast = 0, pOn = false, pRaf = 0, approach = 0;
+  const grid = (el, w, h) => {
+    const probe = document.createElement('span');
+    probe.textContent = 'M'.repeat(40);
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+    el.append(probe);
+    const r = probe.getBoundingClientRect();
+    probe.remove();
+    return { cols: Math.min(260, Math.ceil(w / (r.width / 40 || 6.6)) + 1), rows: Math.min(110, Math.ceil(h / (r.height || 13.2)) + 1) };
+  };
+  let pg = grid(pDim, portal.clientWidth, portal.clientHeight);
+  const paint = (a, b, g, t, o) => { const f = renderTunnel(g.cols, g.rows, t, o); a.textContent = f.dim; b.textContent = f.lit; };
+  const loop = now => {
+    if (!pOn) return;
+    pRaf = requestAnimationFrame(loop);
+    if (now - pLast < 50) return;
+    const dt = pLast ? Math.min(0.1, (now - pLast) / 1000) : 0;
+    pLast = now;
+    pt += dt * (0.35 + approach * 0.65);
+    paint(pDim, pLit, pg, pt);
+  };
+  addEventListener('resize', () => { pg = grid(pDim, portal.clientWidth, portal.clientHeight); if (reduce) paint(pDim, pLit, pg, 0); });
+  if (reduce) paint(pDim, pLit, pg, 0);
+  else new IntersectionObserver(es => es.forEach(e => {
+    approach = e.intersectionRatio;
+    portal.style.setProperty('--approach', approach.toFixed(3));
+    const on = e.isIntersecting;
+    if (on && !pOn) { pOn = true; pLast = 0; pRaf = requestAnimationFrame(loop); }
+    else if (!on && pOn) { pOn = false; cancelAnimationFrame(pRaf); }
+  }), { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(portal);
+
   portal.addEventListener('click', e => {
     if (reduce || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
     e.preventDefault();
-    const r = portal.getBoundingClientRect();
+    pOn = false; cancelAnimationFrame(pRaf);
     const veil = document.createElement('div');
     veil.className = 'warp-veil';
-    veil.style.setProperty('--x', `${Math.round(r.left + r.width / 2)}px`);
-    veil.style.setProperty('--y', `${Math.round(r.top + r.height / 2)}px`);
+    veil.setAttribute('aria-hidden', 'true');
+    const a = document.createElement('pre'); a.className = 'tl';
+    const b = document.createElement('pre'); b.className = 'tl tl-lit';
+    veil.append(a, b);
     document.body.append(veil);
-    document.body.classList.add('warping');
-    setTimeout(() => { location.href = portal.href; }, 600);
+    const g = grid(a, innerWidth, innerHeight), t0 = performance.now(), base = pt, D = 650;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / D);
+      paint(a, b, g, base + k * k * 5, { speed: 1 + k * 3, fill: Math.max(0, (k - 0.3) / 0.7) });
+      veil.style.setProperty('--fade', String(1 - Math.max(0, (k - 0.82) / 0.18)));
+      if (k < 1) requestAnimationFrame(step);
+      else location.href = portal.href;
+    };
+    requestAnimationFrame(step);
   });
-  // Coming back with the browser's back button restores this page from cache: clear the iris.
+  // Coming back with the browser's back button restores this page from cache: clear the warp.
   addEventListener('pageshow', e => {
     if (!e.persisted) return;
-    document.body.classList.remove('warping');
     document.querySelectorAll('.warp-veil').forEach(v => v.remove());
   });
 }

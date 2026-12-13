@@ -15,6 +15,7 @@ import * as M from '../data/manifest.mjs';
 import * as A from '../data/articles.mjs';
 import { SYNTARA, RUN } from '../data/syntara.mjs';
 import { renderFrame } from '../js/art/field.mjs';
+import { renderTunnel } from '../js/art/tunnel.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { SITE, PROJECTS, EXPERIENCE, SKILLS, SERVICES, WRITING } = M;
@@ -77,11 +78,13 @@ function pathLabel(path, cmd) {
   return `<p class="path"><button type="button" class="cmd" data-cmd="${esc(cmd)}" title="${esc(cmd)}">${esc(path)}</button></p>`;
 }
 
-// The way into a project's own world: one large target, not a footnote link.
+// The way into a project's own world: one large target drawn in the site's ASCII, not a
+// footnote link. The tunnel frame is pre-rendered so it reads the same without JavaScript.
+const TUNNEL = renderTunnel(96, 25, 0);
 function portal(p) {
   return `<a class="portal" href="${p.deep}" data-portal aria-label="Enter ${esc(p.title)}: fly through one real run, step by step">
-    <span class="portal-tunnel" aria-hidden="true"><span></span><span></span><span></span></span>
-    <span class="portal-copy"><span class="portal-k">▸ enter ${esc(p.slug)}</span><span class="portal-t">Fly through one real run, from contract to checkpoint</span><span class="portal-h">tap anywhere to go in</span></span>
+    <span class="portal-screen" aria-hidden="true"><pre class="tl">${esc(TUNNEL.dim)}</pre><pre class="tl tl-lit">${esc(TUNNEL.lit)}</pre></span>
+    <span class="portal-copy"><span class="portal-cmd">cd ~/work/${esc(p.slug)}/architecture<span class="caret" aria-hidden="true">_</span></span><span class="portal-t">▸ enter the run</span><span class="portal-h">one real run, contract to checkpoint · tap to go in</span></span>
   </a>`;
 }
 

@@ -285,22 +285,24 @@ canvas.psx { image-rendering: pixelated; }
   .stop { min-height: 0; padding: 1rem 0; }
 }
 
-/* ── portal: the way into a project's own world ─────────────────────────────── */
-.portal { --approach: 0; position: relative; display: grid; place-items: center; min-height: min(64vh, 540px); margin: 1.8rem 0 1.2rem; border-radius: 14px; overflow: hidden; isolation: isolate; text-decoration: none; color: var(--fg); border: 1px solid rgba(160, 140, 255, calc(0.12 + var(--approach) * 0.35)); background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(80, 60, 190, calc(0.18 + var(--approach) * 0.32)) 0%, rgba(7, 8, 12, 0.96) 72%); box-shadow: 0 0 calc(var(--approach) * 80px) rgba(120, 90, 255, calc(var(--approach) * 0.35)); transition: border-color 0.3s, box-shadow 0.3s; cursor: pointer; }
-.portal:hover, .portal:focus-visible { --approach: 1; }
-.portal-tunnel { position: absolute; inset: 0; z-index: -1; transform: scale(calc(1 + var(--approach) * 0.25)); transition: transform 0.4s ease-out; }
-.portal-tunnel span { position: absolute; inset: -40%; background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 78% 24%, #cfc8ff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 34% 72%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 64% 58%, #9ee6ff 50%, transparent 51%), radial-gradient(1px 1px at 88% 82%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 22% 44%, #e6dcff 50%, transparent 51%), radial-gradient(1px 1px at 52% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 44% 90%, #9ee6ff 50%, transparent 51%), radial-gradient(1px 1px at 92% 46%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 6% 64%, #cfc8ff 50%, transparent 51%); background-size: 260px 260px; animation: portal-fly 6s linear infinite; opacity: 0; }
-.portal-tunnel span:nth-child(2) { animation-delay: -2s; background-size: 190px 190px; }
-.portal-tunnel span:nth-child(3) { animation-delay: -4s; background-size: 320px 320px; }
-@keyframes portal-fly { 0% { transform: scale(0.35); opacity: 0; } 25% { opacity: 0.9; } 100% { transform: scale(2.6); opacity: 0; } }
-.portal-copy { display: grid; gap: 0.55rem; justify-items: center; text-align: center; padding: 2rem; max-width: 34rem; }
-.portal-k { font: 0.78rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: #b9adff; }
-.portal-t { font-family: var(--display); font-size: clamp(1.6rem, 4.2vw, 2.6rem); line-height: 1.1; }
-.portal-h { font: 0.75rem var(--mono); color: var(--dim); animation: portal-pulse 2.4s ease-in-out infinite; }
-@keyframes portal-pulse { 50% { opacity: 0.35; } }
-body.warping .portal-tunnel span { animation-duration: 0.7s; }
-.warp-veil { position: fixed; inset: 0; z-index: 1000; pointer-events: none; background: #07080c; clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); animation: warp-close 0.62s cubic-bezier(0.7, 0, 0.84, 0) forwards; }
-@keyframes warp-close { to { clip-path: circle(150vmax at var(--x, 50%) var(--y, 50%)); } }
+/* ── portal: the way into a project's own world, in the same ASCII as the field ── */
+.portal { --approach: 0; position: relative; display: grid; place-items: center; min-height: min(60vh, 500px); margin: 1.8rem 0 1.2rem; max-width: 52rem; overflow: hidden; isolation: isolate; text-decoration: none; color: var(--fg); background: rgba(7, 8, 12, 0.88); border: 1px solid var(--rule); transition: border-color 0.3s; cursor: pointer; }
+.portal:hover, .portal:focus-visible { --approach: 1; border-color: var(--line-i); }
+.portal-screen { position: absolute; inset: 0; z-index: -1; display: grid; place-items: center; overflow: hidden; }
+.portal-screen .tl, .warp-veil .tl { grid-area: 1 / 1; margin: 0; font: 11px/1.2 var(--mono); white-space: pre; color: var(--line-i); user-select: none; }
+.portal-screen .tl-lit, .warp-veil .tl-lit { color: #6fc3d6; opacity: calc(0.55 + var(--approach) * 0.45); }
+.portal-copy { display: grid; gap: 0.4rem; justify-items: center; text-align: center; padding: 1.4rem 1.8rem; background: rgba(7, 8, 12, 0.82); border: 1px solid var(--rule); }
+.portal-cmd { font: 1.12rem var(--tty, var(--mono)); letter-spacing: 0.03em; color: var(--dim); }
+.portal-cmd::before { content: "$ "; color: var(--signal); }
+.portal .caret { color: var(--signal); animation: portal-blink 1.1s steps(1) infinite; }
+@keyframes portal-blink { 50% { opacity: 0; } }
+.portal-t { font: 1.9rem/1.1 var(--tty, var(--mono)); letter-spacing: 0.04em; color: var(--fg); }
+.portal:hover .portal-t, .portal:focus-visible .portal-t { color: var(--signal); }
+.portal-h { font: 0.72rem var(--mono); color: var(--faint); }
+.warp-veil .tl { opacity: var(--fade, 1); color: #3f6f7a; }
+.warp-veil .tl-lit { color: #a6e6f2; }
+.warp-veil { position: fixed; inset: 0; z-index: 1000; pointer-events: none; display: grid; place-items: center; overflow: hidden; background: var(--bg); --approach: 1; animation: warp-in 0.18s ease-out both; }
+@keyframes warp-in { from { opacity: 0; } }
 
 /* Cross-document transition: the home page dissolves into the run, the title carries over. */
 @view-transition { navigation: auto; }
@@ -311,8 +313,7 @@ body.warping .portal-tunnel span { animation-duration: 0.7s; }
 @keyframes vt-out { to { opacity: 0; transform: scale(1.06); filter: blur(6px); } }
 @keyframes vt-in { from { opacity: 0; transform: scale(0.97); } }
 @media (prefers-reduced-motion: reduce) {
-  .portal-tunnel span, .portal-h { animation: none; }
-  .portal-tunnel span { opacity: 0.6; }
+  .portal .caret { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 @media print { .portal { display: none; } }
