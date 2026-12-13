@@ -112,7 +112,7 @@ async def main():
         await p.evaluate("document.getElementById('run-weaver').scrollIntoView({block:'center', behavior:'instant'})"); await p.wait_for_timeout(2500)
         hud = await p.text_content('#hud')
         check('HUD replays the run at Weaver', 'weaver' in hud.lower() and 'calls 5/6' in hud.lower() and 'test model' in hud.lower(), hud)
-        check('node labels show recorded outcomes', await p.evaluate("[...document.querySelectorAll('#psx-labels span')].some(s => s.textContent.startsWith('Axiom · succeeded · 1 call') && +s.style.opacity > 0.5)"))
+        check('node labels show recorded outcomes', await p.evaluate("[...document.querySelectorAll('#psx-labels span')].some(s => s.textContent.startsWith('Axiom · structure · succeeded · 1 call') && +s.style.opacity > 0.5)"))
         await p.evaluate("document.getElementById('run-checkpoint').scrollIntoView({block:'center', behavior:'instant'})"); await p.wait_for_timeout(2500)
         check('replay ends completed with the recorded totals', 'completed' in (await p.text_content('#hud')).lower() and 'checks 12/12' in (await p.text_content('#hud')).lower())
         await p.fill('#cmd', 'cat run-8a737927.log'); await p.press('#cmd', 'Enter'); await p.wait_for_timeout(500)

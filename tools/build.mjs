@@ -77,6 +77,14 @@ function pathLabel(path, cmd) {
   return `<p class="path"><button type="button" class="cmd" data-cmd="${esc(cmd)}" title="${esc(cmd)}">${esc(path)}</button></p>`;
 }
 
+// The way into a project's own world: one large target, not a footnote link.
+function portal(p) {
+  return `<a class="portal" href="${p.deep}" data-portal aria-label="Enter ${esc(p.title)}: fly through one real run, step by step">
+    <span class="portal-tunnel" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="portal-copy"><span class="portal-k">▸ enter ${esc(p.slug)}</span><span class="portal-t">Fly through one real run, from contract to checkpoint</span><span class="portal-h">tap anywhere to go in</span></span>
+  </a>`;
+}
+
 function projectStop(p, i) {
   const links = (p.sources ?? []).filter(s => ['repo', 'site', 'article'].includes(s.kind))
     .map(s => link(s.href, s.kind === 'repo' ? 'source' : s.kind === 'site' ? 'site' : 'write-up')).join('');
@@ -89,7 +97,8 @@ function projectStop(p, i) {
   <ul class="hl">${p.highlights.map(h => `<li>${prose(h)}</li>`).join('')}</ul>
   <p class="stack">${p.stack.map(esc).join(' · ')}</p>
   ${diagram}
-  <p class="links">${p.deep ? `<a class="deep" href="${p.deep}">read the architecture →</a>` : ''}${links}<button type="button" class="cmd" data-cmd="cat ~/work/${p.slug}/README.md">full notes in terminal</button></p>
+  ${p.deep ? portal(p) : ''}
+  <p class="links">${links}<button type="button" class="cmd" data-cmd="cat ~/work/${p.slug}/README.md">full notes in terminal</button></p>
 </article>`;
 }
 

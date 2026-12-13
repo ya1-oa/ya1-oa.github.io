@@ -13,7 +13,7 @@ export const SYNTARA = {
     ['runtime', 'One Node 24 process, TypeScript by type stripping'],
     ['dependencies', '0 at runtime'],
     ['storage', 'SQLite (WAL) + a Git repository per project'],
-    ['skills', '15 built-in · 553 imported from 12 repositories']
+    ['skills', '15 built-in · 553 imported from 15 repositories']
   ],
   chapters: [
     {
@@ -72,7 +72,7 @@ export const SYNTARA = {
     {
       id: 'skills', title: 'Multi-skill selection',
       body: [
-        '568 skills: 15 written for Syntara and 553 imported from 12 repositories at pinned commits. A task gets a few, chosen from its intent, stack and failures.',
+        '568 skills: 15 written for Syntara and 553 imported from 15 repositories at pinned commits. A task gets a few, chosen from its intent, stack and failures.',
         'Selection is deterministic: task facets from an intent classifier (no single word decides), each skill’s declared facet weights, stacks and negative criteria, lexical relevance to its headings, repository signals and the budget. Each strongly needed facet reserves its best skill.',
         'Assembly loads whole sections, critical first, inside a per-call budget that leaves the escalation reserve untouched. Nothing is cut mid-section; what does not fit is listed with its size and served by read_skill.'
       ],
@@ -163,15 +163,15 @@ export const RUN = {
     { id: 'weaver', title: 'Weaver', focus: 'weaver',
       log: [['', 'graph', 'Weaver succeeded · 4 calls']],
       note: 'The only writer. It turns the plan into a scoped patch through policy-filtered tools.' },
-    { id: 'verify', title: 'Verify', focus: 'verify',
+    { id: 'verify', title: 'Verity, pass 1: verify', focus: 'verify',
       log: [
         ['03:01:45 PM', 'verification.completed', 'Verification passed (6 passed, 0 failed, 0 skipped, 1 unsupported, 5 not applicable)'],
         ['03:01:45 PM', 'obligation.updated', 'Obligations updated: 4 satisfied'],
         ['03:01:45 PM', 'decision.recorded', 'Policy decision: complete — All executed checks passed'],
         ['03:01:45 PM', 'node.transition', 'Verity / verify / 8a73 — verify succeeded'],
         ['03:01:45 PM', 'node.transition', 'Mend — repair skipped']],
-      note: 'Real checks, not a model’s opinion. Nothing failed, so the repair branch never ran.' },
-    { id: 'review', title: 'Review', focus: 'review',
+      note: 'Verity is the evidence faculty. Its first pass runs real checks, not a model’s opinion. Nothing failed, so Mend, the repair branch, never ran.' },
+    { id: 'review', title: 'Verity, pass 2: review', focus: 'review',
       log: [
         ['03:01:45 PM', 'skill.considered', '158 skills considered for review'],
         ['03:01:45 PM', 'skill.activated', '1 skill activated for review: independent-implementation-review (130 of 4,000 tokens)'],
@@ -180,7 +180,7 @@ export const RUN = {
         ['03:01:45 PM', 'page.loaded', '1 page resident (+173 tokens)'],
         ['03:01:45 PM', 'model.request', 'review request to test / forge-test-script: 609 in, 35 out, 2 ms (test mode)'],
         ['03:01:45 PM', 'review.completed', 'Independent review: approve']],
-      note: 'A separate pass sees only the spec, the diff and the evidence. One skill out of 568 earns its place.' },
+      note: 'The same faculty runs a second, independent pass that sees only the spec, the diff and the evidence. 158 skills were considered and one was loaded, one page of it.' },
     { id: 'checkpoint', title: 'Checkpoint', focus: 'checkpoint',
       log: [
         ['03:01:46 PM', 'artifact.produced', 'Checkpoint commit 1d25210971'],
@@ -188,4 +188,25 @@ export const RUN = {
         ['03:01:46 PM', 'node.transition', 'Checkpoint — checkpoint succeeded']],
       note: 'A commit with its verification attached, and a rollback point.' }
   ]
+};
+
+// Where the 568 skills come from: Syntara's 15 built-in skills, and the 553 imported ones counted
+// by upstream repository, from skills/manifests/upstream.json at commit 83d0afe.
+export const SKILL_SOURCES = {
+  builtin: SYNTARA.chapters.find(c => c.id === 'skills').builtin,
+  upstream: [
+    ['affaan-m/ECC', 331], ['mattpocock/skills', 39], ['storybookjs/storybook', 31], ['getsentry/skills', 30],
+    ['LemonFace0309/charles-skills', 25], ['emilkowalski/skills', 20], ['anthropics/skills', 18], ['Fission-AI/OpenSpec', 17],
+    ['obra/superpowers', 15], ['Jakeschincariol/instagram-agent-skill', 13], ['OpenHands/OpenHands', 8], ['github/spec-kit', 2],
+    ['vercel-labs/agent-skills', 2], ['adobe/react-spectrum', 1], ['pbakaus/impeccable', 1]
+  ]
+};
+
+// The model gateway's providers, from MODEL_PROVIDERS.md at commit 83d0afe. The recorded run
+// used the deterministic test provider.
+export const PROVIDERS = {
+  cloud: ['OpenRouter', 'OpenAI', 'Anthropic', 'Google Gemini'],
+  local: ['Ollama', 'LM Studio', 'llama.cpp server', 'vLLM server'],
+  custom: 'Custom OpenAI-compatible',
+  test: 'test / forge-test-script'
 };

@@ -134,7 +134,7 @@
   <h1 id="syn-top-h">Syntara</h1>
   <p class="intro">From idea to engineered software.</p>
   <p class="syn-pitch">A self-hostable, model-independent engineering platform. Connect any model, describe one change, and get back a real diff, real verification, an independent review and a commit you can roll back.</p>
-  <dl class="facts"><div><dt>runtime</dt><dd>One Node 24 process, TypeScript by type stripping</dd></div><div><dt>dependencies</dt><dd>0 at runtime</dd></div><div><dt>storage</dt><dd>SQLite (WAL) + a Git repository per project</dd></div><div><dt>skills</dt><dd>15 built-in · 553 imported from 12 repositories</dd></div></dl>
+  <dl class="facts"><div><dt>runtime</dt><dd>One Node 24 process, TypeScript by type stripping</dd></div><div><dt>dependencies</dt><dd>0 at runtime</dd></div><div><dt>storage</dt><dd>SQLite (WAL) + a Git repository per project</dd></div><div><dt>skills</dt><dd>15 built-in · 553 imported from 15 repositories</dd></div></dl>
   <p class="replay-tag">▸ replay · run 8a737927 · Corner Bakery site · test model (forge-test-script)</p>
   <p class="actions"><a class="btn" href="/index.html#syntara">← back</a><button type="button" class="btn cmd-btn" data-cmd="cat ~/work/syntara/architecture/run-8a737927.log">cat run log</button></p>
   <p class="hint">Scroll to step through the run. Every number below is from Syntara’s own log of it.</p>
@@ -187,19 +187,19 @@
 <section class="stop run-stop" id="run-verify" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="6" aria-labelledby="run-verify-h">
   <div class="tty">
     <p class="tty-bar"><span>run 8a737927</span><span>06/08</span></p>
-    <h2 id="run-verify-h">Verify</h2>
+    <h2 id="run-verify-h">Verity, pass 1: verify</h2>
     <ol class="log"><li><time>03:01:45 PM</time><code>verification.completed</code><span>Verification passed (6 passed, 0 failed, 0 skipped, 1 unsupported, 5 not applicable)</span></li><li><time>03:01:45 PM</time><code>obligation.updated</code><span>Obligations updated: 4 satisfied</span></li><li><time>03:01:45 PM</time><code>decision.recorded</code><span>Policy decision: complete — All executed checks passed</span></li><li><time>03:01:45 PM</time><code>node.transition</code><span>Verity / verify / 8a73 — verify succeeded</span></li><li><time>03:01:45 PM</time><code>node.transition</code><span>Mend — repair skipped</span></li></ol>
     
-    <p class="note">Real checks, not a model’s opinion. Nothing failed, so the repair branch never ran.</p>
+    <p class="note">Verity is the evidence faculty. Its first pass runs real checks, not a model’s opinion. Nothing failed, so Mend, the repair branch, never ran.</p>
   </div>
 </section>
 <section class="stop run-stop" id="run-review" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="7" aria-labelledby="run-review-h">
   <div class="tty">
     <p class="tty-bar"><span>run 8a737927</span><span>07/08</span></p>
-    <h2 id="run-review-h">Review</h2>
+    <h2 id="run-review-h">Verity, pass 2: review</h2>
     <ol class="log"><li><time>03:01:45 PM</time><code>skill.considered</code><span>158 skills considered for review</span></li><li><time>03:01:45 PM</time><code>skill.activated</code><span>1 skill activated for review: independent-implementation-review (130 of 4,000 tokens)</span></li><li><time>03:01:45 PM</time><code>obligation.updated</code><span>1 obligation recorded from review’s skills (7 blocking of 15)</span></li><li><time>03:01:45 PM</time><code>skill.mode</code><span>Execution modes for review: independent-implementation-review native full</span></li><li><time>03:01:45 PM</time><code>page.loaded</code><span>1 page resident (+173 tokens)</span></li><li><time>03:01:45 PM</time><code>model.request</code><span>review request to test / forge-test-script: 609 in, 35 out, 2 ms (test mode)</span></li><li><time>03:01:45 PM</time><code>review.completed</code><span>Independent review: approve</span></li></ol>
     
-    <p class="note">A separate pass sees only the spec, the diff and the evidence. One skill out of 568 earns its place.</p>
+    <p class="note">The same faculty runs a second, independent pass that sees only the spec, the diff and the evidence. 158 skills were considered and one was loaded, one page of it.</p>
   </div>
 </section>
 <section class="stop run-stop" id="run-checkpoint" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="8" aria-labelledby="run-checkpoint-h">
@@ -215,7 +215,7 @@
   <div class="tty">
     <p class="tty-bar"><p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/skills.md" title="cat ~/work/syntara/architecture/skills.md">~/work/syntara/architecture/skills.md</button></p></p>
     <h2 id="syn-skills-h">Multi-skill selection</h2>
-    <p>568 skills: 15 written for Syntara and 553 imported from 12 repositories at pinned commits. A task gets a few, chosen from its intent, stack and failures.</p>
+    <p>568 skills: 15 written for Syntara and 553 imported from 15 repositories at pinned commits. A task gets a few, chosen from its intent, stack and failures.</p>
     <p>Selection is deterministic: task facets from an intent classifier (no single word decides), each skill’s declared facet weights, stacks and negative criteria, lexical relevance to its headings, repository signals and the budget. Each strongly needed facet reserves its best skill.</p>
     <p>Assembly loads whole sections, critical first, inside a per-call budget that leaves the escalation reserve untouched. Nothing is cut mid-section; what does not fit is listed with its size and served by read_skill.</p>
     

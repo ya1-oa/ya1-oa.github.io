@@ -88,7 +88,7 @@ if (field && document.body.dataset.scene === 'psx') {
     return centres.length - 1;
   };
   try {
-    const [{ mountRun, STOPS: RS }, { RUN }, { STARS, CONSTELLATIONS }] = await Promise.all([import('./art/runscene.mjs'), import('../data/syntara.mjs'), import('../data/stars.mjs')]);
+    const [{ mountRun, STOPS: RS }, { RUN, SYNTARA, SKILL_SOURCES, PROVIDERS }, { STARS, CONSTELLATIONS }] = await Promise.all([import('./art/runscene.mjs'), import('../data/syntara.mjs'), import('../data/stars.mjs')]);
     let lastHud = '';
     const setHud = (tot, t) => {
       if (!hud) return;
@@ -96,7 +96,7 @@ if (field && document.body.dataset.scene === 'psx') {
       const txt = `run ${RUN.id} ▸ ${RS[i]}   calls ${tot.modelCalls}/6   tools ${tot.toolCalls}/4   checks ${tot.checks}/12${tot.done ? '   ✓ completed' : ''}   [test model]`;
       if (txt !== lastHud) { hud.textContent = txt; lastHud = txt; }
     };
-    replay = mountRun(canvas, { t: replayT, labels: document.getElementById('psx-labels'), hud: setHud, reducedMotion: reduce, stars: STARS, constellations: CONSTELLATIONS, run: RUN });
+    replay = mountRun(canvas, { t: replayT, labels: document.getElementById('psx-labels'), hud: setHud, reducedMotion: reduce, stars: STARS, constellations: CONSTELLATIONS, run: RUN, chapters: SYNTARA.chapters, sources: SKILL_SOURCES, providers: PROVIDERS });
   } catch (err) { console.warn('[meridian] replay failed', err); }
   if (replay) { field.hidden = true; document.body.classList.add('has-terrain', 'has-psx'); }
   else canvas.remove();
@@ -315,6 +315,36 @@ if (steps.length) {
     }
   }, { rootMargin: '-45% 0px -45% 0px' });
   steps.forEach(s => so.observe(s));
+}
+
+// ── portal ───────────────────────────────────────────────────────────────────
+// The portal brightens as it comes to the middle of the screen. Tapping it closes a
+// dark iris from the portal outward, then the browser cross-fades into the run.
+const portal = document.querySelector('[data-portal]');
+if (portal) {
+  if (!reduce) {
+    const po = new IntersectionObserver(es => es.forEach(e => portal.style.setProperty('--approach', e.intersectionRatio.toFixed(3))),
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
+    po.observe(portal);
+  }
+  portal.addEventListener('click', e => {
+    if (reduce || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    e.preventDefault();
+    const r = portal.getBoundingClientRect();
+    const veil = document.createElement('div');
+    veil.className = 'warp-veil';
+    veil.style.setProperty('--x', `${Math.round(r.left + r.width / 2)}px`);
+    veil.style.setProperty('--y', `${Math.round(r.top + r.height / 2)}px`);
+    document.body.append(veil);
+    document.body.classList.add('warping');
+    setTimeout(() => { location.href = portal.href; }, 600);
+  });
+  // Coming back with the browser's back button restores this page from cache: clear the iris.
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    document.body.classList.remove('warping');
+    document.querySelectorAll('.warp-veil').forEach(v => v.remove());
+  });
 }
 
 // ── launch stage ─────────────────────────────────────────────────────────────
