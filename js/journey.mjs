@@ -317,6 +317,36 @@ if (steps.length) {
   steps.forEach(s => so.observe(s));
 }
 
+// ── portal ───────────────────────────────────────────────────────────────────
+// The portal brightens as it comes to the middle of the screen. Tapping it closes a
+// dark iris from the portal outward, then the browser cross-fades into the run.
+const portal = document.querySelector('[data-portal]');
+if (portal) {
+  if (!reduce) {
+    const po = new IntersectionObserver(es => es.forEach(e => portal.style.setProperty('--approach', e.intersectionRatio.toFixed(3))),
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
+    po.observe(portal);
+  }
+  portal.addEventListener('click', e => {
+    if (reduce || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    e.preventDefault();
+    const r = portal.getBoundingClientRect();
+    const veil = document.createElement('div');
+    veil.className = 'warp-veil';
+    veil.style.setProperty('--x', `${Math.round(r.left + r.width / 2)}px`);
+    veil.style.setProperty('--y', `${Math.round(r.top + r.height / 2)}px`);
+    document.body.append(veil);
+    document.body.classList.add('warping');
+    setTimeout(() => { location.href = portal.href; }, 600);
+  });
+  // Coming back with the browser's back button restores this page from cache: clear the iris.
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    document.body.classList.remove('warping');
+    document.querySelectorAll('.warp-veil').forEach(v => v.remove());
+  });
+}
+
 // ── launch stage ─────────────────────────────────────────────────────────────
 const stage = $('stage'), stageBody = $('stage-body'), stageTitle = $('stage-title'), stageClose = $('stage-close');
 let stopStage = null, returnFocus = null;

@@ -114,3 +114,18 @@ test('the Syntara page: every chapter is a stop in order and the home page links
   assert.match(syn, /test model/, 'the replay says it ran against the test model');
   assert.match(syn, /Checkpoint commit 1d25210971/);
 });
+
+test('a project with its own world opens through a portal, not a footnote link', () => {
+  const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(home, /<a class="portal" href="syntara\.html" data-portal aria-label="Enter Syntara[^"]*">/);
+  assert.doesNotMatch(home, /read the architecture/);
+  const css = readFileSync(new URL('../assets/meridian.css', import.meta.url), 'utf8');
+  assert.match(css, /@view-transition \{ navigation: auto; \}/);
+  assert.match(css, /#syntara-h, #syn-top-h \{ view-transition-name: syntara-title; \}/);
+});
+
+test('no page links to the retired ya1creative.com domain', () => {
+  const dirs = ['.', 'projects', 'writing'];
+  for (const d of dirs) for (const f of readdirSync(new URL(`../${d}/`, import.meta.url)).filter(f => f.endsWith('.html')))
+    assert.doesNotMatch(readFileSync(new URL(`../${d}/${f}`, import.meta.url), 'utf8'), /ya1creative/i, `${d}/${f}`);
+});
