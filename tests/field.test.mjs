@@ -104,3 +104,17 @@ test('replay: run data is self-consistent and the scene follows it', async () =>
   // Every timestamped row is inside the run's one second of logging.
   for (const ph of RUN.phases) for (const [t] of ph.log) if (t) assert.match(t, /^03:01:4[56] PM$/);
 });
+
+test('portal tunnel is deterministic, uses the terrain ramp, and floods when warping', async () => {
+  const { renderTunnel, RAMP } = await import('../js/art/tunnel.mjs');
+  const a = renderTunnel(80, 24, 1.5), b = renderTunnel(80, 24, 1.5);
+  assert.deepEqual(a, b);
+  const rows = a.dim.split('\n');
+  assert.equal(rows.length, 24);
+  assert.ok(rows.every(r => r.length === 80));
+  const glyphs = new Set((a.dim + a.lit).replace(/\n/g, ''));
+  assert.ok([...glyphs].every(g => RAMP.includes(g)), 'only ramp characters');
+  const full = renderTunnel(80, 24, 1.5, { fill: 0.6 });
+  const ink = s => s.replace(/[\s.]/g, '').length;
+  assert.ok(ink(full.dim + full.lit) > ink(a.dim + a.lit) * 1.1, 'warp fills the frame');
+});
