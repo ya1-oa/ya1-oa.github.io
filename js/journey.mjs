@@ -78,9 +78,11 @@ if (field && document.body.dataset.scene === 'psx') {
   const hud = document.getElementById('hud');
   // Continuous position from scroll, measured between section centres: a stop's index is
   // reached exactly when its panel sits in the middle of the screen.
+  // On phones, where a stop counts from is its top meeting the window's lower edge.
   const replayT = () => {
-    const mid = innerHeight * 0.5;
-    const centres = secs.map(el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
+    const phone = matchMedia('(max-width: 640px)').matches;
+    const mid = phone ? canvas.getBoundingClientRect().bottom + 24 : innerHeight * 0.5;
+    const centres = secs.map(el => { const r = el.getBoundingClientRect(); return phone ? r.top + (el.id === 'syn-top' ? r.height / 2 : 0) : r.top + r.height / 2; });
     if (!centres.length || mid <= centres[0]) return 0;
     for (let i = 0; i < centres.length - 1; i++) {
       if (mid <= centres[i + 1]) return i + (mid - centres[i]) / Math.max(1, centres[i + 1] - centres[i]);
