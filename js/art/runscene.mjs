@@ -55,10 +55,13 @@ export function weaverCall(t) {
 const P = { cyan: [0.45, 0.86, 1], violet: [0.68, 0.6, 1], green: [0.5, 0.95, 0.66], amber: [1, 0.78, 0.38], grey: [0.36, 0.4, 0.5], white: [0.92, 0.95, 1], red: [1, 0.45, 0.42] };
 const dim = (c, k) => c.map(v => v * k);
 
-function camAt(t) {
+// `wide`: a desktop layout, where the text panel covers the left of the canvas and the
+// projection is lens-shifted right. Without it (phones), every stop is framed centred.
+function camAt(t, wide = true) {
   const k = (eye, target) => ({ eye, target });
   const add = (a, b) => a.map((v, i) => v + b[i]);
-  const focus = (p, off = [-2.5, 1.4, 9.5]) => k(add(p, off), add(p, [1.2, 0, 0]));
+  const focus = (p, off = [-2.5, 1.4, 9.5]) => k(add(p, off), add(p, [wide ? 1.2 : 0, 0, 0]));
+  const aim = (p, d) => wide ? add(p, d) : p;
   const S = STATIONS;
   const keys = [
     k([-4, 5, 36], [2, 0, 0]),                                // top
@@ -67,8 +70,8 @@ function camAt(t) {
     focus(LAYOUT.quill), focus(LAYOUT.axiom), focus(LAYOUT.weaver),
     focus(VERITY), focus(VERITY, [1.5, 3.4, 8.5]),            // verify, then review from above
     focus(LAYOUT.checkpoint),
-    k(add(S.skills, [-6, 2, 15]), add(S.skills, [0.8, 0, 0])), k(add(S.skillvm, [-7, 3, 12]), add(S.skillvm, [0, 1, 0])),
-    k(add(S.models, [-6, 2, 14]), S.models), k(add(S.dch, [-6, 3, 11]), add(S.dch, [-2, 0, 0])), k(add(S.decisions, [-8, 4, 19]), add(S.decisions, [-1.6, 0.6, 0]))
+    k(add(S.skills, [-6, 2, 15]), aim(S.skills, [0.8, 0, 0])), k(add(S.skillvm, [-7, 3, 12]), add(S.skillvm, [0, 1, 0])),
+    k(add(S.models, [-6, 2, 14]), S.models), k(add(S.dch, wide ? [-6, 3, 11] : [-3, 3, 13]), aim(S.dch, [-2, 0, 0])), k(add(S.decisions, wide ? [-8, 4, 19] : [-2, 4, 19]), aim(S.decisions, [-1.6, 0.6, 0]).map((v, i) => i === 2 && !wide ? v - 1.5 : v))
   ];
   const n = keys.length - 1, c = Math.max(0, Math.min(n, t)), i = Math.min(n - 1, Math.floor(c)), f = c - i, s = f * f * (3 - 2 * f);
   const lerp = (a, b) => a.map((v, j) => v + (b[j] - v) * s);
@@ -177,12 +180,13 @@ export function mountRun(canvas, { t: getT, labels, hud, reducedMotion = false, 
     if (reducedMotion) smooth = target; else { time += dt; smooth += (target - smooth) * Math.min(1, dt * 3); }
     look.x += (look.tx - look.x) * 0.06; look.y += (look.ty - look.y) * 0.06;
     const t = smooth, T = reducedMotion ? 0 : time;
-    const cam = camAt(t);
     const W = canvas.clientWidth, H = canvas.clientHeight, aspect = W / H, narrow = aspect < 0.9;
+    const wide = !narrow && W > 900;
+    const cam = camAt(t, wide);
     const eye = [cam.eye[0] + look.x * 0.8 + (narrow ? 2 : 0), cam.eye[1] - look.y * 0.5, cam.eye[2] + (narrow ? 10 : 0)];
     const view = lookAt(eye, cam.target);
     const proj = perspective(narrow ? 1.1 : 0.85, aspect, 0.1, 1200);
-    if (!narrow && W > 900) proj[8] = -0.36;                     // text panel on the left: focus sits right
+    if (wide) proj[8] = -0.36;                                   // text panel on the left: focus sits right
     const vp = mul(proj, view);
     const viewRot = view.slice(); viewRot[12] = viewRot[13] = viewRot[14] = 0;
     const sun = [-0.6, 0.45, 0.5];
@@ -401,7 +405,7 @@ export function mountRun(canvas, { t: getT, labels, hud, reducedMotion = false, 
         const a = Math.PI * (0.2 + 0.6 * i / Math.max(1, adrs.length - 1));
         const p = [dc[0] - Math.cos(a) * 6.5, dc[1], dc[2] - Math.sin(a) * 3.5];
         if (t > 12.3) psx.draw(pillar(i % 2 ? dim(P.cyan, 0.7) : dim(P.violet, 0.8)), { modelM: model(p, 1, 0.2, 0), emit: 0.25 });
-        show(`adr-${i}`, name, 'lbl-small', [p[0] - 0.8, p[1] + 2.6 + (i % 3) * 0.55, p[2]], on);
+        show(`adr-${i}`, name, 'lbl-small lbl-adr', [p[0] - 0.8, p[1] + 2.6 + (i % 3) * 0.55, p[2]], on);
       });
     }
 

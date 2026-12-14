@@ -127,6 +127,18 @@ async def main():
         await p.goto(BASE + 'claimetapp.html'); await p.wait_for_timeout(800)
         check('old case-study URL lands on its stop', p.url.endswith('index.html#claimetapp'))
         await c.close()
+
+        # 6b. Phones: the Syntara scene has its own window and no panel ever covers it.
+        c, p = await new_page(b, viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+        await p.goto(BASE + 'syntara.html'); await p.wait_for_timeout(1500)
+        await p.evaluate("document.getElementById('run-weaver').scrollIntoView({block:'start', behavior:'instant'})"); await p.wait_for_timeout(2500)
+        win = await p.evaluate("(() => { const r = document.querySelector('canvas.psx').getBoundingClientRect(); return [r.top, r.bottom, innerHeight]; })()")
+        check('phone: the scene is a window across the top', win[0] == 0 and 0.35 * win[2] < win[1] < 0.55 * win[2], str(win))
+        covered = await p.evaluate("(() => { const bottom = document.querySelector('canvas.psx').getBoundingClientRect().bottom; const z = +getComputedStyle(document.querySelector('canvas.psx')).zIndex; return [...document.querySelectorAll('.tty')].filter(e => { const r = e.getBoundingClientRect(); return r.top < bottom - 1 && r.bottom > 0 && +getComputedStyle(e).zIndex >= z; }).length; })()")
+        check('phone: no panel is drawn over the scene', covered == 0)
+        hud = (await p.text_content('#hud')).lower()
+        check('phone: the replay tracks the stop under the window', 'weaver' in hud and 'calls 5/6' in hud, hud)
+        await c.close()
         await b.close()
 
         # 7. Without WebGL, launch field falls back to text.

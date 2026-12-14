@@ -216,6 +216,20 @@ canvas.psx { image-rendering: pixelated; }
   .run-stop { padding: 55vh 0.75rem 14vh; }
   .log li { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .hud { font-size: 0.85rem; top: 2.9rem; white-space: normal; right: 1rem; }
+  /* Phones: the 3D scene gets its own window across the top; the text scrolls underneath it,
+     so the panels never cover the scene. */
+  .scene-psx { --win: 44svh; }
+  .scene-psx canvas.psx { inset: 0 0 auto 0; height: var(--win); z-index: 3; box-shadow: 0 1px 0 #1d3a2c, 0 10px 24px rgba(0, 0, 0, 0.7); }
+  .scene-psx .psx-labels { inset: 0 0 auto 0; height: var(--win); z-index: 4; }
+  .scene-psx .psx-labels span { font-size: 0.8rem; }
+  .scene-psx .psx-labels .lbl-small { font-size: 0.72rem; }
+  .scene-psx .psx-labels .lbl-small.lbl-planned, .scene-psx .psx-labels .lbl-adr { display: none; }
+  .scene-psx .hud { top: auto; bottom: calc(100svh - var(--win) + 0.4rem); left: 0.75rem; right: 0.75rem; z-index: 5; font-size: 0.78rem; line-height: 1.25; white-space: normal; }
+  .scene-psx.has-psx::before { display: none; }
+  .scene-psx .stop { scroll-margin-top: calc(var(--win) + 0.75rem); }
+  .scene-psx .syn-hero { padding-top: calc(var(--win) + 1.5rem); min-height: 0; }
+  .scene-psx .run-stop { padding: 1.25rem 0.75rem 1.25rem; }
+  .scene-psx main > .stop:last-of-type { padding-bottom: 60svh; }
 }
 @media (prefers-reduced-motion: reduce) { .js-motion .run-stop .log li { opacity: 1; transform: none; transition: none; } }
 
