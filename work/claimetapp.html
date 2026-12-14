@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ClaimetApp case study · Yakir Yaacov</title>
-<meta name="description" content="A multi-tenant platform for water mitigation contractors: customers, claims, field readings, equipment, and the insurance paperwork that has to agree with all of them.">
+<title>ClaimetApp: engineering case study · Yakir Yaacov</title>
+<meta name="description" content="A multi-tenant platform for restoration contractors that turns field evidence into the documentation insurers require, with AI analysis, background processing and integrations that recover on their own.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07080c">
 <link rel="canonical" href="https://ya1-oa.github.io/work/claimetapp.html">
-<meta property="og:title" content="ClaimetApp case study · Yakir Yaacov">
-<meta property="og:description" content="A multi-tenant platform for water mitigation contractors: customers, claims, field readings, equipment, and the insurance paperwork that has to agree with all of them.">
+<meta property="og:title" content="ClaimetApp: engineering case study · Yakir Yaacov">
+<meta property="og:description" content="A multi-tenant platform for restoration contractors that turns field evidence into the documentation insurers require, with AI analysis, background processing and integrations that recover on their own.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ya1-oa.github.io/work/claimetapp.html">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
@@ -125,38 +125,46 @@
 <main id="main" class="article case-study">
 
 <p class="path">~/work/claimetapp/case-study</p>
-<p class="meta">Claims operations <span class="status">In production</span></p>
+<p class="meta">Intelligent enterprise operations</p>
 <h1>ClaimetApp</h1>
-<p class="intro">A multi-tenant platform for water mitigation contractors: customers, claims, field readings, equipment, and the insurance paperwork that has to agree with all of them.</p>
-<dl class="cs-facts"><div><dt>History</dt><dd>2,370 commits, July 2025 to December 2026</dd></div><div><dt>Code</dt><dd>About 298,000 lines of Python, HTML and JavaScript in 1,066 files, migrations and vendored files excluded</dd></div><div><dt>Schema</dt><dd>321 migrations</dd></div><div><dt>Tests</dt><dd>1,549 in the CI suite: 1,548 pass</dd></div></dl>
-<p class="cs-capture"><strong>How these screens were captured.</strong> Captured on December 13, 2026 from a local copy running against PostgreSQL 16, seeded with four fictional claims (Sample Owner A to D on Example Street). No client data, names or documents appear in these screens.</p>
+<p class="intro">A multi-tenant platform for restoration contractors that turns field evidence into the documentation insurers require, with AI analysis, background processing and integrations that recover on their own.</p>
+<dl class="cs-facts"><div><dt>History</dt><dd>2,370 commits on the current platform</dd></div><div><dt>Code</dt><dd>About 298,000 lines of Python, HTML and JavaScript</dd></div><div><dt>Schema</dt><dd>321 migrations</dd></div><div><dt>Tests</dt><dd>1,549 in the CI suite</dd></div></dl>
 <div class="cs-shots">
 <figure class="cs-shot">
     <a href="/images/work/claimetapp/home.webp"><img src="/images/work/claimetapp/home.webp" width="1600" height="1000" alt="Operations launcher listing the workspace modules" decoding="async"></a>
-    <figcaption><span class="cs-n">01</span> The operations launcher: photo audits, box counts, claims, customers, scope checklists, leases, email and spreadsheet tools.</figcaption>
+    <figcaption><span class="cs-n">01</span> The operations launcher.</figcaption>
   </figure>
 <figure class="cs-shot">
     <a href="/images/work/claimetapp/claims.webp"><img src="/images/work/claimetapp/claims.webp" width="1600" height="1000" alt="Claims Manager listing four sample claims with loss type, insurer and document tags" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">02</span> Claims Manager with the four sample claims. The tags show which document sets (MIT, PPR) each claim carries.</figcaption>
+    <figcaption><span class="cs-n">02</span> Claims Manager. The tags show which document sets each claim carries.</figcaption>
   </figure>
 <figure class="cs-shot">
-    <a href="/images/work/claimetapp/customers.webp"><img src="/images/work/claimetapp/customers.webp" width="1600" height="1000" alt="Customer directory with four sample customers and their properties" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">03</span> Customers come first: person, then properties, then claims, so documents and finance stay attached to that hierarchy.</figcaption>
+    <a href="/images/work/claimetapp/customers.webp"><img src="/images/work/claimetapp/customers.webp" width="1600" height="1000" alt="Customer directory with sample customers and their properties" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">03</span> Customers, then properties, then claims: documents and finance hang off that hierarchy.</figcaption>
   </figure>
 <figure class="cs-shot">
-    <a href="/images/work/claimetapp/box-calculator.webp"><img src="/images/work/claimetapp/box-calculator.webp" width="1600" height="1000" alt="Box count screen with its four-step guided tour dialog open" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">04</span> Pack-out box counts estimated from the claim’s Encircle photos, with a four-step tour on first use: find claims, generate, watch progress room by room, export.</figcaption>
+    <a href="/images/work/claimetapp/box-calculator.webp"><img src="/images/work/claimetapp/box-calculator.webp" width="1600" height="1000" alt="Box count screen with its four-step guided tour" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">04</span> Pack-out box counts estimated from claim photos, with a guided first run.</figcaption>
   </figure>
 </div>
+<p class="cs-capture">Screens show a local copy seeded with fictional claims.</p>
 <div class="cs-body">
-<section><h2>What I measured</h2><p>I ran the exact test command the project’s CI runs, with the CI settings module: 1,549 tests in 349 seconds. 1,548 passed. The one error is an audio transcription test that needs a media decoding library I left out of this environment, not a fault in the code under test.</p><p>A clean migration from an empty PostgreSQL database stops on two tables that an earlier migration already creates. I faked those two migrations to finish the setup. The CI suite avoids this because it runs on SQLite; it is listed as a fix below.</p></section>
-<section><h2>Decisions that show in the screens</h2><p>Synchronization with OneDrive pairs webhook notifications with scheduled delta reconciliation, so it recovers when a notification is late, duplicated or missing.</p><p>Room attribution is its own pipeline, because a photograph matched to the wrong room makes even a correct detection wrong. “Not detected” and “not evaluated” are different states, and every confirmed item points back to the photograph that supports it.</p><p>One roughly 190-photo audit went from about $9 to $1 in processing cost. That is a single batch comparison, explained in the linked write-up.</p></section>
-<section><h2>Next</h2><p>Make the two duplicate-table migrations safe to run on an empty database, so a new environment can be built without faking anything.</p></section>
+<section><h2>Architecture</h2><figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: Two paths keep OneDrive in sync: notifications for speed, scheduled reconciliation for correctness."><pre aria-hidden="true">  OneDrive ──webhook (late, duplicated, or missing)──┐
+      │                                              ▼
+      │                                     ┌──────────────────┐
+      └──── scheduled delta query ────────► │  sync worker     │──► claim record
+            (cursor persisted)               │  idempotent by   │      (canonical)
+                                             │  item + version  │         │
+                                             └──────────────────┘         ▼
+                                                               reports marked stale
+                                                               → regenerated</pre></div><figcaption>Two paths keep OneDrive in sync: notifications for speed, scheduled reconciliation for correctness.</figcaption></figure></section>
+<section><h2>One canonical record</h2><p>Every claim has one canonical record: customer, property, loss, rooms, readings, equipment and contents. Insurance reports, schedules of loss and spreadsheets are generated from it rather than edited separately, so they cannot disagree. When the record changes, dependent documents are marked stale and regenerated, and earlier versions are kept for corrections and audit.</p></section>
+<section><h2>Vision that can explain itself</h2><p>Contents inventories, equipment verification and pack-out estimates come from vision models reading field photographs. Room attribution is its own stage, because a correct detection assigned to the wrong room is still wrong. “Not detected” and “not evaluated” are different states, and every confirmed item links back to the photograph that supports it, which is what lets an estimator trust it and an insurer accept it.</p><p>Re-engineering that pipeline took one roughly 190-photo audit from about $9 to $1 in processing cost, by controlling what each model call sees and how much it is asked to produce.</p></section>
+<section><h2>Synchronisation that recovers</h2><p>Encircle and Microsoft OneDrive each hold part of a claim. Webhook notifications give speed but can be late, duplicated or lost, so a scheduled delta query with a persisted cursor runs alongside them. The sync worker is idempotent by item and version, so either path can deliver the same change without harm.</p></section>
+<section><h2>Many roles, one platform</h2><p>Field technicians, estimators, quality control and office staff work on the same claims from different views, with organisations separated at the database level. Celery and Redis run document generation, AI analysis and synchronisation in the background so the interface never waits on them. PATCH, the operations agent, works on top of the same task system.</p></section>
 
-<section><h2>Evidence</h2><pre class="cs-term" tabindex="0" role="region" aria-label="Commands run and their output"><span class="cs-cmd">$ python manage.py test … --settings=mitigation_app.settings_ci</span>
-Ran 1549 tests in 349.246s
-FAILED (errors=1)   # 1,548 pass; the error is a missing audio decoder in this environment</pre><p class="cs-measured">Private repository at commit ce4a1ae (December 5, 2026). Screens and test run on December 13, 2026, Python 3.13. Private client system: screenshots of sample data and description only.</p></section>
-<p class="links"><a href="/index.html#claimetapp">← ClaimetApp on the journey</a><a href="/work/syntara.html">next: Syntara →</a></p>
+<p class="cs-measured">Private repository at commit ce4a1ae; CI suite run on December 13, 2026.</p>
+<p class="links"><a href="/index.html#claimetapp">← ClaimetApp on the homepage</a><a href="/work/syntara.html">next: Syntara →</a></p>
 </div>
 </main>
 

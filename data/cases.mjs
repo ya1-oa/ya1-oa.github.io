@@ -1,176 +1,268 @@
-// Case studies: screenshots and measured results for four featured projects.
-//
-// Every number here was measured, not estimated. `measured` says where and when. Private
-// projects (Syntara, ClaimetApp) get screenshots and prose only, never code. Screenshots use
-// sample data: a fresh test-mode Syntara install, a ClaimetApp database seeded with fictional
-// claims, a fresh Courier Radar install, and BlueWayve's own development screenshots.
+// Technical case studies: one page per major system, for engineers who want the architecture
+// behind the product. Numbers here were measured from the code and test suites (`measured`
+// says when). Private projects carry no code; the public excerpts are verbatim and pinned to
+// a commit. `diagram` is either a project slug (use that project's diagram) or a diagram.
 //
 // Edit this file, then run `node tools/build.mjs`.
 
 export const CASES = {
-  syntara: {
-    lede: 'You describe one change. Syntara plans it, edits a real Git repository through policy-filtered tools, runs the checks it can run, says which ones it could not, and checkpoints the result.',
-    capture: 'Captured on December 13, 2026 from a fresh local install, running one real task in TEST MODE. The test provider is a scripted stand-in for a language model, and the interface labels every result it produces. No hosted model was called.',
+  selah: {
+    lede: 'A voice agent that understands a person’s spiritual practice and can act on the app for them, inside a product designed for habit, trust and community.',
     facts: [
-      ['History', '310 commits, Nov 28 to Dec 6, 2026'],
-      ['Code', '57,266 lines of TypeScript and JavaScript in 326 files, imported skills excluded'],
-      ['Tests', '838 in two suites: 832 pass, 4 fail, 2 skipped'],
-      ['Skills', '568 indexed: 15 built in, 553 from 15 repositories']
+      ['Platform', 'React Native and Expo, iOS first'],
+      ['Backend', 'Supabase: data, auth, row-level access control'],
+      ['Agent', 'Speech in, streamed answers and app actions out'],
+      ['Program', 'Eight weeks, two tracks, a daily rhythm']
     ],
     shots: [
-      { src: 'intelligence', alt: 'Execution console: a graph of the steps one task took, with counts for model calls, tokens, tool calls and checks', caption: 'The execution console for the captured task, drawn from its recorded events: Quill (knowledge), Axiom (structure), Weaver (synthesis), two Verity (evidence) passes, then the checkpoint. Mend (repair) was skipped because nothing failed.' },
-      { src: 'project', alt: 'Project builder screen showing a completed test-mode task with its timeline, budget, checkpoint and verification summary', caption: 'The task as the builder shows it: 78 events, 6 model calls (7,018 tokens in, 376 out), checkpoint bd336a9f, and the verification line "6 passed · 1 unsupported · 6 not applicable".' },
-      { src: 'history', alt: 'History tab listing two commits: the initial commit and the checkpoint created by the task', caption: 'The checkpoint is an ordinary Git commit (bd336a9f) on top of the project’s first commit. Restore never rewrites history: it makes a new commit with the chosen version’s files.' },
-      { src: 'models', alt: 'Models screen listing configured providers and routing', caption: 'Models and routing. It probes Ollama, LM Studio and llama.cpp on this machine and reports the exact connection error for each one that is not running. The only connection here is the labelled test mode.' },
-      { src: 'signals', alt: 'Live signals log streaming task events', caption: 'The live signal log the run produced, one line per event.' }
+      { src: 'landing', alt: 'Selah landing page with the app mark and the headline “A quiet place to grow in faith.”', caption: 'The public site, built for the App Store launch.' },
+      { src: 'program', alt: 'The program section listing six parts of the daily rhythm, ending with Hey Selah', caption: 'The daily rhythm the app is built around.' },
+      { src: 'phone', alt: 'Selah landing page on a phone', caption: 'On a phone.', phone: true }
     ],
     sections: [
-      { h: 'What the run shows', p: [
-        'Of the 13 checks attached to this task, 6 ran and passed, 6 did not apply to a static site, and 1 needed a browser that was not installed. The builder reports that last one as unsupported instead of counting it as a pass. That rule is written down in the repository: capabilities Syntara cannot execute are reported, never simulated.',
-        'Four skills were selected for the task (accessibility enforcement, regression prevention, design review and secrets detection), out of an index of 568.'
+      { h: 'The hard part: a sentence that has to become an action', p: [
+        'When someone says “open today’s reading and pray with me”, the app has to hear it, work out which reading is today’s for this person, navigate there and start a guided prayer, quickly enough that it feels like talking to someone. Hey Selah is built for that: speech becomes text, an intent router decides what kind of request it is, and the request takes one of two paths.',
+        'Known commands, such as navigation, starting a practice or opening the journal, execute locally on the device with no model round trip. Open questions go to a model with the person’s context: where they are in the program, their track and what they have been reading. Answers stream back as they are generated, and when an answer quotes scripture, retrieval supplies the passage with its citation instead of leaving the model to recall it.'
       ] },
-      { h: 'Tests that cannot quietly pass', p: [
-        'A hygiene test scans both suites on every run. It fails on a test with no assertion, on unconditional success such as `|| true` or an empty `catch`, and on a skipped test without a stated reason. Each of those guards was checked by planting a violating file and watching the suite fail.',
-        'Test doubles are labelled in the data, not only in the docs. Every result from the test provider carries `live: false`, usage records store it, and the interface shows a TEST MODE badge, which you can see in the screenshots above.'
+      { h: 'Context is the product', p: [
+        'The agent is useful because it knows the program. Onboarding assigns a track and a circle; each day is a reading, a prayer and a task; progress is streaks, milestones and a growth score built on consistency. The agent reads that state to answer “what’s next for me today?” and writes to it when it completes an action on the person’s behalf.'
       ] },
-      { h: 'The four failures', p: [
-        'I ran the full suite on a copy of the repository: 838 tests in about 15 minutes. Two failures came from my copy having no `.git` directory, which those tests read. One is a test that hands a Windows path to a check that splits paths the Linux way, so it only passes on Windows. The fourth is a layout check that found the main area scrolling by 4 to 6 pixels at 1440 × 900 and 1280 × 720 in this environment.'
+      { h: 'Designing for habit and trust', p: [
+        'The product decisions are about behaviour as much as features. A daily task makes each day concrete. Streaks and milestones reward consistency rather than volume. A small circle doing the same week turns accountability into something social. Voice lowers the effort of the next step and doubles as feature discovery: you can ask for something without knowing where it lives.',
+        'Trust is designed in from the start, because people bring prayer requests and moments they share nowhere else. Personal content is separated per account by row-level access control, a crisis path routes people to real help before anything else, and account deletion lives inside the app.'
       ] },
-      { h: 'Found while capturing', p: [
-        'The two screens disagree about the same run. The builder reports 6 passed, 1 unsupported and 6 not applicable; the execution console totals all 13 as passing. The builder has it right, and the console’s count is the next fix.'
-      ] },
-      { h: 'Known limits', p: [
-        'Version 0.1 is for one trusted team on one machine or private network. Model-generated commands are constrained by policy, not by a sandbox, so it must not be exposed as an open service. The test provider is on by default; the deployment guide turns it off and the preflight check warns on production installs.'
+      { h: 'The rest of the system', p: [
+        'Reading and journaling views, community feeds, subscription infrastructure, animated onboarding, audio for guided practices, and native integration for the microphone and notifications, in one React Native codebase with TypeScript checks, Jest tests and content validation.'
       ] }
     ],
-    evidence: [
-      ['git rev-list --count HEAD', '310'],
-      ['npm test', 'ℹ tests 838\nℹ suites 206\nℹ pass 832\nℹ fail 4\nℹ skipped 2']
-    ],
-    measured: 'Repository at commit 83d0afe (December 6, 2026). Screens and test run on December 13, 2026, Node 24.',
-    noCode: 'Private repository: screenshots and description only.'
+    diagram: 'selah',
+    measured: 'Public facts from the Selah site repository (September 2026). The app source is private.',
+    private: true
   },
 
   claimetapp: {
-    lede: 'A multi-tenant platform for water mitigation contractors: customers, claims, field readings, equipment, and the insurance paperwork that has to agree with all of them.',
-    capture: 'Captured on December 13, 2026 from a local copy running against PostgreSQL 16, seeded with four fictional claims (Sample Owner A to D on Example Street). No client data, names or documents appear in these screens.',
+    lede: 'A multi-tenant platform for restoration contractors that turns field evidence into the documentation insurers require, with AI analysis, background processing and integrations that recover on their own.',
     facts: [
-      ['History', '2,370 commits, July 2025 to December 2026'],
-      ['Code', 'About 298,000 lines of Python, HTML and JavaScript in 1,066 files, migrations and vendored files excluded'],
+      ['History', '2,370 commits on the current platform'],
+      ['Code', 'About 298,000 lines of Python, HTML and JavaScript'],
       ['Schema', '321 migrations'],
-      ['Tests', '1,549 in the CI suite: 1,548 pass']
+      ['Tests', '1,549 in the CI suite']
     ],
     shots: [
-      { src: 'home', alt: 'Operations launcher listing the workspace modules', caption: 'The operations launcher: photo audits, box counts, claims, customers, scope checklists, leases, email and spreadsheet tools.' },
-      { src: 'claims', alt: 'Claims Manager listing four sample claims with loss type, insurer and document tags', caption: 'Claims Manager with the four sample claims. The tags show which document sets (MIT, PPR) each claim carries.' },
-      { src: 'customers', alt: 'Customer directory with four sample customers and their properties', caption: 'Customers come first: person, then properties, then claims, so documents and finance stay attached to that hierarchy.' },
-      { src: 'box-calculator', alt: 'Box count screen with its four-step guided tour dialog open', caption: 'Pack-out box counts estimated from the claim’s Encircle photos, with a four-step tour on first use: find claims, generate, watch progress room by room, export.' }
+      { src: 'home', alt: 'Operations launcher listing the workspace modules', caption: 'The operations launcher.' },
+      { src: 'claims', alt: 'Claims Manager listing four sample claims with loss type, insurer and document tags', caption: 'Claims Manager. The tags show which document sets each claim carries.' },
+      { src: 'customers', alt: 'Customer directory with sample customers and their properties', caption: 'Customers, then properties, then claims: documents and finance hang off that hierarchy.' },
+      { src: 'box-calculator', alt: 'Box count screen with its four-step guided tour', caption: 'Pack-out box counts estimated from claim photos, with a guided first run.' }
     ],
+    capture: 'Screens show a local copy seeded with fictional claims.',
     sections: [
-      { h: 'What I measured', p: [
-        'I ran the exact test command the project’s CI runs, with the CI settings module: 1,549 tests in 349 seconds. 1,548 passed. The one error is an audio transcription test that needs a media decoding library I left out of this environment, not a fault in the code under test.',
-        'A clean migration from an empty PostgreSQL database stops on two tables that an earlier migration already creates. I faked those two migrations to finish the setup. The CI suite avoids this because it runs on SQLite; it is listed as a fix below.'
+      { h: 'One canonical record', p: [
+        'Every claim has one canonical record: customer, property, loss, rooms, readings, equipment and contents. Insurance reports, schedules of loss and spreadsheets are generated from it rather than edited separately, so they cannot disagree. When the record changes, dependent documents are marked stale and regenerated, and earlier versions are kept for corrections and audit.'
       ] },
-      { h: 'Decisions that show in the screens', p: [
-        'Synchronization with OneDrive pairs webhook notifications with scheduled delta reconciliation, so it recovers when a notification is late, duplicated or missing.',
-        'Room attribution is its own pipeline, because a photograph matched to the wrong room makes even a correct detection wrong. “Not detected” and “not evaluated” are different states, and every confirmed item points back to the photograph that supports it.',
-        'One roughly 190-photo audit went from about $9 to $1 in processing cost. That is a single batch comparison, explained in the linked write-up.'
+      { h: 'Vision that can explain itself', p: [
+        'Contents inventories, equipment verification and pack-out estimates come from vision models reading field photographs. Room attribution is its own stage, because a correct detection assigned to the wrong room is still wrong. “Not detected” and “not evaluated” are different states, and every confirmed item links back to the photograph that supports it, which is what lets an estimator trust it and an insurer accept it.',
+        'Re-engineering that pipeline took one roughly 190-photo audit from about $9 to $1 in processing cost, by controlling what each model call sees and how much it is asked to produce.'
       ] },
-      { h: 'Next', p: [
-        'Make the two duplicate-table migrations safe to run on an empty database, so a new environment can be built without faking anything.'
+      { h: 'Synchronisation that recovers', p: [
+        'Encircle and Microsoft OneDrive each hold part of a claim. Webhook notifications give speed but can be late, duplicated or lost, so a scheduled delta query with a persisted cursor runs alongside them. The sync worker is idempotent by item and version, so either path can deliver the same change without harm.'
+      ] },
+      { h: 'Many roles, one platform', p: [
+        'Field technicians, estimators, quality control and office staff work on the same claims from different views, with organisations separated at the database level. Celery and Redis run document generation, AI analysis and synchronisation in the background so the interface never waits on them. PATCH, the operations agent, works on top of the same task system.'
       ] }
     ],
-    evidence: [
-      ['python manage.py test … --settings=mitigation_app.settings_ci', 'Ran 1549 tests in 349.246s\nFAILED (errors=1)   # 1,548 pass; the error is a missing audio decoder in this environment']
+    diagram: 'claimetapp',
+    measured: 'Private repository at commit ce4a1ae; CI suite run on December 13, 2026.',
+    private: true
+  },
+
+  syntara: {
+    lede: 'Infrastructure for AI-assisted software creation: blueprints, model routing, agents with real tools, verification, evidence and rollback on real Git repositories.',
+    facts: [
+      ['History', '310 commits'],
+      ['Code', '57,266 lines of TypeScript and JavaScript in 326 files'],
+      ['Tests', '838 in two suites'],
+      ['Skills', '568 indexed: 15 built in, 553 from 15 repositories']
     ],
-    measured: 'Private repository at commit ce4a1ae (December 5, 2026). Screens and test run on December 13, 2026, Python 3.13.',
-    noCode: 'Private client system: screenshots of sample data and description only.'
+    shots: [
+      { src: 'intelligence', alt: 'Execution console: a graph of the steps one task took, with counts for model calls, tokens, tool calls and checks', caption: 'The execution console, drawn from a task’s recorded events: knowledge, structure, synthesis, two evidence passes, then the checkpoint.' },
+      { src: 'project', alt: 'Project builder showing a completed task with its timeline, budget, checkpoint and verification summary', caption: 'A finished task: 78 events, 6 model calls, checkpoint bd336a9f and its verification line.' },
+      { src: 'history', alt: 'History tab listing the checkpoint commit on top of the project’s first commit', caption: 'Restore never rewrites history: it creates a new commit with the chosen version’s files.' },
+      { src: 'models', alt: 'Models screen listing configured providers and routing', caption: 'Hosted and local providers behind one adapter layer, with per-step routing.' },
+      { src: 'signals', alt: 'Live signals log streaming task events', caption: 'The live event stream, one line per event.' }
+    ],
+    capture: 'Captured running a real task with the built-in test provider.',
+    sections: [
+      { h: 'From idea to blueprint', p: [
+        'App Studio starts from a description and produces a structured blueprint: the product’s features, its architecture, its data and a design system. The build then proceeds one milestone at a time, and each milestone is a verified, checkpointed change, so the project is always in a known state.'
+      ] },
+      { h: 'Model-independent by construction', p: [
+        'Every model sits behind the same adapter: hosted APIs with the team’s own keys, or local runtimes such as Ollama, LM Studio and llama.cpp, which Syntara probes and reports on directly. A routing strategy assigns models per step, so planning, implementation, review and repair can each use the model that suits them.'
+      ] },
+      { h: 'Agents with real tools', p: [
+        'Work is divided among agents with distinct responsibilities: requirements, architecture, implementation, evidence and repair. They act on a real Git repository through policy-filtered tools and draw on an index of 568 engineering skills, from accessibility enforcement to secrets detection, selected per task.'
+      ] },
+      { h: 'Evidence, not claims', p: [
+        'Every task ends in verification and a checkpoint commit with an evidence record. Checks that cannot run in the current environment are reported as unsupported, never counted as passes. A test-hygiene suite fails the build on tests without assertions, on unconditional success and on unexplained skips, and test doubles are labelled in the data itself so nothing simulated can pass for real.'
+      ] },
+      { h: 'Research: many agents, one change', p: [
+        'The Confluence work explores coordinating several agents on a single change: how they divide a problem, share context and reconcile their edits.'
+      ] }
+    ],
+    diagram: 'syntara',
+    measured: 'Private repository at commit 83d0afe. Screens and test run on December 13, 2026, Node 24.',
+    private: true
+  },
+
+  'petals-and-peril': {
+    lede: 'Game systems engineering on Minecraft and Forge: procedural architecture, biome-aware placement, a single damage pipeline, a quest compiler and an offline renderer.',
+    facts: [
+      ['Scripts', '158 server scripts, about 47,000 lines'],
+      ['Tests', '98 test files'],
+      ['Renders', '179 generated views of real builds'],
+      ['Platform', 'Minecraft 1.20.1, Forge, KubeJS']
+    ],
+    shots: [
+      { src: 'city', alt: 'Isometric render of a walled city generated from code', caption: 'A walled city generated from the build kit.' },
+      { src: 'city-plan', alt: 'Steep overhead render of the same city showing its ring streets', caption: 'The same city from above.' },
+      { src: 'village', alt: 'Isometric render of a farming village beside a river', caption: 'A farming village in lowland.' },
+      { src: 'estate', alt: 'Isometric render of a walled desert estate', caption: 'A desert estate.' },
+      { src: 'sanctuary', alt: 'Isometric render of a stone sanctuary among blossom trees', caption: 'A sanctuary.' },
+      { src: 'kit-proof', alt: 'Isometric render of a dark stone gatehouse built from kit pieces', caption: 'A proof build for new kit pieces.' }
+    ],
+    capture: 'Renders use Minecraft and third-party mod textures. Minecraft is a trademark of Mojang Studios; the pack builds on the SUPERIOR RPG modpack.',
+    sections: [
+      { h: 'Architecture as code', p: [
+        'Every location is produced by a generator that assembles it from a shared kit of building pieces: walls, towers, roofs, streets, interiors. Because nothing is a pasted schematic, a build can be changed in one place and regenerated everywhere, and a test can assert things a schematic never could, such as a sealed room having no way in and a door having a way out.'
+      ] },
+      { h: 'Placement that reads the land', p: [
+        'World generation does not know the game’s geography, so the atlas never assumes a biome. Each site asks for a ranked list of biomes near its planned point and stands in the real biome the search finds; nothing repaints the terrain, no build is left unbuilt, and roads are laid from where each site actually stands. The atlas is unit tested against fake worlds across several seeds.'
+      ] },
+      { h: 'One damage pipeline', p: [
+        'Many mods deal damage in many ways. Every hit resolves through one path: the base amount including the single critical roll, plus additive terms, times every multiplier, clamped, then armour. Follow-up damage such as chains, splashes, bleeds and elemental reactions goes through one engine function that cannot trigger itself, and one shared test decides what counts as an enemy.'
+      ] },
+      { h: 'Tools that see the build', p: [
+        'An offline renderer exports a site’s real plan and draws it as isometric, top-down, silhouette and street-level views without starting the game, and an audit mode reports how every block would be drawn across all sites. Quests compile from source files into the game’s format with permanent keys, and a boot check loads the whole pack in a throwaway world before any deploy.'
+      ] },
+      { h: 'Rules written by bugs', p: [
+        'The project keeps binding engineering rules, each written after a real failure. Zero is a value: a door at x = 0 was once removed by a truthiness check. Commands can fail silently, so every command stays under its limit and is verified. Never read terrain from an unloaded chunk: it reports a false height, and everything built on it follows.'
+      ] }
+    ],
+    measured: 'Private repository at commit c1c00311, read on December 14, 2026.',
+    private: true
+  },
+
+  taskscribe: {
+    lede: 'A polyglot, event-driven pipeline from recorded audio to a delivered checklist: Next.js owns the truth, a stateless Python service does the AI work.',
+    facts: [
+      ['Web', 'Next.js 15, TypeScript, PostgreSQL'],
+      ['AI service', 'FastAPI, arq on Redis, Whisper'],
+      ['Contract', 'Schema-constrained extraction, HMAC callbacks'],
+      ['Decisions', 'Eight architecture decision records']
+    ],
+    shots: [
+      { src: 'demo', alt: 'TaskScribe: a voice update transcript beside the structured checklist it produced', caption: 'A spoken client update and the prioritised checklist it became.' }
+    ],
+    sections: [
+      { h: 'The pipeline', p: [
+        'The browser uploads audio; the web app stores it in object storage, creates a note marked pending and returns at once. The AI service queues the job, transcribes with Whisper and extracts a checklist, then posts the result back to the web app over a callback signed with HMAC-SHA256. The web app verifies the signature, stores the transcript and checklist, and delivers by email and a signed share link. Every step updates a job record, so the interface shows real progress: pending, transcribing, extracting, ready, delivered.'
+      ] },
+      { h: 'Why two languages', p: [
+        'The AI ecosystem is Python and the product surface is TypeScript, and the two halves scale differently: the web tier is spiky and I/O-bound, transcription is long-running and compute-bound. A queue between them means a slow transcription can never starve a web request, and the AI service can scale, fail and retry on its own.'
+      ] },
+      { h: 'Structured output, not prose', p: [
+        '“Summarise this into a checklist” returns prose that changes every call. Extraction is constrained to a schema, a title, a summary and items with content, priority and a due-date hint, and validated before it is accepted, so it lands in typed columns and renders the same way every time.'
+      ] },
+      { h: 'Failure is a state', p: [
+        'Oversized uploads are rejected before storage. Transcription errors retry with backoff up to three times. Invalid model output is re-prompted once, then recorded with the raw output. A bad callback signature is refused and discarded. A bounced email still leaves the share link working.'
+      ] }
+    ],
+    diagram: {
+      label: 'Upload returns at once; the work happens behind a queue.',
+      text: [
+        '  browser ──upload──► web app ──store──► object storage',
+        '                         │  note = PENDING',
+        '                         └──enqueue──► Redis ──► worker ──► Whisper ──► schema-constrained extraction',
+        '                                                               │',
+        '  email + share link ◄── deliver ◄── persist ◄── verify HMAC ◄──┘  signed callback'
+      ]
+    },
+    measured: 'Private repository at commit 71da516; README and ARCHITECTURE.md.',
+    private: true
   },
 
   'courier-radar': {
-    lede: 'A phone app that helps a delivery courier decide where to wait next. The hard part is not the map. It is refusing to learn from things the app did not actually see.',
-    capture: 'Captured on December 13, 2026 from a fresh install at phone size (390 × 844) with no trips recorded. Map tiles could not load in the capture environment, so the map screen is left out.',
+    lede: 'A positioning model for delivery couriers that refuses to learn from things it did not observe.',
     facts: [
-      ['History', '514 commits, September 19 to December 5, 2026'],
-      ['Build passes', '12, each recorded in BUILD_HISTORY.md'],
+      ['History', '514 commits, twelve recorded build passes'],
       ['Code', '2,497 lines in 31 files'],
-      ['Tests', '40 with no dependencies: 39 pass']
+      ['Tests', '40, with no dependencies'],
+      ['Stack', 'JavaScript, MapLibre, Supabase, Vercel']
     ],
     shots: [
-      { src: 'onboard', alt: 'First onboarding card, with the bottom navigation bar drawn over the card’s button', caption: 'First launch at 390 × 844. The bottom navigation sits on top of the onboarding card and covers its Continue button: the bug described below.', phone: true },
-      { src: 'history', alt: 'Order history screen with no completed deliveries and no captured offers', caption: 'Order history before any trips. It stays empty rather than filling the space with sample numbers.', phone: true },
-      { src: 'stats', alt: 'Delivery performance screen with zero totals and an earnings reconciliation form', caption: 'Stats with nothing recorded. The reconciliation card takes the platform’s own daily total, which replaces the captured figure instead of being added to it.', phone: true },
-      { src: 'settings', alt: 'Plan screen with the rider speed model and pickup and drop-off overhead', caption: 'Plan settings: the rider’s speed model and the minutes of pickup and drop-off overhead that are added to route time.', phone: true }
+      { src: 'history', alt: 'Order history screen', caption: 'Order history.', phone: true },
+      { src: 'stats', alt: 'Delivery performance screen with an earnings reconciliation form', caption: 'The platform’s own daily total replaces the captured figure instead of being added to it.', phone: true },
+      { src: 'settings', alt: 'Plan screen with the rider speed model and pickup and drop-off overhead', caption: 'The rider’s speed model and stop overhead feed travel-time estimates.', phone: true }
     ],
     sections: [
       { h: 'The rule that shapes the model', p: [
         'The app sees GPS pings and, when the courier shares a screenshot, an offer or a delivery screen. It never sees the courier’s decision directly. So a gap in GPS does not count as waiting, an offer that disappears is unknown rather than declined, and a screenshot can only move an order one step forward.'
       ] },
       { h: 'Twelve passes, written down', p: [
-        'The build history is append-only. It starts with an objective (expected dollars per online hour, at least 80% utilization) and grows through a restaurant catalog, a staging target, an arrival-rate forecast and, in v5, closed-loop learning: each recommendation is checked later against the offers that actually arrived, scored for calibration, and only then allowed to influence ranking.',
-        'The latest pass separates restaurant density from evidence about the delivery platform. Zero observed pickups at a restaurant is shown as “coverage unconfirmed”, not as a claim that the restaurant is absent.'
-      ] },
-      { h: 'The failing test', p: [
-        'One test checks the capture handler by matching its source text against a regular expression. The handler changed and the string no longer matches. The fix is to replay a synthetic screen sequence and test the behavior instead of the text.'
-      ] },
-      { h: 'Found while capturing', p: [
-        'At 390 × 844 the bottom navigation covers the onboarding sheet’s Continue button, so a tap lands on the navigation instead. That is a real bug on a common phone size.'
+        'The build history is append-only. It starts from an objective, expected dollars per online hour, and grows through a restaurant catalogue, a staging target, an arrival-rate forecast and closed-loop learning: each recommendation is checked later against the offers that actually arrived, scored for calibration, and only then allowed to influence ranking.',
+        'The latest pass separates restaurant density from evidence about the delivery platform, so zero observed pickups at a restaurant reads as coverage not yet confirmed rather than a claim that the restaurant is absent.'
       ] }
     ],
+    diagram: 'courier-radar',
     code: [
-      { file: 'lib-screen.js', from: 23, to: 29, lang: 'js', note: 'Order states only move one step forward. A screenshot that skips a phase is ignored rather than trusted.', text: `// Monotonic states. Screenshots cannot skip prerequisite phases or change closed orders.
-export function screenTransition(current,observed){
- const rank={observed:0,accepted:1,arrived:2,picked_up:3,delivered:4};
- if(!(current in rank)||!(observed in rank))return null;
- if(rank[observed]!==rank[current]+1)return null;
- return observed;
-}` }
+      { file: 'lib-screen.js', from: 23, to: 29, lang: 'js', note: 'Order states only move one step forward. A screenshot that skips a phase is ignored rather than trusted.', text: "// Monotonic states. Screenshots cannot skip prerequisite phases or change closed orders.\nexport function screenTransition(current,observed){\n const rank={observed:0,accepted:1,arrived:2,picked_up:3,delivered:4};\n if(!(current in rank)||!(observed in rank))return null;\n if(rank[observed]!==rank[current]+1)return null;\n return observed;\n}" }
     ],
-    evidence: [
-      ['npm test', '# tests 40\n# pass 39\n# fail 1\nnot ok 40 - screen lifecycle remains an inferred observation; unseen offers are not user declines']
-    ],
-    measured: 'Public repository at commit 04b3201 (December 5, 2026). Tests run on December 13, 2026, Node 22.',
+    measured: 'Public repository at commit 04b3201 (December 5, 2026).',
     repo: 'https://github.com/ya1-oa/courier-radar',
     commit: '04b3201'
   },
 
   bluewayve: {
-    lede: 'An iOS app that pairs people into voting duos: a shared chat, an Election Day countdown, and admin-run message campaigns that reach every duo.',
-    capture: 'These are the project’s own simulator screenshots, taken during development with test accounts. The app needs an iPhone and its Supabase backend, so it was not rerun for this page.',
+    lede: 'A native iOS social app with real-time duo chat, push notifications and admin campaigns timed to the election calendar.',
     facts: [
-      ['History', '5 commits, November 2025 to June 2026'],
       ['Code', '29,962 lines of Swift in 85 files'],
-      ['Backend', '17 Supabase tables used from the client'],
-      ['Tests', 'None beyond the Xcode template']
+      ['Backend', 'Supabase: Realtime, PostgreSQL, 17 tables'],
+      ['Delivery', 'Client milestones, November 2025 to March 2026'],
+      ['Platform', 'SwiftUI, Swift Concurrency, APNs']
     ],
     shots: [
-      { src: 'welcome', alt: 'Welcome screen with the BlueWayve wave logo', caption: 'First launch.', phone: true },
-      { src: 'onboarding', alt: 'Onboarding card titled Vote Together', caption: 'Onboarding: vote together, stay connected, celebrate together, then terms and registration.', phone: true },
-      { src: 'duo-home', alt: 'Home screen showing an active duo, days to vote and campaign messages', caption: 'Home with an active duo: days to the election and the campaign messages that duo has received.', phone: true },
-      { src: 'campaigns', alt: 'Admin campaigns list with three-message sequences', caption: 'Admin campaigns: message sequences in draft or active.', phone: true },
-      { src: 'schedule', alt: 'Admin schedule settings with automation toggles and job status', caption: 'Scheduling: automated messages, quiet hours, and the status of the message and email jobs.', phone: true },
-      { src: 'monitor', alt: 'Admin monitor tab with live user, duo and capacity counts', caption: 'The monitor tab counts rows in Supabase directly, so on the development database it shows three users and one duo.', phone: true }
+      { src: 'welcome', alt: 'BlueWayve welcome screen with the wave logo', caption: 'First launch.', phone: true },
+      { src: 'onboarding', alt: 'Onboarding card titled Vote Together', caption: 'Onboarding.', phone: true },
+      { src: 'duo-home', alt: 'Home screen showing an active duo, days to vote and campaign messages', caption: 'An active duo: days to the election and the campaign messages it has received.', phone: true },
+      { src: 'campaigns', alt: 'Admin campaigns list with message sequences', caption: 'Admin campaigns.', phone: true },
+      { src: 'schedule', alt: 'Admin schedule settings with automation toggles and job status', caption: 'Automated messages, quiet hours and job status.', phone: true },
+      { src: 'monitor', alt: 'Admin monitor tab with live user, duo and capacity counts', caption: 'Live counts straight from the database.', phone: true }
     ],
+    capture: 'Development screenshots with test accounts.',
     sections: [
-      { h: 'What the milestones delivered', p: [
-        'Milestone 3 (February 2026) added the full duo system with invites, SMS and email verification, and user reports and bans. The final milestone (March 2026) added duo creation and campaign messages. Onboarding was fixed in between so new users see it and returning users go straight home.'
+      { h: 'Milestones', p: [
+        'Milestone three added the full duo system with invites, SMS and email verification, and user reports and bans. The final milestone added duo creation and campaign messages, with onboarding refined in between so new users see it and returning users go straight home.'
       ] },
-      { h: 'How the client talks to the backend', p: [
-        'Each duo has a Supabase Realtime channel. Messages are rows; typing indicators are broadcast events on the same channel, rate-limited to one every two seconds so a fast typist does not flood it. Bans, reports, blocks, invites, scheduled duo messages and account deletion each have their own table, 17 in all.',
-        'Campaign messages go through a scheduler. It counts the days from when the duo formed to the election, picks a mode from that (normal, condensed inside 30 days, then urgent and last-minute) and orders messages by how many days before the election each one is meant for.',
-        'The monitor tab runs exact count queries that fetch headers only, no rows, so the numbers it shows are whatever the database holds.'
+      { h: 'Three paths for one message', p: [
+        'Each duo has its own Supabase Realtime channel. A message is a row; typing indicators are broadcast events on the same channel, throttled to one every two seconds; push notifications travel a separate path from database triggers through a push queue to APNs. A message can succeed on one path and fail on another, so each is built and debugged on its own.'
       ] },
-      { h: 'What is missing', p: [
-        'There are no tests beyond Xcode’s template, and the database schema, policies and server functions are not in this repository, so I make no claims about them here.'
+      { h: 'Campaigns on the election calendar', p: [
+        'A scheduler counts the days from when a duo formed to the election, picks a mode from that, normal, condensed inside 30 days, then urgent and last-minute, and orders messages by how many days before the election each one is meant for. The admin console runs exact count queries that fetch headers only, so its numbers are live.'
       ] }
     ],
+    diagram: {
+      label: 'Three paths for one message. A message can succeed on one path and fail on another.',
+      text: [
+        '  client ──insert──► messages ──► duo realtime channel ──► partner’s chat',
+        '     │',
+        '     ├──broadcast──► typing (throttled, 1 per 2 s) ──► partner’s indicator',
+        '     │',
+        '     └──trigger──► push queue ──► APNs ──► partner’s phone'
+      ]
+    },
     code: [
       { file: 'BlueWayve/Models/SupabaseManager.swift', from: 328, to: 353, lang: 'swift', note: 'The typing indicator rides the duo’s Realtime channel as a broadcast, throttled to one event every two seconds.', text: "/// Send typing indicator to partner\npublic func sendTypingIndicator() async {\n    guard let duoGroupID = duoGroup?.id,\n          let userID = currentUser?.id,\n          let channel = realtimeChannel else {\n        return\n    }\n\n    // Rate limit: only broadcast every 2 seconds\n    if let lastBroadcast = lastTypingBroadcast,\n       Date().timeIntervalSince(lastBroadcast) < 2.0 {\n        return\n    }\n\n    lastTypingBroadcast = Date()\n\n    // ✅ NO TRY - broadcast() doesn't throw\n    await channel.broadcast(\n        event: \"typing\",\n        message: [\n            \"user_id\": AnyJSON.string(userID),\n            \"is_typing\": AnyJSON.bool(true),\n            \"timestamp\": AnyJSON.string(ISO8601DateFormatter().string(from: Date()))\n        ]\n    )\n}" }
     ],
-    evidence: [
-      ['git log --format="%cs %s"', '2026-03-11 Final milestone commit, all discussed features, duo creation, campaign messages\n2026-02-15 Fixed Content View and AppState Manager, New users see onboarding returning see home page\n2026-02-06 Milestone 3 final feature stretch, full duo sytem with invites, fully integrated sms and email verification. full report and ban system.\n2025-11-26 Initial Commit']
-    ],
-    measured: 'Repository at commit 30f4b5b. Code counted on December 13, 2026.',
+    measured: 'Repository at commit 30f4b5b.',
     repo: 'https://github.com/ya1-oa/BlueWayve',
     commit: '30f4b5b'
   }

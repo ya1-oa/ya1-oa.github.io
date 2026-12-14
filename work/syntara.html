@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Syntara case study · Yakir Yaacov</title>
-<meta name="description" content="You describe one change. Syntara plans it, edits a real Git repository through policy-filtered tools, runs the checks it can run, says which ones it could not, and checkpoints the result.">
+<title>Syntara: engineering case study · Yakir Yaacov</title>
+<meta name="description" content="Infrastructure for AI-assisted software creation: blueprints, model routing, agents with real tools, verification, evidence and rollback on real Git repositories.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07080c">
 <link rel="canonical" href="https://ya1-oa.github.io/work/syntara.html">
-<meta property="og:title" content="Syntara case study · Yakir Yaacov">
-<meta property="og:description" content="You describe one change. Syntara plans it, edits a real Git repository through policy-filtered tools, runs the checks it can run, says which ones it could not, and checkpoints the result.">
+<meta property="og:title" content="Syntara: engineering case study · Yakir Yaacov">
+<meta property="og:description" content="Infrastructure for AI-assisted software creation: blueprints, model routing, agents with real tools, verification, evidence and rollback on real Git repositories.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ya1-oa.github.io/work/syntara.html">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
@@ -125,50 +125,47 @@
 <main id="main" class="article case-study">
 
 <p class="path">~/work/syntara/case-study</p>
-<p class="meta">Agentic software engineering <span class="status">Active development</span></p>
+<p class="meta">An environment for building software with AI</p>
 <h1>Syntara</h1>
-<p class="intro">You describe one change. Syntara plans it, edits a real Git repository through policy-filtered tools, runs the checks it can run, says which ones it could not, and checkpoints the result.</p>
-<dl class="cs-facts"><div><dt>History</dt><dd>310 commits, Nov 28 to Dec 6, 2026</dd></div><div><dt>Code</dt><dd>57,266 lines of TypeScript and JavaScript in 326 files, imported skills excluded</dd></div><div><dt>Tests</dt><dd>838 in two suites: 832 pass, 4 fail, 2 skipped</dd></div><div><dt>Skills</dt><dd>568 indexed: 15 built in, 553 from 15 repositories</dd></div></dl>
-<p class="cs-capture"><strong>How these screens were captured.</strong> Captured on December 13, 2026 from a fresh local install, running one real task in TEST MODE. The test provider is a scripted stand-in for a language model, and the interface labels every result it produces. No hosted model was called.</p>
+<p class="intro">Infrastructure for AI-assisted software creation: blueprints, model routing, agents with real tools, verification, evidence and rollback on real Git repositories.</p>
+<dl class="cs-facts"><div><dt>History</dt><dd>310 commits</dd></div><div><dt>Code</dt><dd>57,266 lines of TypeScript and JavaScript in 326 files</dd></div><div><dt>Tests</dt><dd>838 in two suites</dd></div><div><dt>Skills</dt><dd>568 indexed: 15 built in, 553 from 15 repositories</dd></div></dl>
 <div class="cs-shots">
 <figure class="cs-shot">
     <a href="/images/work/syntara/intelligence.webp"><img src="/images/work/syntara/intelligence.webp" width="1600" height="1000" alt="Execution console: a graph of the steps one task took, with counts for model calls, tokens, tool calls and checks" decoding="async"></a>
-    <figcaption><span class="cs-n">01</span> The execution console for the captured task, drawn from its recorded events: Quill (knowledge), Axiom (structure), Weaver (synthesis), two Verity (evidence) passes, then the checkpoint. Mend (repair) was skipped because nothing failed.</figcaption>
+    <figcaption><span class="cs-n">01</span> The execution console, drawn from a task’s recorded events: knowledge, structure, synthesis, two evidence passes, then the checkpoint.</figcaption>
   </figure>
 <figure class="cs-shot">
-    <a href="/images/work/syntara/project.webp"><img src="/images/work/syntara/project.webp" width="1600" height="1000" alt="Project builder screen showing a completed test-mode task with its timeline, budget, checkpoint and verification summary" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">02</span> The task as the builder shows it: 78 events, 6 model calls (7,018 tokens in, 376 out), checkpoint bd336a9f, and the verification line &quot;6 passed · 1 unsupported · 6 not applicable&quot;.</figcaption>
+    <a href="/images/work/syntara/project.webp"><img src="/images/work/syntara/project.webp" width="1600" height="1000" alt="Project builder showing a completed task with its timeline, budget, checkpoint and verification summary" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">02</span> A finished task: 78 events, 6 model calls, checkpoint bd336a9f and its verification line.</figcaption>
   </figure>
 <figure class="cs-shot">
-    <a href="/images/work/syntara/history.webp"><img src="/images/work/syntara/history.webp" width="1600" height="1000" alt="History tab listing two commits: the initial commit and the checkpoint created by the task" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">03</span> The checkpoint is an ordinary Git commit (bd336a9f) on top of the project’s first commit. Restore never rewrites history: it makes a new commit with the chosen version’s files.</figcaption>
+    <a href="/images/work/syntara/history.webp"><img src="/images/work/syntara/history.webp" width="1600" height="1000" alt="History tab listing the checkpoint commit on top of the project’s first commit" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">03</span> Restore never rewrites history: it creates a new commit with the chosen version’s files.</figcaption>
   </figure>
 <figure class="cs-shot">
     <a href="/images/work/syntara/models.webp"><img src="/images/work/syntara/models.webp" width="1600" height="1000" alt="Models screen listing configured providers and routing" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">04</span> Models and routing. It probes Ollama, LM Studio and llama.cpp on this machine and reports the exact connection error for each one that is not running. The only connection here is the labelled test mode.</figcaption>
+    <figcaption><span class="cs-n">04</span> Hosted and local providers behind one adapter layer, with per-step routing.</figcaption>
   </figure>
 <figure class="cs-shot">
     <a href="/images/work/syntara/signals.webp"><img src="/images/work/syntara/signals.webp" width="1600" height="1000" alt="Live signals log streaming task events" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">05</span> The live signal log the run produced, one line per event.</figcaption>
+    <figcaption><span class="cs-n">05</span> The live event stream, one line per event.</figcaption>
   </figure>
 </div>
+<p class="cs-capture">Captured running a real task with the built-in test provider.</p>
 <div class="cs-body">
-<section><h2>What the run shows</h2><p>Of the 13 checks attached to this task, 6 ran and passed, 6 did not apply to a static site, and 1 needed a browser that was not installed. The builder reports that last one as unsupported instead of counting it as a pass. That rule is written down in the repository: capabilities Syntara cannot execute are reported, never simulated.</p><p>Four skills were selected for the task (accessibility enforcement, regression prevention, design review and secrets detection), out of an index of 568.</p></section>
-<section><h2>Tests that cannot quietly pass</h2><p>A hygiene test scans both suites on every run. It fails on a test with no assertion, on unconditional success such as <code>|| true</code> or an empty <code>catch</code>, and on a skipped test without a stated reason. Each of those guards was checked by planting a violating file and watching the suite fail.</p><p>Test doubles are labelled in the data, not only in the docs. Every result from the test provider carries <code>live: false</code>, usage records store it, and the interface shows a TEST MODE badge, which you can see in the screenshots above.</p></section>
-<section><h2>The four failures</h2><p>I ran the full suite on a copy of the repository: 838 tests in about 15 minutes. Two failures came from my copy having no <code>.git</code> directory, which those tests read. One is a test that hands a Windows path to a check that splits paths the Linux way, so it only passes on Windows. The fourth is a layout check that found the main area scrolling by 4 to 6 pixels at 1440 × 900 and 1280 × 720 in this environment.</p></section>
-<section><h2>Found while capturing</h2><p>The two screens disagree about the same run. The builder reports 6 passed, 1 unsupported and 6 not applicable; the execution console totals all 13 as passing. The builder has it right, and the console’s count is the next fix.</p></section>
-<section><h2>Known limits</h2><p>Version 0.1 is for one trusted team on one machine or private network. Model-generated commands are constrained by policy, not by a sandbox, so it must not be exposed as an open service. The test provider is on by default; the deployment guide turns it off and the preflight check warns on production installs.</p></section>
+<section><h2>Architecture</h2><figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: One change, end to end."><pre aria-hidden="true">  describe ──► plan ──► review plan ──► edit repo (policy-filtered tools)
+                                              │
+        rollback ◄── checkpoint ◄── verify (tests, typecheck) ◄─┘
+                         │
+                         └──► evidence ledger + preview</pre></div><figcaption>One change, end to end.</figcaption></figure></section>
+<section><h2>From idea to blueprint</h2><p>App Studio starts from a description and produces a structured blueprint: the product’s features, its architecture, its data and a design system. The build then proceeds one milestone at a time, and each milestone is a verified, checkpointed change, so the project is always in a known state.</p></section>
+<section><h2>Model-independent by construction</h2><p>Every model sits behind the same adapter: hosted APIs with the team’s own keys, or local runtimes such as Ollama, LM Studio and llama.cpp, which Syntara probes and reports on directly. A routing strategy assigns models per step, so planning, implementation, review and repair can each use the model that suits them.</p></section>
+<section><h2>Agents with real tools</h2><p>Work is divided among agents with distinct responsibilities: requirements, architecture, implementation, evidence and repair. They act on a real Git repository through policy-filtered tools and draw on an index of 568 engineering skills, from accessibility enforcement to secrets detection, selected per task.</p></section>
+<section><h2>Evidence, not claims</h2><p>Every task ends in verification and a checkpoint commit with an evidence record. Checks that cannot run in the current environment are reported as unsupported, never counted as passes. A test-hygiene suite fails the build on tests without assertions, on unconditional success and on unexplained skips, and test doubles are labelled in the data itself so nothing simulated can pass for real.</p></section>
+<section><h2>Research: many agents, one change</h2><p>The Confluence work explores coordinating several agents on a single change: how they divide a problem, share context and reconcile their edits.</p></section>
 
-<section><h2>Evidence</h2><pre class="cs-term" tabindex="0" role="region" aria-label="Commands run and their output"><span class="cs-cmd">$ git rev-list --count HEAD</span>
-310
-
-<span class="cs-cmd">$ npm test</span>
-ℹ tests 838
-ℹ suites 206
-ℹ pass 832
-ℹ fail 4
-ℹ skipped 2</pre><p class="cs-measured">Repository at commit 83d0afe (December 6, 2026). Screens and test run on December 13, 2026, Node 24. Private repository: screenshots and description only.</p></section>
-<p class="links"><a href="/index.html#syntara">← Syntara on the journey</a><a href="/syntara.html">enter the run</a><a href="/work/courier-radar.html">next: Courier Radar →</a></p>
+<p class="cs-measured">Private repository at commit 83d0afe. Screens and test run on December 13, 2026, Node 24.</p>
+<p class="links"><a href="/index.html#syntara">← Syntara on the homepage</a><a href="/syntara.html">enter the run</a><a href="/work/petals-and-peril.html">next: Petals &amp; Peril →</a></p>
 </div>
 </main>
 

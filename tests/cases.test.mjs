@@ -11,9 +11,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = generate();
 const bySlug = Object.fromEntries(PROJECTS.map(p => [p.slug, p]));
 
-test('every case study belongs to a featured project and gets its own page and sitemap entry', () => {
+test('every case study belongs to a project and gets its own page, a sitemap entry and a homepage link', () => {
   for (const slug of Object.keys(CASES)) {
-    assert.ok(bySlug[slug]?.featured, `${slug} is a featured project`);
+    assert.ok(bySlug[slug], `${slug} is a project`);
     assert.ok(out.has(`work/${slug}.html`), `work/${slug}.html is generated`);
     assert.match(out.get('sitemap.xml'), new RegExp(`/work/${slug}\\.html<`));
     assert.match(out.get('index.html'), new RegExp(`href="work/${slug}\\.html"`), `the ${slug} stop links to its case study`);
@@ -22,7 +22,7 @@ test('every case study belongs to a featured project and gets its own page and s
 
 test('every screenshot exists as a WebP with alt text, a caption and its real size on the page', () => {
   for (const [slug, c] of Object.entries(CASES)) {
-    assert.ok(c.shots.length >= 4, `${slug} has at least four screens`);
+    assert.ok(c.shots.length >= 1, `${slug} has screens`);
     const page = out.get(`work/${slug}.html`);
     for (const s of c.shots) {
       const f = join(ROOT, `images/work/${slug}/${s.src}.webp`);
@@ -37,11 +37,10 @@ test('every screenshot exists as a WebP with alt text, a caption and its real si
 
 test('private projects publish screens and prose only, never code', () => {
   for (const [slug, c] of Object.entries(CASES)) {
-    const priv = /private/i.test(bySlug[slug].access);
+    const priv = !c.repo;
     if (priv) {
       assert.equal(c.code, undefined, `${slug} is private and has no code excerpt`);
       assert.equal(c.repo, undefined, `${slug} is private and links no repository`);
-      assert.ok(c.noCode, `${slug} says why there is no code`);
       assert.doesNotMatch(out.get(`work/${slug}.html`), /class="cs-code"/);
     } else {
       for (const k of c.code ?? []) {
@@ -52,10 +51,10 @@ test('private projects publish screens and prose only, never code', () => {
   }
 });
 
-test('every case says how its screens were captured and where its numbers came from', () => {
+test('every case has facts, sections and says where its numbers came from', () => {
   for (const [slug, c] of Object.entries(CASES)) {
-    assert.ok(c.capture.length > 60, `${slug} capture conditions`);
-    assert.match(c.measured, /20\d\d/, `${slug} measured date`);
-    assert.ok(c.evidence.length > 0 && c.evidence.every(([cmd, o]) => cmd && o), `${slug} evidence log`);
+    assert.ok(c.facts.length >= 3 && c.sections.length >= 2, slug);
+    assert.match(c.measured, /20\d\d|\b[0-9a-f]{7}\b/, `${slug} measured`);
+    if (c.repo) assert.ok(!c.private, `${slug}: a public repo is not private`);
   }
 });

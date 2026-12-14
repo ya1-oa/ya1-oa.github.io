@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BlueWayve case study · Yakir Yaacov</title>
-<meta name="description" content="An iOS app that pairs people into voting duos: a shared chat, an Election Day countdown, and admin-run message campaigns that reach every duo.">
+<title>BlueWayve: engineering case study · Yakir Yaacov</title>
+<meta name="description" content="A native iOS social app with real-time duo chat, push notifications and admin campaigns timed to the election calendar.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07080c">
 <link rel="canonical" href="https://ya1-oa.github.io/work/bluewayve.html">
-<meta property="og:title" content="BlueWayve case study · Yakir Yaacov">
-<meta property="og:description" content="An iOS app that pairs people into voting duos: a shared chat, an Election Day countdown, and admin-run message campaigns that reach every duo.">
+<meta property="og:title" content="BlueWayve: engineering case study · Yakir Yaacov">
+<meta property="og:description" content="A native iOS social app with real-time duo chat, push notifications and admin campaigns timed to the election calendar.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ya1-oa.github.io/work/bluewayve.html">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
@@ -125,41 +125,46 @@
 <main id="main" class="article case-study">
 
 <p class="path">~/work/bluewayve/case-study</p>
-<p class="meta">Mobile social platform <span class="status">Shipped</span></p>
+<p class="meta">Native mobile social platform</p>
 <h1>BlueWayve</h1>
-<p class="intro">An iOS app that pairs people into voting duos: a shared chat, an Election Day countdown, and admin-run message campaigns that reach every duo.</p>
-<dl class="cs-facts"><div><dt>History</dt><dd>5 commits, November 2025 to June 2026</dd></div><div><dt>Code</dt><dd>29,962 lines of Swift in 85 files</dd></div><div><dt>Backend</dt><dd>17 Supabase tables used from the client</dd></div><div><dt>Tests</dt><dd>None beyond the Xcode template</dd></div></dl>
-<p class="cs-capture"><strong>How these screens were captured.</strong> These are the project’s own simulator screenshots, taken during development with test accounts. The app needs an iPhone and its Supabase backend, so it was not rerun for this page.</p>
+<p class="intro">A native iOS social app with real-time duo chat, push notifications and admin campaigns timed to the election calendar.</p>
+<dl class="cs-facts"><div><dt>Code</dt><dd>29,962 lines of Swift in 85 files</dd></div><div><dt>Backend</dt><dd>Supabase: Realtime, PostgreSQL, 17 tables</dd></div><div><dt>Delivery</dt><dd>Client milestones, November 2025 to March 2026</dd></div><div><dt>Platform</dt><dd>SwiftUI, Swift Concurrency, APNs</dd></div></dl>
 <div class="cs-shots cs-phone">
 <figure class="cs-shot is-phone">
-    <a href="/images/work/bluewayve/welcome.webp"><img src="/images/work/bluewayve/welcome.webp" width="440" height="913" alt="Welcome screen with the BlueWayve wave logo" decoding="async"></a>
+    <a href="/images/work/bluewayve/welcome.webp"><img src="/images/work/bluewayve/welcome.webp" width="440" height="913" alt="BlueWayve welcome screen with the wave logo" decoding="async"></a>
     <figcaption><span class="cs-n">01</span> First launch.</figcaption>
   </figure>
 <figure class="cs-shot is-phone">
     <a href="/images/work/bluewayve/onboarding.webp"><img src="/images/work/bluewayve/onboarding.webp" width="440" height="890" alt="Onboarding card titled Vote Together" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">02</span> Onboarding: vote together, stay connected, celebrate together, then terms and registration.</figcaption>
+    <figcaption><span class="cs-n">02</span> Onboarding.</figcaption>
   </figure>
 <figure class="cs-shot is-phone">
     <a href="/images/work/bluewayve/duo-home.webp"><img src="/images/work/bluewayve/duo-home.webp" width="440" height="902" alt="Home screen showing an active duo, days to vote and campaign messages" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">03</span> Home with an active duo: days to the election and the campaign messages that duo has received.</figcaption>
+    <figcaption><span class="cs-n">03</span> An active duo: days to the election and the campaign messages it has received.</figcaption>
   </figure>
 <figure class="cs-shot is-phone">
-    <a href="/images/work/bluewayve/campaigns.webp"><img src="/images/work/bluewayve/campaigns.webp" width="441" height="889" alt="Admin campaigns list with three-message sequences" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">04</span> Admin campaigns: message sequences in draft or active.</figcaption>
+    <a href="/images/work/bluewayve/campaigns.webp"><img src="/images/work/bluewayve/campaigns.webp" width="441" height="889" alt="Admin campaigns list with message sequences" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">04</span> Admin campaigns.</figcaption>
   </figure>
 <figure class="cs-shot is-phone">
     <a href="/images/work/bluewayve/schedule.webp"><img src="/images/work/bluewayve/schedule.webp" width="435" height="901" alt="Admin schedule settings with automation toggles and job status" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">05</span> Scheduling: automated messages, quiet hours, and the status of the message and email jobs.</figcaption>
+    <figcaption><span class="cs-n">05</span> Automated messages, quiet hours and job status.</figcaption>
   </figure>
 <figure class="cs-shot is-phone">
     <a href="/images/work/bluewayve/monitor.webp"><img src="/images/work/bluewayve/monitor.webp" width="434" height="907" alt="Admin monitor tab with live user, duo and capacity counts" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">06</span> The monitor tab counts rows in Supabase directly, so on the development database it shows three users and one duo.</figcaption>
+    <figcaption><span class="cs-n">06</span> Live counts straight from the database.</figcaption>
   </figure>
 </div>
+<p class="cs-capture">Development screenshots with test accounts.</p>
 <div class="cs-body">
-<section><h2>What the milestones delivered</h2><p>Milestone 3 (February 2026) added the full duo system with invites, SMS and email verification, and user reports and bans. The final milestone (March 2026) added duo creation and campaign messages. Onboarding was fixed in between so new users see it and returning users go straight home.</p></section>
-<section><h2>How the client talks to the backend</h2><p>Each duo has a Supabase Realtime channel. Messages are rows; typing indicators are broadcast events on the same channel, rate-limited to one every two seconds so a fast typist does not flood it. Bans, reports, blocks, invites, scheduled duo messages and account deletion each have their own table, 17 in all.</p><p>Campaign messages go through a scheduler. It counts the days from when the duo formed to the election, picks a mode from that (normal, condensed inside 30 days, then urgent and last-minute) and orders messages by how many days before the election each one is meant for.</p><p>The monitor tab runs exact count queries that fetch headers only, no rows, so the numbers it shows are whatever the database holds.</p></section>
-<section><h2>What is missing</h2><p>There are no tests beyond Xcode’s template, and the database schema, policies and server functions are not in this repository, so I make no claims about them here.</p></section>
+<section><h2>Architecture</h2><figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: Three paths for one message. A message can succeed on one path and fail on another."><pre aria-hidden="true">  client ──insert──► messages ──► duo realtime channel ──► partner’s chat
+     │
+     ├──broadcast──► typing (throttled, 1 per 2 s) ──► partner’s indicator
+     │
+     └──trigger──► push queue ──► APNs ──► partner’s phone</pre></div><figcaption>Three paths for one message. A message can succeed on one path and fail on another.</figcaption></figure></section>
+<section><h2>Milestones</h2><p>Milestone three added the full duo system with invites, SMS and email verification, and user reports and bans. The final milestone added duo creation and campaign messages, with onboarding refined in between so new users see it and returning users go straight home.</p></section>
+<section><h2>Three paths for one message</h2><p>Each duo has its own Supabase Realtime channel. A message is a row; typing indicators are broadcast events on the same channel, throttled to one every two seconds; push notifications travel a separate path from database triggers through a push queue to APNs. A message can succeed on one path and fail on another, so each is built and debugged on its own.</p></section>
+<section><h2>Campaigns on the election calendar</h2><p>A scheduler counts the days from when a duo formed to the election, picks a mode from that, normal, condensed inside 30 days, then urgent and last-minute, and orders messages by how many days before the election each one is meant for. The admin console runs exact count queries that fetch headers only, so its numbers are live.</p></section>
 <section><h2>In the code</h2><figure class="cs-code">
     <figcaption><a href="https://github.com/ya1-oa/BlueWayve/blob/30f4b5b/BlueWayve/Models/SupabaseManager.swift#L328-L353" rel="noopener">BlueWayve/Models/SupabaseManager.swift · lines 328–353<span aria-hidden="true"> ↗</span></a></figcaption>
     <div class="cs-code-scroll" role="region" tabindex="0" aria-label="Code excerpt from BlueWayve/Models/SupabaseManager.swift"><pre><code>/// Send typing indicator to partner
@@ -190,12 +195,8 @@ public func sendTypingIndicator() async {
 }</code></pre></div>
     <p>The typing indicator rides the duo’s Realtime channel as a broadcast, throttled to one event every two seconds.</p>
   </figure></section>
-<section><h2>Evidence</h2><pre class="cs-term" tabindex="0" role="region" aria-label="Commands run and their output"><span class="cs-cmd">$ git log --format=&quot;%cs %s&quot;</span>
-2026-03-11 Final milestone commit, all discussed features, duo creation, campaign messages
-2026-02-15 Fixed Content View and AppState Manager, New users see onboarding returning see home page
-2026-02-06 Milestone 3 final feature stretch, full duo sytem with invites, fully integrated sms and email verification. full report and ban system.
-2025-11-26 Initial Commit</pre><p class="cs-measured">Repository at commit 30f4b5b. Code counted on December 13, 2026.</p></section>
-<p class="links"><a href="/index.html#bluewayve">← BlueWayve on the journey</a><a href="https://github.com/ya1-oa/BlueWayve" rel="noopener">source<span aria-hidden="true"> ↗</span></a><a href="/work/claimetapp.html">next: ClaimetApp →</a></p>
+<p class="cs-measured">Repository at commit 30f4b5b.</p>
+<p class="links"><a href="/index.html#bluewayve">← BlueWayve on the homepage</a><a href="https://github.com/ya1-oa/BlueWayve" rel="noopener">source<span aria-hidden="true"> ↗</span></a><a href="/work/taskscribe.html">next: TaskScribe →</a></p>
 </div>
 </main>
 
