@@ -97,7 +97,7 @@ test('preserved files still exist', () => {
 test('privacy tripwire: generated pages, docs and source contain no private planning details', () => {
   for (const [rel, h] of out) assert.deepEqual(findPrivate(h), [], rel);
   const files = ['README.md', ...readdirSync(join(ROOT, 'docs')).filter(f => f.endsWith('.md')).map(f => `docs/${f}`),
-    'data/manifest.mjs', 'data/syntara.mjs', 'js/art/runscene.mjs', 'js/journey.mjs', ...readdirSync(join(ROOT, 'js/kernel')).map(f => `js/kernel/${f}`)];
+    'data/manifest.mjs', 'data/syntara.mjs', 'data/cases.mjs', 'js/art/runscene.mjs', 'js/journey.mjs', ...readdirSync(join(ROOT, 'js/kernel')).map(f => `js/kernel/${f}`)];
   for (const f of files) assert.deepEqual(findPrivate(readFileSync(join(ROOT, f), 'utf8')), [], f);
 });
 

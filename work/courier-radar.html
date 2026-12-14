@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Courier Radar case study · Yakir Yaacov</title>
+<meta name="description" content="A phone app that helps a delivery courier decide where to wait next. The hard part is not the map. It is refusing to learn from things the app did not actually see.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07080c">
+<link rel="canonical" href="https://ya1-oa.github.io/work/courier-radar.html">
+<meta property="og:title" content="Courier Radar case study · Yakir Yaacov">
+<meta property="og:description" content="A phone app that helps a delivery courier decide where to wait next. The hard part is not the map. It is refusing to learn from things the app did not actually see.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ya1-oa.github.io/work/courier-radar.html">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/meridian.css">
+</head>
+<body class="plain">
+<a class="skip" href="#main">Skip to content</a>
+<div class="field" aria-hidden="true"><pre class="field-l">                                                                       ||                                        |  .                          .  //    ... .
+                                                                       |                                         | .     .                   .   ||
+                                                        .              \|                                        ||              .        .      |            ./
+                                                    .                   \\                                        |                             ||    .    .  //
+                                       /------\\     .   .               \\                                       \|       ..           . .    ||             /
+                                    ////       \\           .             \\                                       \|     ..        .  ..      |   .      ...||
+                                   //           \\  .                      \\                      /--------\       \                    .    ||.       .   ||
+                                  //      ----   \|          ..             \                   ////        \\\     \|.  .  . .               |    .      . |
+                                 ||    ///-  \\\ .|                         \\                 //             \\\.   ||               .      ||            ||  .
+                                 |    //       |  |      /----\              \\               //    //-----\\   \\.   |   .          .       |   .    .    |  .
+                                 |    |         | |    ///    \\\\            \|             |/    //       \\\  \|.  |                     ||    ..       |
+                                 |    |        ||||   // ..    . \\            |             |    /           \   |   |          .          |     . .     ||
+                                 |    |       // /   // //---\\   \\           ||            |   ||    /-\    ||  |.  |        .            |        . .  |
+                                 ||    \\ . /// //  //.//  .  \\   |            ||           |   |     | |     |  |.  | .        . .     . ||  .     .    |
+                                  \\    \---/ ///  // /.       ||  ||            |           |   ||    \-/    ||  |.  |     .              |         .    |
+                                   \\\     .///   // //  .      |   |            ||          \\   \\        .//  /|  ||.  .     .         ||    .         |   ..
+                                     \-----//    // || .        |   |             \\          \\  .\\\   . ///  //  //. .                 |.              |
+                                          .      |  |          /|  ||              \\          \\\   \-----/  ///  //.                   .|        .      |
+                                     .        . ||  |\        //   /                \\\          \\\  .   . ///   //                     ||    ..  .      |
+                                          .      |   \\\   -///   //                  \\\\          --------/ . ///   ..                 |                |
+                                             ..  \\     ----    ///                      \\\\   .             ///                       || ..  .    ..    ||
+                                             .    \\\        ////                           \\\\\          ////   .         .   ...    //                  |
+                                                    \---------                                  \\--  .--///           ..             //  .                ||
+                                                                                                   \\-//  .                        ////  .                  \\
+                                                                                                 //----\\      .    .         ------      .   .              \\
+                                                                                               ///      \\\        ..     //---   ..  .  .                    \\
+                                                                                             ///          \\\ .    .   ////   .           .                    \
+                                                                                            //     ------   \\    .  .//    .  -          .
+                                                                                           |/    ///    \\\ .\|     .//  .//---------\\.
+                                                                                ..         |   //   ----  \\  |     |/  ///    .      \\\
+                                                                                ..         |   |  ///  \\\ \| |    || ///  /------\\    \\
+                                                                                           |  ||  |      || |.|    |  /  ///    .  \\    \\
+                                                                            .              |  ||  |   .  || | |.  .| || //   ---    \\    |
+                                                                       .                   ||  |  \\    // || |   || | ||   // -\\   ||   ||
+                                                                      .     .               \\ \\ .\\---/ // /|   | ||.|   ||.   |    |    |
+                                                                 .      . ..      .          \\  \\\    ///.//    | |  |   |\   //   ||   ||
+                                                                   .          . .          . .\\\  ------ ///    |. |  ||   \---/    /    |
+                                                            .  . .        .                 .   \\-------//      |  ||  \\         ///   //
+                                                                        .        .   .   .                    . /|   |   \\\    -///    //
+                                                           .  . .     .        .           . .                 // .  \\     -----     ///                   ----
+                                                                             .. .  .  .           ..   . . . .//      \\\           ///             /--------
+                                                                                  .    .             .    ..///         \\--    --///            ////
+                                                                .                  .   ..      .. .    ----//              ------              ///
+                                                      .      .         .         .    .  ...   ---------      . ..                           ///
+                                                         .     ..   .              .       ///--                                            //
+                                                         . .        .   .     . . .      ///..       .                                    ///
+                                                          .       ..  .                ///.   .                                          //
+                                                         . .         .    .  .     . ///                                                //
+                                                        .      ..   .       .      ///                                                  /
+                                                                  .       .   .  ///                . .  .                             ||
+                                                            .       .          ///  .          ..                                      |
+                                                         .          .         //       .    . .     .  .                              ||</pre><pre class="field-l field-i">                                                                                                                                    ||
+                                                                                                                                   ||
+                                                                                                                                   |
+                                                                                                                                  ||
+                                                                                                                                  |
+                                                                                                                                 ||
+                                                        /======\                                                                 |
+                                                      ///      \\\                                                              ||
+                                                     |/          \\\                                                            |
+\                                                    |             \\\                                                         ||
+\\\                                                 |/               \\                                                        |
+  \\\                                              ||                 \\                                                      ||
+    \\                                             /                   |                                                      |
+     \\\                                          //                   ||                                                    ||
+       \\                                        //                     |                                                    |
+        \\                                     ///                      |                                                   ||
+         \\                                   //                        |                                                  ||
+          \\                                 //                         |                                                  /
+           \                                //                          |                                                 //
+           ||                              ||                          |                                                 //
+            ||                             ||                         //                                               ///
+             |                              \                        //                                               //
+             |                              \\\                    ///                                              ///
+             ||                               \\\                ///                                               //
+              |                                 \\\==         =///                                                //
+              |                                     ===========                                                  ||
+              ||                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+              ||                                                                                                ||
+              |                                                                                                 |
+              |                                                                                                 |
+              |                                                                                                |
+             ||                                                                  /=====\\                     //
+             |                                                                ////      \\\\                ///
+            ||                                                              ///            \\\\\          ///
+            |                                                             ///                  ===========/
+           //                                                           ///
+          //                                                          ///
+        ///                                                          //
+       //                                                          ///
+    ////                                                         ///
+====/                                                           //
+                                                              ///
+                                                            ///
+                                                           //
+                                                         ///
+                                                        //                                                                                                   ///
+                                                      ///                                                                                                  ///</pre></div>
+<header class="bar"><a class="brand" href="/index.html">yakir yaacov</a><a class="bar-cv" href="/index.html">← back</a></header>
+<main id="main" class="article case-study">
+
+<p class="path">~/work/courier-radar/case-study</p>
+<p class="meta">Location-aware decision support <span class="status">Open source</span></p>
+<h1>Courier Radar</h1>
+<p class="intro">A phone app that helps a delivery courier decide where to wait next. The hard part is not the map. It is refusing to learn from things the app did not actually see.</p>
+<dl class="cs-facts"><div><dt>History</dt><dd>514 commits, September 19 to December 5, 2026</dd></div><div><dt>Build passes</dt><dd>12, each recorded in BUILD_HISTORY.md</dd></div><div><dt>Code</dt><dd>2,497 lines in 31 files</dd></div><div><dt>Tests</dt><dd>40 with no dependencies: 39 pass</dd></div></dl>
+<p class="cs-capture"><strong>How these screens were captured.</strong> Captured on December 13, 2026 from a fresh install at phone size (390 × 844) with no trips recorded. Map tiles could not load in the capture environment, so the map screen is left out.</p>
+<div class="cs-shots cs-phone">
+<figure class="cs-shot is-phone">
+    <a href="/images/work/courier-radar/onboard.webp"><img src="/images/work/courier-radar/onboard.webp" width="720" height="1558" alt="First onboarding card, with the bottom navigation bar drawn over the card’s button" decoding="async"></a>
+    <figcaption><span class="cs-n">01</span> First launch at 390 × 844. The bottom navigation sits on top of the onboarding card and covers its Continue button: the bug described below.</figcaption>
+  </figure>
+<figure class="cs-shot is-phone">
+    <a href="/images/work/courier-radar/history.webp"><img src="/images/work/courier-radar/history.webp" width="720" height="1558" alt="Order history screen with no completed deliveries and no captured offers" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">02</span> Order history before any trips. It stays empty rather than filling the space with sample numbers.</figcaption>
+  </figure>
+<figure class="cs-shot is-phone">
+    <a href="/images/work/courier-radar/stats.webp"><img src="/images/work/courier-radar/stats.webp" width="720" height="1558" alt="Delivery performance screen with zero totals and an earnings reconciliation form" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">03</span> Stats with nothing recorded. The reconciliation card takes the platform’s own daily total, which replaces the captured figure instead of being added to it.</figcaption>
+  </figure>
+<figure class="cs-shot is-phone">
+    <a href="/images/work/courier-radar/settings.webp"><img src="/images/work/courier-radar/settings.webp" width="720" height="1558" alt="Plan screen with the rider speed model and pickup and drop-off overhead" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">04</span> Plan settings: the rider’s speed model and the minutes of pickup and drop-off overhead that are added to route time.</figcaption>
+  </figure>
+</div>
+<div class="cs-body">
+<section><h2>The rule that shapes the model</h2><p>The app sees GPS pings and, when the courier shares a screenshot, an offer or a delivery screen. It never sees the courier’s decision directly. So a gap in GPS does not count as waiting, an offer that disappears is unknown rather than declined, and a screenshot can only move an order one step forward.</p></section>
+<section><h2>Twelve passes, written down</h2><p>The build history is append-only. It starts with an objective (expected dollars per online hour, at least 80% utilization) and grows through a restaurant catalog, a staging target, an arrival-rate forecast and, in v5, closed-loop learning: each recommendation is checked later against the offers that actually arrived, scored for calibration, and only then allowed to influence ranking.</p><p>The latest pass separates restaurant density from evidence about the delivery platform. Zero observed pickups at a restaurant is shown as “coverage unconfirmed”, not as a claim that the restaurant is absent.</p></section>
+<section><h2>The failing test</h2><p>One test checks the capture handler by matching its source text against a regular expression. The handler changed and the string no longer matches. The fix is to replay a synthetic screen sequence and test the behavior instead of the text.</p></section>
+<section><h2>Found while capturing</h2><p>At 390 × 844 the bottom navigation covers the onboarding sheet’s Continue button, so a tap lands on the navigation instead. That is a real bug on a common phone size.</p></section>
+<section><h2>In the code</h2><figure class="cs-code">
+    <figcaption><a href="https://github.com/ya1-oa/courier-radar/blob/04b3201/lib-screen.js#L23-L29" rel="noopener">lib-screen.js · lines 23–29<span aria-hidden="true"> ↗</span></a></figcaption>
+    <div class="cs-code-scroll" role="region" tabindex="0" aria-label="Code excerpt from lib-screen.js"><pre><code>// Monotonic states. Screenshots cannot skip prerequisite phases or change closed orders.
+export function screenTransition(current,observed){
+ const rank={observed:0,accepted:1,arrived:2,picked_up:3,delivered:4};
+ if(!(current in rank)||!(observed in rank))return null;
+ if(rank[observed]!==rank[current]+1)return null;
+ return observed;
+}</code></pre></div>
+    <p>Order states only move one step forward. A screenshot that skips a phase is ignored rather than trusted.</p>
+  </figure></section>
+<section><h2>Evidence</h2><pre class="cs-term" tabindex="0" role="region" aria-label="Commands run and their output"><span class="cs-cmd">$ npm test</span>
+# tests 40
+# pass 39
+# fail 1
+not ok 40 - screen lifecycle remains an inferred observation; unseen offers are not user declines</pre><p class="cs-measured">Public repository at commit 04b3201 (December 5, 2026). Tests run on December 13, 2026, Node 22.</p></section>
+<p class="links"><a href="/index.html#courier-radar">← Courier Radar on the journey</a><a href="https://github.com/ya1-oa/courier-radar" rel="noopener">source<span aria-hidden="true"> ↗</span></a><a href="/work/bluewayve.html">next: BlueWayve →</a></p>
+</div>
+</main>
+
+</body>
+</html>

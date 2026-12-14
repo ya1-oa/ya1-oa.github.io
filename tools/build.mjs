@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import * as M from '../data/manifest.mjs';
 import * as A from '../data/articles.mjs';
 import { SYNTARA, RUN } from '../data/syntara.mjs';
+import { CASES } from '../data/cases.mjs';
 import { renderFrame } from '../js/art/field.mjs';
 import { renderTunnel } from '../js/art/tunnel.mjs';
 
@@ -21,6 +22,24 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { SITE, PROJECTS, EXPERIENCE, SKILLS, SERVICES, WRITING } = M;
 const FEATURED = PROJECTS.filter(p => p.featured).sort((a, b) => a.featured - b.featured);
 const OTHERS = PROJECTS.filter(p => !p.featured);
+const CASE_PROJECTS = FEATURED.filter(p => CASES[p.slug]);
+
+// Pixel size of a WebP file (lossy, lossless or extended), so every <img> carries its real
+// width and height and the page does not shift as screenshots load.
+export function webpSize(buf) {
+  if (buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WEBP') throw new Error('not a WebP file');
+  const kind = buf.toString('ascii', 12, 16);
+  if (kind === 'VP8 ') return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+  if (kind === 'VP8L') { const b = buf.readUInt32LE(21); return { w: (b & 0x3fff) + 1, h: ((b >> 14) & 0x3fff) + 1 }; }
+  if (kind === 'VP8X') return { w: buf.readUIntLE(24, 3) + 1, h: buf.readUIntLE(27, 3) + 1 };
+  throw new Error(`unknown WebP chunk ${kind}`);
+}
+const shotPath = (slug, s) => `images/work/${slug}/${s.src}.webp`;
+function shotImg(slug, s, { lazy = true, sizes = '' } = {}) {
+  const { w, h } = webpSize(readFileSync(join(ROOT, shotPath(slug, s))));
+  return `<img src="/${shotPath(slug, s)}" width="${w}" height="${h}" alt="${esc(s.alt)}"${lazy ? ' loading="lazy"' : ''} decoding="async"${sizes ? ` sizes="${sizes}"` : ''}>`;
+}
+const casePath = slug => `work/${slug}.html`;
 
 export const esc = s => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -88,6 +107,17 @@ function portal(p) {
   </a>`;
 }
 
+function shotStrip(p) {
+  const c = CASES[p.slug];
+  if (!c) return '';
+  const phone = c.shots[0].phone;
+  const picks = c.shots.slice(0, phone ? 4 : 3);
+  return `<a class="shots${phone ? ' shots-phone' : ''}" href="${casePath(p.slug)}" aria-label="${esc(p.title)} case study: screenshots and measured results">
+    ${picks.map(s => `<span class="shot">${shotImg(p.slug, s)}</span>`).join('')}
+    <span class="shots-cta">case study: ${c.shots.length} screens, measured results →</span>
+  </a>`;
+}
+
 function projectStop(p, i) {
   const links = (p.sources ?? []).filter(s => ['repo', 'site', 'article'].includes(s.kind))
     .map(s => link(s.href, s.kind === 'repo' ? 'source' : s.kind === 'site' ? 'site' : 'write-up')).join('');
@@ -100,8 +130,9 @@ function projectStop(p, i) {
   <ul class="hl">${p.highlights.map(h => `<li>${prose(h)}</li>`).join('')}</ul>
   <p class="stack">${p.stack.map(esc).join(' · ')}</p>
   ${diagram}
+  ${shotStrip(p)}
   ${p.deep ? portal(p) : ''}
-  <p class="links">${links}<button type="button" class="cmd" data-cmd="cat ~/work/${p.slug}/README.md">full notes in terminal</button></p>
+  <p class="links">${CASES[p.slug] ? link(casePath(p.slug), 'case study') : ''}${links}<button type="button" class="cmd" data-cmd="cat ~/work/${p.slug}/README.md">full notes in terminal</button></p>
 </article>`;
 }
 
@@ -255,19 +286,58 @@ ${kept.map(chapter).join('\n')}
 }
 
 // Secondary pages (articles, playable console, 404): same look, no journey.
-function simplePage({ path, title, description, html, scripts = [] }) {
+function simplePage({ path, title, description, html, scripts = [], mainClass = 'article' }) {
   return head({ path, title, description }) + `
 <body class="plain">
 <a class="skip" href="#main">Skip to content</a>
 ${fieldBackdrop()}
 <header class="bar"><a class="brand" href="/index.html">yakir yaacov</a><a class="bar-cv" href="/index.html">← back</a></header>
-<main id="main" class="article">
+<main id="main" class="${mainClass}">
 ${html}
 </main>
 ${scripts.map(s => `<script type="module" src="/${s}"></script>`).join('\n')}
 </body>
 </html>
 `;
+}
+
+// One case study per featured project: what it is, how the screens were captured, the
+// measured numbers, the screenshots, and for open-source work a short verbatim excerpt.
+function casePage(p, i) {
+  const c = CASES[p.slug];
+  const next = CASE_PROJECTS[(i + 1) % CASE_PROJECTS.length];
+  const facts = c.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+  const shots = c.shots.map((s, n) => `<figure class="cs-shot${s.phone ? ' is-phone' : ''}">
+    <a href="/${shotPath(p.slug, s)}">${shotImg(p.slug, s, { lazy: n > 0 })}</a>
+    <figcaption><span class="cs-n">${String(n + 1).padStart(2, '0')}</span> ${prose(s.caption)}</figcaption>
+  </figure>`).join('\n');
+  const sections = c.sections.map(s => `<section><h2>${esc(s.h)}</h2>${s.p.map(x => `<p>${prose(x)}</p>`).join('')}</section>`).join('\n');
+  const code = (c.code ?? []).map(k => {
+    const href = `${c.repo}/blob/${c.commit}/${k.file}#L${k.from}-L${k.to}`;
+    return `<figure class="cs-code">
+    <figcaption><a href="${esc(href)}" rel="noopener">${esc(k.file)} · lines ${k.from}–${k.to}<span aria-hidden="true"> ↗</span></a></figcaption>
+    <div class="cs-code-scroll" role="region" tabindex="0" aria-label="Code excerpt from ${esc(k.file)}"><pre><code>${esc(k.text)}</code></pre></div>
+    <p>${prose(k.note)}</p>
+  </figure>`;
+  }).join('\n');
+  const evidence = c.evidence.map(([cmd, out]) => `<span class="cs-cmd">$ ${esc(cmd)}</span>\n${esc(out)}`).join('\n\n');
+  const html = `
+<p class="path">~/work/${esc(p.slug)}/case-study</p>
+<p class="meta">${esc(p.domain)} <span class="status">${esc(p.status)}</span></p>
+<h1>${esc(p.title)}</h1>
+<p class="intro">${prose(c.lede)}</p>
+<dl class="cs-facts">${facts}</dl>
+<p class="cs-capture"><strong>How these screens were captured.</strong> ${prose(c.capture)}</p>
+<div class="cs-shots${c.shots[0].phone ? ' cs-phone' : ''}">
+${shots}
+</div>
+<div class="cs-body">
+${sections}
+${code ? `<section><h2>In the code</h2>${code}</section>` : ''}
+<section><h2>Evidence</h2><pre class="cs-term" tabindex="0" role="region" aria-label="Commands run and their output">${evidence}</pre><p class="cs-measured">${esc(c.measured)}${c.noCode ? ` ${esc(c.noCode)}` : ''}</p></section>
+<p class="links">${link(`/index.html#${p.slug}`, `← ${p.title} on the journey`)}${c.repo ? link(c.repo, 'source') : ''}${p.deep ? link(`/${p.deep}`, 'enter the run') : ''}${link(`/${casePath(next.slug)}`, `next: ${next.title} →`)}</p>
+</div>`;
+  return simplePage({ path: casePath(p.slug), title: `${p.title} case study · ${SITE.name}`, description: c.lede, html, mainClass: 'article case-study' });
 }
 
 // Old URLs forward into the matching stop.
@@ -303,11 +373,12 @@ export function generate() {
   out.set('journal.html', simplePage({ path: 'journal.html', title: `Engineering journal · ${SITE.name}`, description: 'Start with a simulation you can replay.', html: A.journal }));
   out.set('courier-evidence.html', simplePage({ path: 'courier-evidence.html', title: `An absent offer is not a decline · ${SITE.name}`, description: 'Courier Radar engineering note.', html: A.courierNote }));
   out.set('console.html', simplePage({ path: 'console.html', title: `ASI Console · ${SITE.name}`, description: 'A playable, deterministic five-turn simulation from The Hall.', html: A.asiConsole, scripts: ['console.mjs'] }));
+  CASE_PROJECTS.forEach((p, i) => out.set(casePath(p.slug), casePage(p, i)));
   out.set('404.html', simplePage({ path: '404.html', title: `Not found · ${SITE.name}`, description: 'Page not found.', html: '<p class="meta">404</p><h1>Nothing here.</h1><p><a href="/index.html">Back to the journey →</a></p>' }));
   for (const [p, t, title] of REDIRECTS) out.set(p, redirect(t, title));
   out.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['', 'syntara.html', 'journal.html', 'courier-evidence.html', 'console.html', 'writing/index.html', ...WRITING.filter(w => w.href.startsWith('writing/')).map(w => w.href)].map(p => `  <url><loc>${SITE.origin}/${p}</loc></url>`).join('\n')}
+${['', 'syntara.html', ...CASE_PROJECTS.map(p => casePath(p.slug)), 'journal.html', 'courier-evidence.html', 'console.html', 'writing/index.html', ...WRITING.filter(w => w.href.startsWith('writing/')).map(w => w.href)].map(p => `  <url><loc>${SITE.origin}/${p}</loc></url>`).join('\n')}
 </urlset>
 `);
   out.set('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE.origin}/sitemap.xml\n`);

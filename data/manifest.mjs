@@ -218,9 +218,9 @@ export const PROJECTS = [
       }
     ],
     "notes": [
-      "Client work: code, data and screens stay private."
+      "Client work: code and data stay private. The published screens use a local copy seeded with fictional claims."
     ],
-    "provenance": "Private client repository; module structure read on 2026-12-10. Client confidential: no code, data or screens are published.",
+    "provenance": "Private client repository; module structure read on 2026-12-10. CI test suite run on 2026-12-13 at commit ce4a1ae: 1,548 of 1,549 pass. No code or client data is published; screens come from a local copy seeded with fictional claims.",
     "highlights": [
       "Multi-tenant Django and PostgreSQL with row-level security; Celery and Redis workers.",
       "Encircle and Microsoft Graph integrations. Webhooks paired with delta reconciliation, so sync recovers on its own.",
@@ -297,7 +297,7 @@ export const PROJECTS = [
       }
     ],
     "notes": [],
-    "provenance": "Test suite run for this site on 2026-12-10 at commit 04b3201 (Node 22): 39 of 40 tests pass. The failing test is the known smoke assertion described below.",
+    "provenance": "Test suite run for this site on 2026-12-10 and again on 2026-12-13 at commit 04b3201 (Node 22): 39 of 40 tests pass. The failing test is the known smoke assertion described below.",
     "highlights": [
       "Separates active delivery from waiting. GPS gaps are excluded, never counted as idle.",
       "An unseen offer is unknown, not a decline. The model learns only from what it observed.",
@@ -314,42 +314,44 @@ export const PROJECTS = [
     "period": null,
     "role": "iOS and backend engineering",
     "domain": "Mobile social platform",
-    "summary": "I shipped a SwiftUI and Supabase social app with real-time chat, short video and push notifications.",
+    "summary": "I built a SwiftUI and Supabase app that pairs people into voting duos, with real-time chat, push notifications and admin-run message campaigns.",
     "stack": [
       "SwiftUI",
       "Swift Concurrency",
-      "Supabase",
+      "Supabase Realtime",
       "PostgreSQL",
-      "Deno edge functions"
+      "APNs"
     ],
     "sections": [
       {
         "h": "Product",
         "p": [
-          "A social iOS app built around civic participation: people pair up with a friend and stay connected, with real-time chat, short video and push notifications."
+          "A social iOS app built around civic participation: people pair up with a friend into a duo and stay connected through Election Day, with real-time chat, push notifications and scheduled campaign messages."
         ]
       },
       {
-        "h": "Backend work",
+        "h": "Client and backend",
         "p": [
-          "PostgreSQL row-level security controls access to records. Composite and partial indexes support access patterns. Database triggers feed a push queue handled by Deno edge functions."
+          "Each duo has its own Supabase Realtime channel; typing indicators are throttled broadcasts on it. Duo requests, invites, reports, bans, blocks, campaigns and scheduled messages each have their own table, 17 used from the client. The database schema and server functions live outside this repository."
         ]
       },
       {
         "h": "Walkthrough",
         "p": [
-          "Trace message persistence, real-time delivery and push notification as separate paths. Explain how to investigate a message that appears in chat but never generates a push."
+          "Trace message persistence, real-time delivery and push notification as separate paths, so a message that appears in chat but never produces a push can be investigated one path at a time."
         ]
       }
     ],
     "diagram": {
       "label": "Three paths for one message. A message can succeed on one path and fail on another.",
       "text": [
-        "  client ──insert──► messages (RLS) ──► realtime channel ──► other client",
-        "                         │",
-        "                         └─trigger─► push_queue ──► edge function ──► APNs",
+        "  client ──insert──► messages ──► duo realtime channel ──► partner's chat",
+        "     │",
+        "     ├──broadcast──► typing (throttled, 1 per 2 s) ──► partner's indicator",
+        "     │",
+        "     └──device token──► push_tokens ──► server-side push ──► APNs",
         "",
-        "  \"In chat but no push\" → message row exists, realtime ok, inspect push_queue + function logs"
+        "  \"In chat but no push\" → the message row exists and realtime worked; check the token and the push path"
       ]
     },
     "sources": [
@@ -365,11 +367,11 @@ export const PROJECTS = [
       }
     ],
     "notes": [],
-    "provenance": "iOS source and test targets are in a public repository. App Store availability was not rechecked for this site.",
+    "provenance": "iOS source read on 2026-12-13 at commit 30f4b5b. Claims are limited to what the client code shows; the database schema and server functions are not in this repository. App Store availability was not rechecked.",
     "highlights": [
-      "Native SwiftUI with Swift concurrency: real-time chat, short video, push.",
-      "PostgreSQL row-level security with composite and partial indexes.",
-      "Database triggers feed a push queue drained by Deno edge functions."
+      "Native SwiftUI with Swift concurrency: a Realtime channel per duo, throttled typing indicators, push.",
+      "Duo invites, SMS and email verification, reports and bans, delivered in milestones.",
+      "Admin console: message campaigns scheduled by days left before the election, plus live row counts."
     ]
   },
   {
@@ -423,7 +425,7 @@ export const PROJECTS = [
     },
     "sources": [],
     "notes": [],
-    "provenance": "Private repository; README and SECURITY.md read on 2026-12-10 at commit 83d0afe. No tests were rerun for this site.",
+    "provenance": "Private repository; README and SECURITY.md read on 2026-12-10 at commit 83d0afe. Full suite run on 2026-12-13: 832 of 838 pass, 4 fail, 2 skipped (see the case study).",
     "featured": 3,
     "highlights": [
       "Self-hostable and model-independent: hosted APIs or local Ollama and LM Studio, routed per step.",

@@ -179,3 +179,18 @@ The constellation flight was removed after review: its visuals were decorative. 
 | Site text said "12 repositories"; the manifest lists 15 | fixed | data/syntara.mjs |
 | Model gateway shows the 9 provider kinds from MODEL_PROVIDERS.md, and the test provider this run used | done | PROVIDERS |
 | Browser suite and unit tests | 50/50, 54/54 | docs/evidence |
+
+## Case studies (screenshots and measured results)
+
+Date: 2026-12-13. Four pages under `work/`, one per featured project, generated from `data/cases.mjs`. Each project stop on the journey now shows a strip of its screens and links to the page.
+
+| Project | Screens | Numbers measured here |
+|---|---|---|
+| Syntara (private) | Fresh local install, one real task in TEST MODE (scripted provider, labelled in the UI) | Full suite at `83d0afe`: 838 tests, 832 pass, 4 fail, 2 skipped. Two failures need a `.git` directory the copy lacked; one passes a Windows path to a Linux path split; one layout check finds 4–6 px of scroll. 310 commits; 57,266 lines in 326 files. |
+| ClaimetApp (private) | Local copy on PostgreSQL 16 with four fictional claims | CI test command with `settings_ci` at `ce4a1ae`: 1,549 tests, 1,548 pass; the error is a missing audio decoder in this environment. 2,370 commits; 321 migrations. |
+| Courier Radar (public) | Fresh install at 390 × 844; map tiles blocked here, so the map screen is left out | `npm test` at `04b3201`: 39 of 40 pass (known source-text assertion). 514 commits; 12 build passes. |
+| BlueWayve (public) | The repository's own development screenshots, test accounts only | 85 Swift files, 29,962 lines, 17 Supabase tables used from the client. No tests beyond the Xcode template. |
+
+Excluded on purpose: any screen showing client names, the claim detail page (it names the contractor and an internal contact), the guides and equipment pages (client file names), and screens left unstyled because CDN assets were blocked here. Private projects carry no code excerpts; the two public excerpts are verbatim and link to the pinned commit, and `tests/cases.test.mjs` checks that each covers exactly the lines it cites.
+
+Corrected while doing this: the BlueWayve entry claimed short video, Deno edge functions, a push queue fed by triggers, and composite and partial indexes. None of that is in the iOS repository, so the copy now states only what the client code shows.

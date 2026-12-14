@@ -331,3 +331,54 @@ canvas.psx { image-rendering: pixelated; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 @media print { .portal { display: none; } }
+
+/* ── screenshots on a project stop ─────────────────────────────────────────── */
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; max-width: 52rem; margin: 0 0 1.6rem; text-decoration: none; color: var(--dim); }
+.shots-phone { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 40rem; }
+.shot { display: block; overflow: hidden; border: 1px solid var(--rule); background: #000; aspect-ratio: 16 / 10; }
+.shots-phone .shot { aspect-ratio: 9 / 19; }
+.shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; filter: saturate(0.85) brightness(0.92); transition: filter 0.3s ease, transform 0.4s ease; }
+.shots:hover .shot img, .shots:focus-visible .shot img { filter: none; transform: scale(1.015); }
+.shots-cta { grid-column: 1 / -1; font: 0.78rem var(--mono); color: var(--phos); }
+.shots-cta::before { content: "$ open "; color: var(--dim); }
+.shots:hover .shots-cta { text-decoration: underline; text-underline-offset: 0.25em; }
+
+/* ── case-study pages ──────────────────────────────────────────────────────── */
+.plain .article.case-study { max-width: 64rem; }
+.case-study .intro { max-width: 44rem; font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1.45; }
+.case-study .cs-body { max-width: 44rem; }
+.case-study .cs-body p { color: #d6d5cd; }
+.cs-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 2rem 0 1.4rem; background: var(--rule); border: 1px solid var(--rule); }
+.cs-facts div { background: rgba(7, 8, 12, 0.92); padding: 0.9rem 1rem; }
+.cs-facts dt { font: 500 0.68rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin-bottom: 0.35rem; }
+.cs-facts dd { margin: 0; font-size: 0.95rem; line-height: 1.4; color: var(--fg); }
+.cs-capture { max-width: 44rem; font-size: 0.9rem; color: var(--dim); border-left: 2px solid var(--signal); padding-left: 0.9rem; margin: 0 0 2.4rem; }
+.cs-capture strong { color: var(--fg); font-weight: 500; }
+.cs-shots { display: grid; gap: 2.2rem; margin: 0 0 3rem; }
+.cs-shots.cs-phone { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1.6rem 1.2rem; }
+.cs-shot { margin: 0; }
+.cs-shot a { display: block; border: 1px solid var(--rule); background: #000; line-height: 0; }
+.cs-shot a:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+.cs-shot img { width: 100%; height: auto; }
+.cs-shot.is-phone a { border-radius: 10px; overflow: hidden; }
+.cs-shot figcaption { font-size: 0.86rem; line-height: 1.5; color: var(--dim); margin-top: 0.7rem; max-width: 44rem; }
+.cs-n { font: 0.72rem var(--mono); color: var(--phos); margin-right: 0.35rem; }
+.cs-code { margin: 0 0 1.6rem; }
+.cs-code figcaption { font: 0.75rem var(--mono); margin-bottom: 0.5rem; }
+.cs-code-scroll, .cs-term { overflow-x: auto; background: rgba(7, 8, 12, 0.92); border: 1px solid var(--rule); }
+.cs-code pre { margin: 0; padding: 1rem 1.2rem; font: 0.76rem/1.55 var(--mono); color: #cfcec6; }
+.cs-code > p { font-size: 0.9rem; color: var(--dim) !important; margin-top: 0.6rem; }
+.cs-term { margin: 0; padding: 1rem 1.2rem; font: 0.76rem/1.6 var(--mono); color: #cfcec6; white-space: pre; }
+.cs-cmd { color: var(--phos); }
+.cs-measured { font: 0.75rem/1.6 var(--mono); color: var(--faint) !important; margin-top: 0.7rem; }
+.case-study .links { margin-top: 2.6rem; }
+@media (max-width: 1000px) { .cs-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .shots { grid-template-columns: 1fr 1fr; }
+  .shots .shot:first-child { grid-column: 1 / -1; }
+  .shots-phone { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .shots-phone .shot:first-child { grid-column: auto; }
+  .cs-facts { grid-template-columns: 1fr; }
+  .cs-shots.cs-phone { grid-template-columns: 1fr 1fr; gap: 1.2rem 0.8rem; }
+  .plain .article.case-study { padding-top: 6rem; }
+}
