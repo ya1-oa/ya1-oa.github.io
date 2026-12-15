@@ -237,6 +237,14 @@ export function createCommands(m) {
       run(args, ctx) { ctx.print(args.join(' ')); }
     },
     {
+      name: 'descend', aliases: ['underground', '3blak'], summary: 'there is another side to this', usage: 'descend',
+      run(_, ctx) {
+        ctx.print({ text: 'THE FUTURE IS NOT INHERITED. IT IS ENGINEERED.', tone: 'accent' });
+        ctx.print({ text: 'Boarding the train to TRIPLE BLACK…', tone: 'dim' });
+        ctx.effect({ type: 'descend' });
+      }
+    },
+    {
       name: 'whoami', summary: 'who is on each side of the screen', usage: 'whoami',
       run(_, ctx) {
         ctx.print(`${SITE.name} — ${SITE.role}, ${SITE.location}.`);
