@@ -20,7 +20,7 @@ export const PLACES = {
         ['Anything worth seeing down here?', 'The cinema at the Studio. The bookshop at the Renaissance. Nothing’s showing yet, but go stand outside. You’ll see.', 'venues']
       ] }
     ],
-    objects: ['signal', 'foundations', 'about', 'now', 'venues', 'depot', 'tx-01']
+    objects: ['signal', 'foundations', 'about', 'now', 'venues', 'depot', 'tx-01', 'calls']
   },
   manifesto: {
     look: 'Every inch of this wall is paper. New posters go up over old ones. Some of the old ones still show through.',
@@ -28,8 +28,8 @@ export const PLACES = {
       ['What are these?', 'Twelve commitments. Short, so you can check whether we keep them.', 'theses'],
       ['Can I put something up?', 'If it’s good and it’s yours. Write in. Your name goes on it.', 'write'],
       ['Why paper?', 'Paper you can tear down. Nobody tears down anything they agree with.']
-    ] }],
-    objects: ['theses', 'symbols', 'write']
+    ] }, { npc: 11, name: 'THE STUDENT', hello: 'Which one are you here for?', topics: [['Which commitment matters most?', 'Read the system. Everything else follows from that one.', 'theses'], ['Who wrote these?', 'People who build things. Every line had to survive an argument.', 'about']] }],
+    objects: ['theses', 'symbols', 'write', 'foundations', 'about']
   },
   academy: {
     look: 'A chalkboard full of somebody’s working, a calendar thirty squares long, and the smell of old textbooks.',
@@ -38,7 +38,7 @@ export const PLACES = {
       ['What will I build?', 'A real application. Data model, API, interface, tests, deployed. Then you break it yourself and fix it. Day thirty you defend it in public.', 'days'],
       ['What do I read?', 'The free stuff that works. CS50, the Missing Semester, Nand to Tetris, OSTEP. It’s pinned to the wall.', 'curriculum'],
       ['How do I get in?', 'Write in. The first cohort is forming. Bring nothing but time.', 'residency']
-    ] }],
+    ] }, { npc: 21, name: 'THE NEW ARRIVAL', hello: 'First day. You too?', topics: [['Is it hard?', 'Day eleven is the interpreter. Everybody talks about day eleven.', 'days'], ['What do I need to start?', 'A laptop, a month, and the nerve to be wrong in front of people.', 'residency']] }],
     objects: ['residency', 'method', 'days', 'curriculum', 'groups']
   },
   'code-black': {
@@ -48,7 +48,7 @@ export const PLACES = {
       ['Show me something.', 'There’s a whole computer on that screen. Eight instructions. Step through it.', 'vm'],
       ['I heard there are messages.', 'Six of them, on six platforms, six encodings. The last letter of each spells a word. The terminal knows what to do with the word.', 'intercepts'],
       ['Where do I practise?', 'OverTheWire. picoCTF. Cryptopals. They were built for you to break.', 'labs']
-    ] }],
+    ] }, { npc: 31, name: 'THE NIGHT SHIFT', hello: 'Quiet tonight.', topics: [['What’s on your phone?', 'A Bandit level. Twenty-six to go.', 'labs'], ['Ever broken something real?', 'Only with permission. Write-ups or it didn’t happen.', 'practice']] }],
     objects: ['vm', 'intercepts', 'practice', 'labs', 'terminal', 'tx-02']
   },
   hall: {
@@ -57,8 +57,8 @@ export const PLACES = {
       ['What’s on the screen?', 'Conway’s Game of Life. Four rules, no player. Watch long enough and you’ll see machines.', 'simulation'],
       ['What do people study here?', 'Hard questions. How to tie an AI answer to its evidence. How to prove the software running is the software that was built.', 'questions'],
       ['How do I get standing?', 'By showing what you can do. Time served counts for nothing here.', 'console']
-    ] }],
-    objects: ['simulation', 'questions', 'console', 'seminar']
+    ] }, { npc: 41, name: 'THE CANDIDATE', hello: 'I’ve been watching that glider for an hour.', topics: [['What are you working on?', 'Whether an answer can carry its own evidence. Ask me in a year.', 'questions'], ['How do the seminars work?', 'One question, one reading, one evening of argument.', 'seminar']] }],
+    objects: ['simulation', 'questions', 'console', 'seminar', 'labs']
   },
   workshop: {
     look: 'Two lit windows into rooms full of circuit boards and solder smoke. A pegboard of tools. A bench that’s never clean.',
@@ -66,7 +66,7 @@ export const PLACES = {
       ['What’s being built?', 'Look in the window. Renderers, generators, interfaces. Everything on this floor was made here, and the journal says how.', 'journal'],
       ['How does the tunnel work?', 'One ray per character, cast into a box. Rails, sleepers, tiles, lamps. About eighty lines. The drawing’s on the wall.', 'tunnel'],
       ['Can I bring something?', 'Bring a build. Show it working or show where it broke. Both count.', 'bring']
-    ] }],
+    ] }, { npc: 51, name: 'THE APPRENTICE', hello: 'Mind the cable.', topics: [['What are you building?', 'A clock, from parts. It’s right twice a day.', 'bench'], ['Where do I learn this?', 'Ben Eater’s videos and a cheap breadboard. Start there.', 'tools']] }],
     objects: ['journal', 'bench', 'tunnel', 'tools', 'bring', 'tx-04']
   },
   archive: {
@@ -75,8 +75,8 @@ export const PLACES = {
       ['What’s in here?', 'Twenty-three entries, all documented. A notched bone, a wooden clock, a telegraph that let trains talk, the shape of the Earth for GPS.', 'entries'],
       ['Where should I start?', 'Granville Woods. His telegraph let moving trains talk to stations. You’re standing in his lineage.', 'entries'],
       ['Can I add something?', 'With sources. If they check out, it goes on the shelf with your name.', 'record']
-    ] }],
-    objects: ['entries', 'record', 'tx-03']
+    ] }, { npc: 61, name: 'THE RESEARCHER', hello: 'Three sources or it didn’t happen.', topics: [['What are you looking up?', 'Gladys West. The shape of the Earth, so GPS could work.', 'entries'], ['How do I add something?', 'With sources. The archivist checks every one.', 'record']] }],
+    objects: ['entries', 'record', 'tx-03', 'essays']
   },
   renaissance: {
     look: 'A saxophone poster, a magazine cover, and a bookshop with a warm window and a name over the door: AUDREY.',
@@ -84,8 +84,8 @@ export const PLACES = {
       ['What is this platform?', 'A journal. Essays, music, argument. The Harlem Renaissance printed its own magazines. Same idea, faster presses.', 'essays'],
       ['What’s the bookshop?', 'AUDREY. Go and look in the window. The door’s open.', 'venue:audrey'],
       ['Is there a salon?', 'When enough people write in. Bring something you made.', 'salons']
-    ] }],
-    objects: ['essays', 'salons', 'reading']
+    ] }, { npc: 71, name: 'THE EDITOR', hello: 'We’re short an essay for the next issue.', topics: [['What gets published?', 'Essays, criticism, music, argument. Things with a point of view.', 'essays'], ['Can I write for you?', 'Send it in. We read everything.', 'salons']] }],
+    objects: ['essays', 'salons', 'reading', 'record']
   },
   frequency: {
     look: 'A radio tower against a city sky. A booth with a microphone and a red light. Two speaker stacks humming.',
@@ -93,8 +93,8 @@ export const PLACES = {
       ['What’s playing?', 'Signal 01. Drums, bass and chords made live in your browser. Never the same twice.', 'broadcast'],
       ['What shows are there?', 'Build Log, Signal, Archive Hour. Each starts when its first voice writes in.', 'programmes'],
       ['Can I send music?', 'Original, yours, with the rights to share it. Tell me what you made it with.', 'send']
-    ] }],
-    objects: ['broadcast', 'programmes', 'send']
+    ] }, { npc: 81, name: 'THE SOUND ENGINEER', hello: 'Levels are fine. Nobody’s speaking yet.', topics: [['How does the broadcast work?', 'It’s made in your browser. Drums, bass, chords. No stream, no server.', 'broadcast'], ['Can I host something?', 'Pick a programme and write in.', 'programmes']] }],
+    objects: ['broadcast', 'programmes', 'send', 'calls']
   },
   exchange: {
     look: 'A ticker runs real products past a mural of a city. Next door, black glass and a pink sign: AGENCY.',
@@ -102,8 +102,8 @@ export const PLACES = {
       ['What’s traded here?', 'Ownership. Products real people paid for or ran their business on, and what each one taught.', 'owned'],
       ['What’s the store?', 'AGENCY. Motorsport, streetwear. The first drop is being cut. Go look.', 'venue:agency'],
       ['Who came before?', 'Emmit McHenry ran .com registration. John Henry Thompson wrote Lingo. Infrastructure has always been ours to own.', 'ledger']
-    ] }],
-    objects: ['owned', 'ledger', 'tx-05']
+    ] }, { npc: 91, name: 'THE FOUNDER', hello: 'Shipping beats planning.', topics: [['Any advice?', 'Sell the thing before you perfect the thing. Then perfect it.', 'owned'], ['What sells down here?', 'Things you can’t get anywhere else. Ask next door.', 'venue:agency']] }],
+    objects: ['owned', 'ledger', 'tx-05', 'machines', 'calls']
   },
   guild: {
     look: 'Seven banners hang down the platform. Engineering, medicine, law, science, architecture, business, the arts.',
@@ -111,17 +111,17 @@ export const PLACES = {
       ['What is the Guild?', 'Professionals holding each other to a high standard. Small circles by discipline. Mentorship, study, honest feedback.', 'disciplines'],
       ['What’s the standard?', 'Know your fundamentals cold. Keep a record of your work. Teach one person a year. Tell the truth about what you can do.', 'standard'],
       ['How do I join a circle?', 'Pick your banner and write in. Circles start when they have enough people.', 'disciplines']
-    ] }],
-    objects: ['disciplines', 'standard']
+    ] }, { npc: 101, name: 'THE FELLOW', hello: 'I’m under the medicine banner.', topics: [['What do the circles do?', 'Case review, board prep, honest feedback. Small groups.', 'disciplines'], ['Why a guild?', 'Because excellence is easier in company.', 'standard']] }],
+    objects: ['disciplines', 'standard', 'calls', 'paths']
   },
   network: {
     look: 'A globe drawn in light. A dish turned toward nothing. The whole map of the lines, as tall as you.',
     people: [{ npc: 110, name: 'THE SWITCHBOARD', hello: 'Connecting you. Hold, please.', topics: [
       ['How does this grow?', 'By people bringing real work. Pick a path that fits what you make.', 'paths'],
       ['What came through lately?', 'Builds, posters, essays, challenges. All on the signal.', 'signal'],
-      ['What do I have?', 'Your pass. It remembers where you’ve been, on this device only.', 'pass']
-    ] }],
-    objects: ['signal', 'paths', 'pass', 'calls']
+      ['What’s still forming?', 'Residencies, labs, circles, salons, game nights. Each starts when enough people write in.', 'calls']
+    ] }, { npc: 111, name: 'THE COURIER', hello: 'Got a package for whoever’s next.', topics: [['What’s in it?', 'Open calls. A residency, labs, salons, a jam.', 'calls'], ['Where should I go?', 'Wherever your work lives. The map’s right there.', 'travel']] }],
+    objects: ['signal', 'paths', 'calls', 'venues', 'now']
   },
   depot: {
     look: 'The mark in fourteen treatments. A battered case stencilled TRANSMISSION_001. A counter with things to take.',
@@ -129,7 +129,7 @@ export const PLACES = {
       ['What can I take?', 'The insignia in fourteen treatments, twelve posters, wallpapers for a phone or a desk. All of it drawn live.', 'insignia'],
       ['Posters?', 'Twelve compositions. Each one has a phone layout and a wide one.', 'posters'],
       ['Something nobody else has?', 'The generator. Every seed makes a new one.', 'generator']
-    ] }],
+    ] }, { npc: 121, name: 'THE COLLECTOR', hello: 'I take one of everything.', topics: [['Which poster?', 'The black on black one. Number ten.', 'posters'], ['Anything for my phone?', 'Lock screens, cut to size.', 'wallpapers']] }],
     objects: ['insignia', 'posters', 'wallpapers', 'generator']
   },
   studio: {
@@ -138,8 +138,8 @@ export const PLACES = {
       ['What’s LUCID?', 'Go in and find out. Take a seat near the front.', 'venue:lucid'],
       ['And the televisions?', 'WILTED. Don’t stare too long.', 'venue:wilted'],
       ['What does the Studio make?', 'Films, animation, original worlds. Every venue down here has a title sequence, a poster and a sound, made here.', 'slate']
-    ] }],
-    objects: ['slate']
+    ] }, { npc: 131, name: 'THE GRIP', hello: 'Careful. Cables everywhere.', topics: [['What gets made here?', 'Title sequences, posters, sound. One set for every venue.', 'slate'], ['Can I work here?', 'Animators, editors, composers. Write in.', 'slate']] }],
+    objects: ['slate', 'venues', 'calls']
   },
   arcade: {
     look: 'Cabinets humming in a row. Between them a dark alcove where a crystal turns light into colour on the floor.',
@@ -147,7 +147,7 @@ export const PLACES = {
       ['Which one works?', 'All of them. Line Runner’s the good one.', 'play'],
       ['What’s in the alcove?', 'CRYSTAL. People stand in there for a long time.', 'venue:crystal'],
       ['Who made consoles like these?', 'Jerry Lawson led the team that made game cartridges the standard. Every cabinet here owes him.', 'machines']
-    ] }],
+    ] }, { npc: 141, name: 'THE REGULAR', hello: 'Beat my score. You won’t.', topics: [['Which game?', 'Line Runner. Don’t hit the walls.', 'play'], ['What’s in the alcove?', 'CRYSTAL. Stand in there a while.', 'venue:crystal']] }],
     objects: ['play', 'machines', 'tx-06']
   },
   district: {
@@ -156,8 +156,8 @@ export const PLACES = {
       ['What’s through the gate?', 'Petals & Peril. Go and see who’s in there.', 'venue:petals'],
       ['And the booth?', 'Steamweaver. Somebody left the gears running.', 'venue:steamweaver'],
       ['When are game nights?', 'When enough people write in. Then we play, then we take the game apart.', 'nights']
-    ] }],
-    objects: ['nights']
+    ] }, { npc: 151, name: 'THE PLAYER', hello: 'Waiting for a team.', topics: [['For what?', 'Game night. It starts when enough of us write in.', 'nights'], ['What’s through the gate?', 'Petals & Peril. Don’t go alone.', 'venue:petals']] }],
+    objects: ['nights', 'play']
   },
   horizon: {
     look: 'A red sun behind a black skyline. Someone in a visor stares at it. The line ends here, or doesn’t.',
@@ -165,17 +165,17 @@ export const PLACES = {
       ['What is Horizon?', 'A long engineering programme. Its details stay below ground. The question is public.', 'question'],
       ['What’s the question?', 'What would it take for a community to own every layer it depends on?', 'question'],
       ['When will we hear more?', 'When there’s something real to show.', 'long']
-    ] }],
-    objects: ['question', 'study', 'long']
+    ] }, { npc: 161, name: 'THE NIGHT WATCH', hello: 'The sun doesn’t set down here.', topics: [['What do you study?', 'Stacks. Who owns each layer, and what that costs.', 'study'], ['Why ride the uncharted line?', 'Because nobody else does.', 'question']] }],
+    objects: ['question', 'study', 'long', 'about']
   },
   // ── venues: staff speak only in teasers ──
-  lucid: { look: 'A dark cinema. A projector beam full of dust lands on the screen. The seats are empty.', people: [{ npc: 500, name: 'THE USHER', hello: 'Any seat you like.', topics: [['What’s showing?', 'Not yet. Watch the screen anyway.', 'sequence'], ['What is LUCID?', 'Silver light. Waking. Clarity. That’s all I’m allowed to say.', 'question']] }], objects: ['sequence', 'question'] },
-  wilted: { look: 'A room of televisions, every one tuned slightly wrong. One chair facing all of them.', people: [], objects: ['sequence', 'question'] },
-  audrey: { look: 'Shelves to the ceiling. Rain on the window. One lamp lit over one book on the table.', people: [{ npc: 510, name: 'THE BOOKSELLER', hello: 'We’re not open. You can stay.', topics: [['Whose book is that?', 'Ask me again when it’s printed.', 'question'], ['When do you open?', 'When it’s ready. Leave your address and you’ll hear first.', 'question']] }], objects: ['sequence', 'question', 'shelves'] },
-  crystal: { look: 'A dark room. One crystal on a plinth, throwing colour across the floor. Two people looking up at it.', people: [{ npc: 520, name: 'THE DOCENT', hello: 'Don’t touch the glass.', topics: [['What is it?', 'CRYSTAL. Look into it. Tell me what you see.', 'question']] }], objects: ['sequence', 'question'] },
-  petals: { look: 'Lanterns over a street of stalls. Petals in the air. Something waiting past the last light.', people: [{ npc: 550, name: 'THE GATEKEEPER', hello: 'Did you come alone?', topics: [['What is this place?', 'Petals & Peril. It’s better with company.', 'question']] }], objects: ['sequence', 'question'] },
-  steamweaver: { look: 'Brass, steam and turning gears. A board of symbols lights up one at a time.', people: [{ npc: 560, name: 'THE TINKER', hello: 'Read the board. Go on.', topics: [['What are the symbols?', 'A language. You learn it by using it. Can you read it yet?', 'question']] }], objects: ['sequence', 'question'] },
-  agency: { look: 'Black on black. Neon pink. Yellow stripes cut for speed. Mannequins in jackets nobody can buy yet.', people: [{ npc: 540, name: 'THE CLERK', hello: 'We’re closed. We’re always closed until we’re not.', topics: [['What do you sell?', 'Motorsport. Streetwear. The first drop is being cut.', 'question']] }], objects: ['sequence', 'question'] }
+  lucid: { look: 'A dark cinema. A projector beam full of dust lands on the screen. The seats are empty.', people: [{ npc: 500, name: 'THE USHER', hello: 'Any seat you like.', topics: [['What’s showing?', 'Not yet. Watch the screen anyway.', 'sequence'], ['What is LUCID?', 'Silver light. Waking. Clarity. That’s all I’m allowed to say.', 'question']] }], objects: ['sequence', 'question', 'venues'] },
+  wilted: { look: 'A room of televisions, every one tuned slightly wrong. One chair facing all of them.', people: [], objects: ['sequence', 'question', 'venues'] },
+  audrey: { look: 'Shelves to the ceiling. Rain on the window. One lamp lit over one book on the table.', people: [{ npc: 510, name: 'THE BOOKSELLER', hello: 'We’re not open. You can stay.', topics: [['Whose book is that?', 'Ask me again when it’s printed.', 'question'], ['When do you open?', 'When it’s ready. Leave your address and you’ll hear first.', 'question']] }], objects: ['sequence', 'question', 'shelves', 'venues'] },
+  crystal: { look: 'A dark room. One crystal on a plinth, throwing colour across the floor. Two people looking up at it.', people: [{ npc: 520, name: 'THE DOCENT', hello: 'Don’t touch the glass.', topics: [['What is it?', 'CRYSTAL. Look into it. Tell me what you see.', 'question']] }], objects: ['sequence', 'question', 'venues'] },
+  petals: { look: 'Lanterns over a street of stalls. Petals in the air. Something waiting past the last light.', people: [{ npc: 550, name: 'THE GATEKEEPER', hello: 'Did you come alone?', topics: [['What is this place?', 'Petals & Peril. It’s better with company.', 'question']] }], objects: ['sequence', 'question', 'venues'] },
+  steamweaver: { look: 'Brass, steam and turning gears. A board of symbols lights up one at a time.', people: [{ npc: 560, name: 'THE TINKER', hello: 'Read the board. Go on.', topics: [['What are the symbols?', 'A language. You learn it by using it. Can you read it yet?', 'question']] }], objects: ['sequence', 'question', 'venues'] },
+  agency: { look: 'Black on black. Neon pink. Yellow stripes cut for speed. Mannequins in jackets nobody can buy yet.', people: [{ npc: 540, name: 'THE CLERK', hello: 'We’re closed. We’re always closed until we’re not.', topics: [['What do you sell?', 'Motorsport. Streetwear. The first drop is being cut.', 'question']] }], objects: ['sequence', 'question', 'venues'] }
 };
 
 // The things you can investigate. `view` says how the console shows them.
@@ -184,7 +184,7 @@ export const OBJECTS = {
   foundations: { title: 'ORIGIN / MIND / BODY', view: 'foundations' },
   about: { title: 'KNOWLEDGE IS A FORM OF INDEPENDENCE', view: 'notice', body: ['TRIPLE BLACK is a working network of people who study, build, publish and sell what they make.', 'Our currency is knowledge. Our discipline is mastery. Our output is creation.'] },
   now: { title: 'WHAT WE ARE DOING', view: 'now' },
-  venues: { title: 'NOW SHOWING', view: 'venues' },
+  venues: { title: 'NOW SHOWING IN THE NETWORK', view: 'venues' },
   depot: { title: 'THE SYMBOLS', view: 'go', to: 'depot' },
   theses: { title: 'TWELVE COMMITMENTS', view: 'theses' },
   symbols: { title: 'THE SYMBOL SHEET', view: 'go', to: 'depot' },
@@ -225,7 +225,6 @@ const wz = z + d;                                // how far down the tunnel`, no
   disciplines: { title: 'THE DISCIPLINES', view: 'disciplines' },
   standard: { title: 'THE STANDARD', view: 'notice', body: ['Know your field’s fundamentals cold.', 'Keep a record of your work.', 'Teach one person a year.', 'Tell the truth about what you can do.', 'Help the next person in.'] },
   paths: { title: 'PATHS IN', view: 'paths' },
-  pass: { title: 'YOUR TRANSIT PASS', view: 'pass' },
   calls: { title: 'OPEN CALLS', view: 'calls', keys: 'all' },
   insignia: { title: 'THE INSIGNIA · 14 TREATMENTS', view: 'treatments' },
   posters: { title: 'TWELVE POSTERS', view: 'posters' },

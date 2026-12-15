@@ -14,6 +14,7 @@ const vids = new Set(VENUES.map(v => v.id));
 const slugs = new Set(ARCHIVE.map(a => a.slug));
 const out = generate();
 const pageOf = id => out.get(id === 'central' ? '3blak/index.html' : `3blak/${id}.html`);
+import WALLS from '../js/tb/walls.mjs';
 const placesSrc = readFileSync(new URL('../js/tb/places.mjs', import.meta.url), 'utf8');
 
 test('every station is on a line, every line starts at Central, every stop exists', () => {
@@ -30,7 +31,7 @@ test('every place has a console page, a 3D build, a description and a text versi
     assert.match(h, /<article class="tv" id="text"/, `${id}: text version`);
     assert.match(h, /href="\/index\.html"/, `${id}: the surface`);
     assert.ok(PLACES[id]?.look, `${id}: look`);
-    assert.match(placesSrc, new RegExp(`(^|\\s)'?${id}'?\\(E`, 'm'), `${id}: a 3D build`);
+    assert.match(placesSrc, new RegExp(`(^|\\s)'?${id}'?(\\(E|: \\(E)`, 'm'), `${id}: a 3D build`);
   }
   assert.ok(out.get(`3blak/x/${SUBLEVEL_KEY}.html`));
 });
@@ -47,7 +48,7 @@ test('everything you can click or ask about leads somewhere real', () => {
     assert.ok(ids.has(id) || vids.has(id), `place ${id}`);
     for (const o of P.objects) assert.ok(OBJECTS[o] || /^tx-0[1-6]$/.test(o), `${id}: object ${o}`);
     for (const p of P.people) {
-      assert.match(placesSrc, new RegExp(`npc\\(W, ${p.npc},`), `${id}: ${p.name} stands somewhere`);
+      assert.match(placesSrc, new RegExp(`(npc\\(W, |\\[)${p.npc}, '`), `${id}: ${p.name} stands somewhere`);
       for (const [q, a, then] of p.topics) {
         assert.ok(q.endsWith('?') || q.endsWith('.'), `${p.name}: ${q}`);
         assert.ok(a.length < 260, `${p.name} keeps it short`);
@@ -68,7 +69,7 @@ test('venues are teasers: staff say nothing beyond the title, the mood and the q
     for (const k of Object.keys(v)) assert.ok(allowed.has(k), `${v.id}: unexpected field ${k}`);
     assert.ok(ids.has(v.at), `${v.id} lives at a real station`);
     assert.ok(v.question.endsWith('?'));
-    assert.match(placesSrc, new RegExp(`'${v.id}'(, seqMod)?\\)`), `${v.id} has a door on its platform`);
+    assert.ok(WALLS[v.at].spots.some(sp => sp.go === `venue:${v.id}`), `${v.id} has a door on its platform`);
     for (const p of PLACES[v.id].people) for (const [, a] of p.topics) assert.ok(a.length < 120, `${v.id}: ${p.name} stays brief`);
   }
 });
@@ -109,4 +110,24 @@ test('the underground stays clear of private material and invented people', () =
   for (const f of ['../data/tripleblack.mjs', '../data/tb-world.mjs', '../js/tb/app.mjs', '../js/tb/places.mjs', '../js/tb/engine3d.mjs', '../js/tb/sequences.mjs', '../js/tb/sound.mjs', '../js/tb/transit.mjs', '../js/tb/people.mjs', '../tools/tb-textures.py'])
     assert.deepEqual(findPrivate(readFileSync(new URL(f, import.meta.url), 'utf8'), { underground: true }), [], f);
   assert.doesNotMatch(text, /testimonial|member since|chapter president|joined in 20/i);
+});
+
+test('every place has its full wall composition, with hotspots that lead somewhere', () => {
+  for (const id of [...ids, ...vids]) {
+    const w = WALLS[id];
+    assert.ok(w, `${id}: a wall`);
+    assert.ok(existsSync(new URL(`../3blak/tex/wall-${id}.jpg`, import.meta.url)), `${id}: wall texture`);
+    assert.ok(w.px > 1, `${id}: wall shape`);
+    for (const sp of w.spots) {
+      assert.ok(sp.u >= 0 && sp.u <= 1 && sp.v >= -0.2 && sp.v <= 1.2, `${id}: ${sp.label} on the wall`);
+      const go = sp.go;
+      if (go.startsWith('ride:')) assert.ok(ids.has(go.slice(5)), `${id}: ride ${go}`);
+      else if (go.startsWith('venue:')) assert.ok(vids.has(go.slice(6)), `${id}: venue ${go}`);
+    }
+    for (const r of w.relief ?? []) assert.ok(r.d > 0 && r.r.every(Number.isFinite), `${id}: relief ${r.k}`);
+  }
+});
+
+test('the console has no dossier', () => {
+  for (const id of [...ids, ...vids]) assert.doesNotMatch(pageOf(id), /DOSSIER|data-act-btn="dossier"/, id);
 });

@@ -98,16 +98,16 @@ ${FONTS.map(f => `<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" 
     <div class="con-sys"><button type="button" id="tb-sound" aria-pressed="false">sound off</button><button type="button" id="tb-text" aria-pressed="false">text</button><a href="/index.html">surface ↑</a></div>
   </header>
   <section class="con-view" aria-label="${esc(`${nameOf(id)}: ${PLACES[id].look}`)}">
-    <canvas class="con-canvas" tabindex="0" aria-label="The view. Arrow keys or W A S D walk the platform; drag to look; click on people and things."></canvas>
+    <canvas class="con-canvas" tabindex="0" aria-label="The view. W A S D or the arrow keys walk; drag to look; click or press E to use what is in front of you."></canvas>
     <div class="con-tags"></div>
     <div class="con-label" hidden></div>
+    <p class="con-say" data-say hidden></p>
+    <section class="board" data-board hidden aria-live="polite"></section>
+    <section class="dialog" data-dialog hidden aria-live="polite"></section>
+    <button type="button" class="prompt" data-prompt hidden></button>
+    <p class="con-hint" data-hint>W A S D walk · drag to look · click or E to use</p>
+    <div class="stick" data-stick aria-hidden="true"><span></span></div>
   </section>
-  <aside class="con-side">
-    <nav class="con-acts" aria-label="Actions">
-      <button type="button" data-act-btn="look">LOOK</button><button type="button" data-act-btn="talk">TALK</button><button type="button" data-act-btn="investigate">INVESTIGATE</button><button type="button" data-act-btn="travel">TRAVEL</button><button type="button" data-act-btn="dossier">DOSSIER</button><button type="button" data-act="leave" hidden>LEAVE</button>
-    </nav>
-    <div class="con-panel" aria-live="polite"><p class="p-look">${esc(PLACES[id].look)}</p></div>
-  </aside>
   <footer class="con-pa" aria-hidden="true"><span>TBT</span><b data-pa></b></footer>
 </main>
 ${textVersion(id)}

@@ -14,6 +14,7 @@
 const RAMP = ' .:-=+*#%@';
 const AMBER = [1.0, 0.74, 0.42];
 const TMP = [0, 0, 0], NN = [0, 0, 0];
+const lum = (C, k) => 0.299 * C[k * 3] + 0.587 * C[k * 3 + 1] + 0.114 * C[k * 3 + 2];
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 
 export function rgb(h) { return [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255]; }
@@ -173,14 +174,16 @@ export class Engine {
       else if (H.axis === 1) { ny = dy > 0 ? -1 : 1; u = (px - B[o]) / (B[o + 3] - B[o]); v = (pz - B[o + 2]) / (B[o + 5] - B[o + 2]); }
       else { nz = dz > 0 ? -1 : 1; u = (px - B[o]) / (B[o + 3] - B[o]); v = 1 - (py - B[o + 1]) / (B[o + 4] - B[o + 1]); if (nz > 0) u = 1 - u; }
     }
-    let r = m.c[0], g = m.c[1], bl = m.c[2];
     const face = H.axis === 0 ? (nx > 0 ? '+x' : '-x') : H.axis === 1 ? (ny > 0 ? '+y' : '-y') : (nz > 0 ? '+z' : '-z');
+    if (H.p < 0 && m.face && face !== m.face) { const sd = this.world.boxes[H.i].side; if (sd) m = sd; }
+    let r = m.c[0], g = m.c[1], bl = m.c[2];
     let lit = true;
     if (m.tex && (H.p >= 0 || !m.face || m.face === face)) {
       const T = this.tex.get(m.tex);
       if (T) {
         let tu = u, tv = v;
         if (m.rep) { tu = (tu * m.rep[0]) % 1; tv = (tv * m.rep[1]) % 1; }
+        if (m.sub) { tu = m.sub[0] + tu * m.sub[2]; tv = m.sub[1] + tv * m.sub[3]; }
         const k = (Math.min(T.h - 1, Math.floor(tv * T.h)) * T.w + Math.min(T.w - 1, Math.floor(tu * T.w))) * 4;
         r = T.d[k] / 255 * (m.tint?.[0] ?? 1); g = T.d[k + 1] / 255 * (m.tint?.[1] ?? 1); bl = T.d[k + 2] / 255 * (m.tint?.[2] ?? 1);
         if (m.glow) lit = false;
@@ -207,8 +210,19 @@ export class Engine {
       r += rc[0] * m.wet; g += rc[1] * m.wet; bl += rc[2] * m.wet;
     }
     const f = 1 - Math.exp(-H.t * W.fogK);
-    out[0] = r + (W.fog[0] - r) * f; out[1] = g + (W.fog[1] - g) * f; out[2] = bl + (W.fog[2] - bl) * f;
-    out[3] = m.hue ?? 0; out[4] = m.tex && H.p < 0 ? 1 : 0;
+    r = r + (W.fog[0] - r) * f; g = g + (W.fog[1] - g) * f; bl = bl + (W.fog[2] - bl) * f;
+    // haze: light scattered by the air along the ray, closest to each light
+    if (depth === 0 && W.haze) {
+      for (const L of this.L) {
+        const lx = L.x - ox, ly = L.y - oy, lz = L.z - oz;
+        let s = lx * dx + ly * dy + lz * dz; if (s < 0) continue; if (s > H.t) s = H.t;
+        const qx = lx - dx * s, qy = ly - dy * s, qz = lz - dz * s, d2 = qx * qx + qy * qy + qz * qz;
+        const k = W.haze * L.i / (1 + d2 * 9);
+        r += L.c[0] * k; g += L.c[1] * k; bl += L.c[2] * k;
+      }
+    }
+    out[0] = r; out[1] = g; out[2] = bl;
+    out[3] = m.hue ?? 0; out[4] = m.tex && H.p < 0 ? 1 : 0; out[5] = u; out[6] = v;
   }
 
   // ── a frame ───────────────────────────────────────────────────────────────────
@@ -233,9 +247,9 @@ export class Engine {
     this.P = (W.people || []).map(q => { const nx = cx - q.x, nz = cz - q.z, l = Math.hypot(nx, nz) || 1; return { ...q, nx: nx / l, nz: nz / l }; });
     const { cols, rows, C, Z, I } = this;
     const aspect = (cols * this.cw) / (rows * this.ch), tf = Math.max(Math.tan(this.fov / 2), Math.tan(0.74) / aspect) / this.zoom;
-    const H = { t: 0, i: 0, axis: 0, p: -1 }, out = [0, 0, 0, 0, 0];
+    const H = { t: 0, i: 0, axis: 0, p: -1 }, out = [0, 0, 0, 0, 0, 0, 0];
     this.low = this.scale > 1.15 || this.vw < 600;
-    if (!this.hue || this.hue.length !== cols * rows) { this.hue = new Float32Array(cols * rows); this.flat = new Uint8Array(cols * rows); }
+    if (!this.hue || this.hue.length !== cols * rows) { this.hue = new Float32Array(cols * rows); this.flat = new Uint8Array(cols * rows); this.U = new Float32Array(cols * rows); this.V = new Float32Array(cols * rows); }
     for (let j = 0; j < rows; j++) {
       const sy2 = (1 - 2 * (j + 0.5) / rows) * tf;
       for (let i = 0; i < cols; i++) {
@@ -246,7 +260,7 @@ export class Engine {
         this.shade(cx, cy, cz, dx, dy, dz, H, out);
         const k = j * cols + i;
         C[k * 3] = out[0]; C[k * 3 + 1] = out[1]; C[k * 3 + 2] = out[2];
-        Z[k] = H.t; I[k] = H.p >= 0 ? 100000 + (W.people[H.p].id ?? H.p) : H.i; this.hue[k] = out[3]; this.flat[k] = out[4];
+        Z[k] = H.t; I[k] = H.p >= 0 ? 100000 + (W.people[H.p].id ?? H.p) : H.i; this.hue[k] = out[3]; this.flat[k] = out[4]; this.U[k] = out[5]; this.V[k] = out[6];
       }
     }
     this.draw();
@@ -280,10 +294,15 @@ export class Engine {
         else if (nearR || nearL) ch = '|';
         else if (nearD) ch = '_';
         else if (nearU) ch = '-';
-        else if (this.flat[k]) ch = ' ';
+        else if (this.flat[k]) {
+          // on pictures, mark strong edges with line characters and leave the rest to the colour
+          const Lr = i < cols - 1 ? lum(C, k + 1) : L, Ld = j < rows - 1 ? lum(C, k + cols) : L;
+          const gx = Lr - L, gy = Ld - L, gm = Math.abs(gx) + Math.abs(gy);
+          ch = gm > 0.22 ? (Math.abs(gx) > Math.abs(gy) * 2 ? '|' : Math.abs(gy) > Math.abs(gx) * 2 ? '-' : (gx * gy > 0 ? '\\' : '/')) : ' ';
+        }
         else { const v = Math.min(1, L * dim * 1.25); ch = v < 0.05 ? ' ' : RAMP[Math.min(9, Math.floor(Math.pow(v, 1.1) * 9.99))]; }
         glyph[i] = ch;
-        const band = Math.min(3, Math.floor(Math.min(1, L * dim * 1.2) * 4));
+        const band = Math.max(0, Math.min(3, Math.floor(Math.min(1, L * dim * 1.2) * 4) || 0));
         bands[band].push(i);
       }
       for (let b = 0; b < 4; b++) {
@@ -294,11 +313,26 @@ export class Engine {
       }
     }
     this.pix.getContext('2d').putImageData(img, 0, 0);
+    // bloom source: only what is bright, at the same cell resolution
+    this.bl ??= document.createElement('canvas');
+    if (this.bl.width !== cols || this.bl.height !== rows) { this.bl.width = cols; this.bl.height = rows; this.blImg = this.bl.getContext('2d').createImageData(cols, rows); }
+    const bd = this.blImg.data;
+    for (let k = 0; k < cols * rows; k++) { const r = d[k * 4], g = d[k * 4 + 1], b = d[k * 4 + 2], m = Math.max(r, g, b), x = m > 150 ? (m - 150) / 105 : 0; bd[k * 4] = r * x; bd[k * 4 + 1] = g * x; bd[k * 4 + 2] = b * x; bd[k * 4 + 3] = 255; }
+    this.bl.getContext('2d').putImageData(this.blImg, 0, 0);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
     const dpr = this.cv.width / this.vw;
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, this.cv.width, this.cv.height);
     ctx.drawImage(this.pix, 0, 0, cols * this.cw * dpr, rows * this.ch * dpr);
+    // the glow: the bright cells drawn small and soft, then stretched and added
+    this.bl2 ??= document.createElement('canvas');
+    const bw = Math.max(1, Math.round(cols / 4)), bh = Math.max(1, Math.round(rows / 4));
+    if (this.bl2.width !== bw) { this.bl2.width = bw; this.bl2.height = bh; }
+    const b2 = this.bl2.getContext('2d'); b2.imageSmoothingEnabled = true; b2.clearRect(0, 0, bw, bh); b2.drawImage(this.bl, 0, 0, bw, bh);
+    ctx.imageSmoothingEnabled = true; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.85;
+    ctx.drawImage(this.bl2, 0, 0, cols * this.cw * dpr, rows * this.ch * dpr);
+    ctx.globalAlpha = 0.5; ctx.drawImage(this.bl, 0, 0, cols * this.cw * dpr, rows * this.ch * dpr);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     ctx.restore();
     ctx.textBaseline = 'top';
     for (let j = 0; j < rows; j++) {
@@ -318,9 +352,10 @@ export class Engine {
     const i = Math.floor(x / this.cw), j = Math.floor(y / this.ch);
     if (i < 0 || j < 0 || i >= this.cols || j >= this.rows) return null;
     const id = this.I[j * this.cols + i];
-    if (id >= 100000) return { person: id - 100000 };
+    const k = j * this.cols + i;
+    if (id >= 100000) return { person: id - 100000, t: this.Z[k] };
     const b = this.world?.boxes[id];
-    return b?.act ? { box: b } : null;
+    return b?.act || b?.spots ? { box: b, u: this.U[k], v: this.V[k], t: this.Z[k] } : null;
   }
   // Where a world point lands on screen (for labels), or null when behind the camera.
   project(px, py, pz) {

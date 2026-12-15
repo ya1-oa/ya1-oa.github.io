@@ -30,28 +30,29 @@
     <div class="con-sys"><button type="button" id="tb-sound" aria-pressed="false">sound off</button><button type="button" id="tb-text" aria-pressed="false">text</button><a href="/index.html">surface ↑</a></div>
   </header>
   <section class="con-view" aria-label="THE HALL: Two stone columns and a screen as wide as the wall. On it, cells live and die by four rules.">
-    <canvas class="con-canvas" tabindex="0" aria-label="The view. Arrow keys or W A S D walk the platform; drag to look; click on people and things."></canvas>
+    <canvas class="con-canvas" tabindex="0" aria-label="The view. W A S D or the arrow keys walk; drag to look; click or press E to use what is in front of you."></canvas>
     <div class="con-tags"></div>
     <div class="con-label" hidden></div>
+    <p class="con-say" data-say hidden></p>
+    <section class="board" data-board hidden aria-live="polite"></section>
+    <section class="dialog" data-dialog hidden aria-live="polite"></section>
+    <button type="button" class="prompt" data-prompt hidden></button>
+    <p class="con-hint" data-hint>W A S D walk · drag to look · click or E to use</p>
+    <div class="stick" data-stick aria-hidden="true"><span></span></div>
   </section>
-  <aside class="con-side">
-    <nav class="con-acts" aria-label="Actions">
-      <button type="button" data-act-btn="look">LOOK</button><button type="button" data-act-btn="talk">TALK</button><button type="button" data-act-btn="investigate">INVESTIGATE</button><button type="button" data-act-btn="travel">TRAVEL</button><button type="button" data-act-btn="dossier">DOSSIER</button><button type="button" data-act="leave" hidden>LEAVE</button>
-    </nav>
-    <div class="con-panel" aria-live="polite"><p class="p-look">Two stone columns and a screen as wide as the wall. On it, cells live and die by four rules.</p></div>
-  </aside>
   <footer class="con-pa" aria-hidden="true"><span>TBT</span><b data-pa></b></footer>
 </main>
 <article class="tv" id="text" aria-labelledby="tv-h">
 <h1 id="tv-h">THE HALL</h1>
 <p>Think in systems.</p>
 <p>Two stone columns and a screen as wide as the wall. On it, cells live and die by four rules.</p>
-<h2>People here</h2><section><h3>THE MODERATOR</h3><p>“Take a seat. Pick a question.”</p><dl><dt>What’s on the screen?</dt><dd>Conway’s Game of Life. Four rules, no player. Watch long enough and you’ll see machines.</dd><dt>What do people study here?</dt><dd>Hard questions. How to tie an AI answer to its evidence. How to prove the software running is the software that was built.</dd><dt>How do I get standing?</dt><dd>By showing what you can do. Time served counts for nothing here.</dd></dl></section>
+<h2>People here</h2><section><h3>THE MODERATOR</h3><p>“Take a seat. Pick a question.”</p><dl><dt>What’s on the screen?</dt><dd>Conway’s Game of Life. Four rules, no player. Watch long enough and you’ll see machines.</dd><dt>What do people study here?</dt><dd>Hard questions. How to tie an AI answer to its evidence. How to prove the software running is the software that was built.</dd><dt>How do I get standing?</dt><dd>By showing what you can do. Time served counts for nothing here.</dd></dl></section><section><h3>THE CANDIDATE</h3><p>“I’ve been watching that glider for an hour.”</p><dl><dt>What are you working on?</dt><dd>Whether an answer can carry its own evidence. Ask me in a year.</dd><dt>How do the seminars work?</dt><dd>One question, one reading, one evening of argument.</dd></dl></section>
 <h2>What you can find</h2>
 <h3 id="simulation">FOUR RULES</h3><p>A live cell with two or three neighbours survives. A dead cell with exactly three comes alive. Everything else dies.</p><p>From that: gliders, oscillators, and machines that compute.</p>
 <h3 id="questions">OPEN QUESTIONS</h3><ul><li><strong>Evidence</strong>: How do you tie an AI answer to its evidence?</li><li><strong>Reproducible builds</strong>: How do you prove the software running is the software that was built?</li><li><strong>Self-healing systems</strong>: Where do distributed systems break, and how do they recover on their own?</li><li><strong>Public records</strong>: How should a city’s public records be read when what matters is how they changed?</li></ul>
 <h3 id="console">THE FIRST EXPERIMENT</h3><p>ASI Console: five turns to balance evaluation, oversight and capacity, with a log that explains every outcome.</p><p><a href="/console.html">play ASI Console</a></p>
 <h3 id="seminar">SEMINARS</h3><ul><li><strong>SEMINAR · THE HALL</strong> (forming): One open question, one reading, one evening of argument. <a href="mailto:galaxielsaga@gmail.com?subject=TRIPLE%20BLACK%20%C2%B7%20SEMINAR%20%C2%B7%20THE%20HALL">Write in</a></li></ul>
+<h3 id="labs">LABS BUILT TO BE BROKEN</h3><ul><li><a href="https://overthewire.org/wargames/bandit/">OverTheWire: Bandit</a>: Learn the shell by breaking into levels that were built to be broken.</li><li><a href="https://picoctf.org/">picoCTF</a>: Capture-the-flag challenges designed for learners.</li><li><a href="https://cryptopals.com/">Cryptopals</a>: Break real cryptography, one exercise at a time.</li><li><a href="https://owasp.org/www-project-top-ten/">OWASP Top Ten</a>: The most common ways web applications are broken, and how to defend them.</li><li><a href="https://www.linuxfromscratch.org/">Linux From Scratch</a>: Build a working Linux system from source.</li><li><a href="https://eater.net/">Ben Eater</a>: Build an 8-bit computer and a 6502 computer on breadboards.</li></ul>
 <h2>The network</h2>
 <ul><li>Line 01, Knowledge &amp; Technology: <a href="/3blak/">CENTRAL</a> · <a href="/3blak/academy.html">THE ACADEMY</a> · <a href="/3blak/code-black.html">CODE BLACK</a> · <a href="/3blak/hall.html">THE HALL</a> · <a href="/3blak/workshop.html">THE WORKSHOP</a></li><li>Line 02, Origin &amp; Culture: <a href="/3blak/">CENTRAL</a> · <a href="/3blak/manifesto.html">THE MANIFESTO</a> · <a href="/3blak/archive.html">THE ARCHIVE</a> · <a href="/3blak/renaissance.html">THE RENAISSANCE</a> · <a href="/3blak/frequency.html">BLACK FREQUENCY</a></li><li>Line 03, Enterprise &amp; Mastery: <a href="/3blak/">CENTRAL</a> · <a href="/3blak/exchange.html">THE EXCHANGE</a> · <a href="/3blak/guild.html">THE GUILD</a> · <a href="/3blak/network.html">THE NETWORK</a></li><li>Line 04, Creation &amp; Imagination: <a href="/3blak/">CENTRAL</a> · <a href="/3blak/depot.html">THE DEPOT</a> · <a href="/3blak/studio.html">THE STUDIO</a> · <a href="/3blak/arcade.html">ARCADE BLACK</a> · <a href="/3blak/district.html">THE DISTRICT</a> · <a href="/3blak/workshop.html">THE WORKSHOP</a></li><li>Line 05, Uncharted: <a href="/3blak/">CENTRAL</a> · <a href="/3blak/horizon.html">HORIZON</a> · <a href="/3blak/network.html">THE NETWORK</a></li></ul>
 <p><a href="/index.html">Back to the surface: Meridian</a></p>
