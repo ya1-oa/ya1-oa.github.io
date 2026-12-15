@@ -65,6 +65,8 @@ For each character cell: sample the field (five drifting Gaussian wells over a t
 
 ## TRIPLE BLACK (/3blak/)
 
+**Two kinds of page.** The places built as walkable 3D sets (`WALK` in tools/tb-pages.mjs: the Renaissance, the Studio, AUDREY, LUCID, WILTED) are 3D console pages on computers (js/tb/app.mjs). Every other place is a flat page: the scene up top, the sections below (tools/tb-flat.mjs, js/tb/world.mjs, js/tb/scene.mjs, assets/tb-flat.css). Phones always get the flat page: a 3D page forwards them to `/3blak/flat/<id>.html`. Rides between the two kinds hand off through `tb-ride` in sessionStorage (js/tb/transit.mjs). To promote a place to 3D, build its set in js/tb/places.mjs and add it to `WALK` in tools/tb-pages.mjs and js/tb/app.mjs. tests/tb.test.mjs fails if any underground link leads nowhere.
+
 An isolated route with its own stylesheet (assets/tb.css) and runtime. It shares only the build with Meridian. It plays like an old detective game: one console screen, a 3D place drawn in ASCII, and five actions (LOOK, TALK, INVESTIGATE, TRAVEL, DOSSIER).
 
 - **Content.**

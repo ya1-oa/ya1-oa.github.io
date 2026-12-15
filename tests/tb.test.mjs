@@ -8,6 +8,7 @@ import { encode, decode } from '../js/tb/cipher.mjs';
 import { renderSubway } from '../js/tb/subway.mjs';
 import { generate } from '../tools/build.mjs';
 import { findPrivate } from './deny.mjs';
+import { WALK } from '../tools/tb-pages.mjs';
 
 const ids = new Set(STATIONS.map(s => s.id));
 const vids = new Set(VENUES.map(v => v.id));
@@ -22,18 +23,44 @@ test('every station is on a line, every line starts at Central, every stop exist
   for (const s of STATIONS) assert.ok(LINES.some(l => l.stops.includes(s.id)), `${s.id} is on a line`);
 });
 
-test('every place has a console page, a 3D build, a description and a text version', () => {
+test('the built places are 3D on computers and flat on phones; every other place is a flat page', () => {
   for (const id of [...ids, ...vids]) {
     const h = pageOf(id);
     assert.ok(h, id);
-    assert.match(h, new RegExp(`<body class="tbc" data-place="${id}">`), `${id}: console`);
-    assert.match(h, /class="con-canvas"/, `${id}: view`);
-    assert.match(h, /<article class="tv" id="text"/, `${id}: text version`);
     assert.match(h, /href="\/index\.html"/, `${id}: the surface`);
-    assert.ok(PLACES[id]?.look, `${id}: look`);
-    assert.match(placesSrc, new RegExp(`(^|\\s)'?${id}'?(\\(E|: \\(E)`, 'm'), `${id}: a 3D build`);
+    if (WALK.includes(id)) {
+      assert.match(h, new RegExp(`<body class="tbc" data-place="${id}">`), `${id}: console`);
+      assert.match(h, /class="con-canvas"/, `${id}: view`);
+      assert.match(h, /<article class="tv" id="text"/, `${id}: text version`);
+      assert.match(h, new RegExp(`location\\.replace\\('/3blak/flat/${id}\\.html'`), `${id}: phones go flat`);
+      assert.ok(PLACES[id]?.look, `${id}: look`);
+      assert.match(placesSrc, new RegExp(`(^|\\s)'?${id}'?(\\(E|: \\(E)`, 'm'), `${id}: a 3D build`);
+      const f = out.get(`3blak/flat/${id}.html`);
+      assert.ok(f, `${id}: flat version`);
+      assert.match(f, /<script type="module" src="\/js\/tb\/world\.mjs">/, `${id}: flat runtime`);
+      assert.match(f, /noindex/, `${id}: flat copy not indexed`);
+    } else {
+      assert.match(h, /<link rel="stylesheet" href="\/assets\/tb-flat\.css">/, `${id}: flat styles`);
+      assert.match(h, /<script type="module" src="\/js\/tb\/world\.mjs">/, `${id}: flat runtime`);
+      assert.match(h, /<main id="main">/, `${id}: main`);
+      assert.match(h, /id="here"/, `${id}: content`);
+      assert.doesNotMatch(h, /con-canvas/, `${id}: not a console`);
+    }
   }
   assert.ok(out.get(`3blak/x/${SUBLEVEL_KEY}.html`));
+});
+
+test('nothing on the underground leads nowhere', () => {
+  const idsIn = h => new Set([...h.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
+  const file = p => p.endsWith('/') ? `${p.slice(1)}index.html` : p.slice(1);
+  for (const [path, h] of out) {
+    if (!path.endsWith('.html')) continue;
+    for (const m of h.matchAll(/\shref="(\/3blak\/[^"#]*)(?:#([^"]+))?"/g)) {
+      const target = out.get(file(m[1]));
+      assert.ok(target, `${path}: ${m[1]} exists`);
+      if (m[2]) assert.ok(idsIn(target).has(m[2]) || idsIn(out.get(`3blak/flat/${file(m[1]).replace('3blak/', '')}`) ?? '').has(m[2]), `${path}: ${m[1]}#${m[2]} exists`);
+    }
+  }
 });
 
 test('every textured surface has its texture file', () => {

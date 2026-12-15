@@ -615,9 +615,12 @@ async function leaveVenue() {
   await fadeTo(false, 450);
   mode = 'walk'; busy = false;
 }
+// Places built in 3D. A trip anywhere else rides the tunnel to that place's own page.
+const WALK = ['renaissance', 'studio', 'audrey', 'lucid', 'wilted'];
 // The train: it pulls in, you step aboard, the tunnel runs past the windows, and you step off.
 async function travel(to) {
   if (busy || !to || to === here) return;
+  if (!WALK.includes(to)) { busy = true; closeBoard(true); closeDialog(); mode = 'cut'; return leavePage(hrefOf(to), { name: nameOf(to), color: V[to]?.color ?? lineOf(V[to] ? V[to].at : to).color, sound }); }
   if (V[to] && V[to].at === station && !V[here]) return goVenue(to);
   const dest = V[to] ? V[to].at : to;
   busy = true; closeBoard(true); closeDialog(); mode = 'cut'; prompt.hidden = true;
@@ -644,7 +647,7 @@ async function travel(to) {
   mode = 'walk'; busy = false;
   if (V[to]) goVenue(to);
 }
-addEventListener('popstate', e => { const to = e.state?.place ?? document.body.dataset.home; if (to && to !== here) { busy = false; mode = 'walk'; loadPlace(to); } });
+addEventListener('popstate', e => { const to = e.state?.place ?? document.body.dataset.home; if (!to || to === here) return; if (!WALK.includes(to)) { location.href = hrefOf(to); return; } busy = false; mode = 'walk'; loadPlace(to); });
 
 // ── clicks on boards and dialogue ──────────────────────────────────────────────
 document.addEventListener('click', e => {

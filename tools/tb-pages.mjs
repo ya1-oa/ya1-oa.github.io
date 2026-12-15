@@ -5,6 +5,7 @@
 
 import { TB, LINES, STATIONS, VENUES, ARCHIVE, TRANSMISSIONS, SUBLEVEL_KEY, CALLS, SIGNAL, RESOURCES, CONTACT } from '../data/tripleblack.mjs';
 import { PLACES, OBJECTS, THESES, ESSAYS } from '../data/tb-world.mjs';
+import { flatPages } from './tb-flat.mjs';
 import { VIEW, CORE, FRAME } from '../js/tb/insignia.mjs';
 import { encode } from '../js/tb/cipher.mjs';
 
@@ -82,6 +83,7 @@ function page(id) {
 <meta property="og:type" content="website">
 <meta property="og:image" content="${ORIGIN}/3blak/og.png">
 <link rel="icon" href="/3blak/insignia.svg" type="image/svg+xml">
+<script>try{if(matchMedia('(pointer: coarse)').matches||innerWidth<820)location.replace('/3blak/flat/${id}.html'+location.hash)}catch(e){}</script>
 <script>try{var r=JSON.parse(sessionStorage.getItem('tb-ride')||'null');if(r&&Date.now()-r.at<15000&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('tb-arriving')}catch(e){}</script>
 ${FONTS.map(f => `<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="modulepreload" href="/js/tb/app.mjs">
@@ -117,27 +119,18 @@ ${textVersion(id)}
 `;
 }
 
-function sublevelPage() {
-  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>THE SUBLEVEL · TRIPLE BLACK</title><meta name="description" content="Transmission 000."><meta name="robots" content="noindex">
-<link rel="icon" href="/3blak/insignia.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/tb.css"></head>
-<body class="tbc sub"><a class="skip" href="#main">Skip to content</a><canvas class="tb-transit" aria-hidden="true"></canvas>
-<main id="main" class="sublevel"><p class="sub-k">L00 · TRANSMISSION 000</p><h1>THE SUBLEVEL</h1>
-<p>Six messages, one word: <code>engine</code>. That is what this network is for. It turns what we know into what we make.</p>
-<p>Everything above you was built by people who were told, in small ways, that the machine belonged to someone else. It belongs to whoever reads it. The network belongs to whoever builds it.</p>
-<p>Read. Build. Ship. Teach what you learn. Leave the door open behind you.</p>
-<p><a href="/3blak/">← back to Central</a></p></main>
-<script type="module">import { riding, arrive } from '/js/tb/transit.mjs'; const r = riding(); if (r) arrive(r, { name: 'THE SUBLEVEL', color: '#ffb000' });</script>
-</body></html>
-`;
-}
-
+// The places built as walkable 3D sets. Everything else, and every place on a phone, is a flat
+// page: the scene up top and the sections below it (tools/tb-flat.mjs).
+export const WALK = ['renaissance', 'studio', 'audrey', 'lucid', 'wilted'];
 export function tbPages() {
   const out = new Map();
-  for (const s of STATIONS) out.set(s.id === 'central' ? '3blak/index.html' : `3blak/${s.id}.html`, page(s.id));
-  for (const v of VENUES) out.set(`3blak/${v.id}.html`, page(v.id));
-  out.set(SUBLEVEL_PATH, sublevelPage());
+  for (const [path, html] of flatPages()) {
+    const id = path === '3blak/index.html' ? 'central' : path.replace(/^3blak\/|\.html$/g, '');
+    if (WALK.includes(id)) {
+      out.set(`3blak/flat/${id}.html`, html.replace(`<link rel="canonical" href="${ORIGIN}/3blak/${id}.html">`, `<link rel="canonical" href="${ORIGIN}/3blak/${id}.html"><meta name="robots" content="noindex">`));
+      out.set(path, page(id));
+    } else if (path.endsWith('.html')) out.set(path, html);
+  }
   out.set('3blak/insignia.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW.w} ${VIEW.h}"><style>path{fill:#050505}@media (prefers-color-scheme:dark){path{fill:#ffb000}}</style><path fill-rule="evenodd" d="${CORE}"/><path fill-rule="evenodd" d="${FRAME}"/></svg>\n`);
   return out;
 }
