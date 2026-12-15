@@ -155,7 +155,8 @@ export async function arrive(ride, { scene = null, name = '', color = '#3dff9a',
   const S = surface();
   document.documentElement.classList.add('tb-arriving');
   let z = 40;
-  await anim(1200, (p, now) => {
+  // Off the 3D car: the train is already in, so the doors just open on the platform.
+  if (!ride.car) await anim(1200, (p, now) => {
     S.x.fillStyle = '#000'; S.x.fillRect(0, 0, S.w, S.h);
     z = 40 + 30 * ease.out(p);
     tunnel(S, z, { color, light: Math.max(0, p * 1.3 - 0.4), sway: Math.sin(now / 130) * 0.02 * (1 - p) });
@@ -164,7 +165,7 @@ export async function arrive(ride, { scene = null, name = '', color = '#3dff9a',
   if (scene) {
     S.c.classList.add('clear');
     // the platform slides into the windows and stops
-    await anim(1000, (p, now) => {
+    if (!ride.car) await anim(1000, (p, now) => {
       scene.shift = (1 - ease.out(p)) * S.w * 1.4;
       S.x.clearRect(0, 0, S.w, S.h);
       if (p < 0.4) tunnel(S, z + p * 3, { color, light: 1, alpha: 1 - p / 0.4 });

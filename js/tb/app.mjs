@@ -8,6 +8,7 @@ import { PLACES, OBJECTS, THESES, ESSAYS } from '../../data/tb-world.mjs';
 import { Engine } from './engine3d.mjs';
 import { build, TEXTURES } from './places.mjs';
 import { riding, depart as leavePage } from './transit.mjs';
+import { remember } from './ride3d.mjs';
 import { decode, encode } from './cipher.mjs';
 import * as SEQ from './sequences.mjs';
 
@@ -110,7 +111,7 @@ let cardTimer = 0;
 function placeCard() {
   const P = PLACES[here]; if (!P) return;
   card.innerHTML = `<strong>${esc(nameOf(here))}</strong><p>${esc(P.look)}</p>`;
-  card.classList.add('on'); clearTimeout(cardTimer); cardTimer = setTimeout(() => card.classList.remove('on'), 7000);
+  card.classList.add('on'); clearTimeout(cardTimer); cardTimer = setTimeout(() => card.classList.remove('on'), coarse ? 4500 : 7000);
 }
 
 // ── tweens: the camera glides, it never cuts ───────────────────────────────────
@@ -303,7 +304,7 @@ function handheld() {
   return { c: [c.x + fx * 1.6, 1.6, c.z + fz * 1.6], n: [-fx, -fz], w: 2.4, h: 1.6, held: true };
 }
 function framing(A) {
-  const aspect = E.vw / Math.max(1, E.vh), tf = Math.max(Math.tan(E.fov / 2), Math.tan(0.74) / aspect);
+  const aspect = E.vw / Math.max(1, E.vh), tf = Math.max(Math.tan(E.fov / 2), Math.tan(aspect < 1 ? 0.5 : 0.74) / aspect);
   const d = Math.max(A.h / 2 / tf / 0.8, A.w / 2 / (tf * aspect) / 0.9, 0.8);
   const yaw = Math.atan2(-A.n[0], -A.n[1]);
   return { x: A.c[0] + A.n[0] * d, z: A.c[2] + A.n[1] * d, y: A.c[1], yaw, pitch: 0 };
@@ -616,14 +617,13 @@ async function leaveVenue() {
   mode = 'walk'; busy = false;
 }
 // Places built in 3D. A trip anywhere else rides the tunnel to that place's own page.
-const WALK = ['renaissance', 'studio', 'audrey', 'lucid', 'wilted'];
+const WALK = ['central', 'renaissance', 'studio', 'audrey', 'lucid', 'wilted'];
 // The train: it pulls in, you step aboard, the tunnel runs past the windows, and you step off.
 async function travel(to) {
   if (busy || !to || to === here) return;
-  if (!WALK.includes(to)) { busy = true; closeBoard(true); closeDialog(); mode = 'cut'; return leavePage(hrefOf(to), { name: nameOf(to), color: V[to]?.color ?? lineOf(V[to] ? V[to].at : to).color, sound }); }
   if (V[to] && V[to].at === station && !V[here]) return goVenue(to);
   const dest = V[to] ? V[to].at : to;
-  busy = true; closeBoard(true); closeDialog(); mode = 'cut'; prompt.hidden = true;
+  busy = true; closeBoard(true); closeDialog(); mode = 'cut'; prompt.hidden = true; hint.classList.add('gone');
   if (V[here]) { await throughDoor(null); await loadPlace(station, { from: 'venue', venue: here }); await fadeTo(false, 300); }
   if (dest !== station) {
     world.callTrain?.(); rumble(6);
@@ -636,6 +636,8 @@ async function travel(to) {
     await fadeTo(false, 300);
     await wait(reduce ? 400 : 5200);
     await fadeTo(true, 380);
+    // a stop that isn't built in 3D: step off onto its own page
+    if (!WALK.includes(to) || !WALK.includes(dest)) { remember({ name: nameOf(to), color: V[to]?.color ?? lineOf(dest).color }); location.href = hrefOf(to); return; }
     history.pushState({ place: dest }, '', hrefOf(dest));
     await loadPlace(dest, { arrive: 'train' });
     chime(+lineOf(dest).n);
@@ -677,9 +679,10 @@ if (pa) { let k = Math.floor(Math.random() * ANNOUNCEMENTS.length); const say = 
 history.replaceState({ place: here }, '', location.href);
 document.body.dataset.home = here;
 const r = riding();
+if (r) { fade.style.transitionDuration = '0ms'; fade.classList.add('on'); }
 (async () => {
   // Coming down from the surface: the tunnel brought you here, the car brings you in.
-  if (r && !reduce) { mode = 'cut'; await loadPlace('car', { to: here }); transitCv.classList.remove('on', 'clear'); document.documentElement.classList.remove('tb-arriving', 'tb-leaving'); root.classList.add('ready'); requestAnimationFrame(frame); await wait(2600); await fadeTo(true, 380); }
+  if (r && !r.car && !reduce) { mode = 'cut'; await loadPlace('car', { to: here }); transitCv.classList.remove('on', 'clear'); document.documentElement.classList.remove('tb-arriving', 'tb-leaving'); root.classList.add('ready'); requestAnimationFrame(frame); await wait(2600); await fadeTo(true, 380); }
   await loadPlace(here, r ? { arrive: 'train' } : {});
   transitCv.classList.remove('on', 'clear');
   document.documentElement.classList.remove('tb-arriving', 'tb-leaving');
