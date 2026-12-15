@@ -30,23 +30,23 @@
     <div class="con-sys"><button type="button" id="tb-sound" aria-pressed="false">sound off</button><button type="button" id="tb-text" aria-pressed="false">text</button><a href="/index.html">surface ↑</a></div>
   </header>
   <section class="con-view" aria-label="THE WORKSHOP: Two lit windows into rooms full of circuit boards and solder smoke. A pegboard of tools. A bench that’s never clean.">
-    <canvas class="con-canvas" tabindex="0" aria-label="The view. Arrow keys or W A S D walk the platform; drag to look; click on people and things."></canvas>
+    <canvas class="con-canvas" tabindex="0" aria-label="The view. W A S D or the arrow keys walk; drag to look; click or press E to use what is in front of you."></canvas>
     <div class="con-tags"></div>
     <div class="con-label" hidden></div>
+    <p class="con-say" data-say hidden></p>
+    <section class="board" data-board hidden aria-live="polite"></section>
+    <section class="dialog" data-dialog hidden aria-live="polite"></section>
+    <button type="button" class="prompt" data-prompt hidden></button>
+    <p class="con-hint" data-hint>W A S D walk · drag to look · click or E to use</p>
+    <div class="stick" data-stick aria-hidden="true"><span></span></div>
   </section>
-  <aside class="con-side">
-    <nav class="con-acts" aria-label="Actions">
-      <button type="button" data-act-btn="look">LOOK</button><button type="button" data-act-btn="talk">TALK</button><button type="button" data-act-btn="investigate">INVESTIGATE</button><button type="button" data-act-btn="travel">TRAVEL</button><button type="button" data-act-btn="dossier">DOSSIER</button><button type="button" data-act="leave" hidden>LEAVE</button>
-    </nav>
-    <div class="con-panel" aria-live="polite"><p class="p-look">Two lit windows into rooms full of circuit boards and solder smoke. A pegboard of tools. A bench that’s never clean.</p></div>
-  </aside>
   <footer class="con-pa" aria-hidden="true"><span>TBT</span><b data-pa></b></footer>
 </main>
 <article class="tv" id="text" aria-labelledby="tv-h">
 <h1 id="tv-h">THE WORKSHOP</h1>
 <p>Make it. Understand it. Change it.</p>
 <p>Two lit windows into rooms full of circuit boards and solder smoke. A pegboard of tools. A bench that’s never clean.</p>
-<h2>People here</h2><section><h3>THE MACHINIST</h3><p>“Don’t touch the iron. It’s hot. It’s always hot.”</p><dl><dt>What’s being built?</dt><dd>Look in the window. Renderers, generators, interfaces. Everything on this floor was made here, and the journal says how.</dd><dt>How does the tunnel work?</dt><dd>One ray per character, cast into a box. Rails, sleepers, tiles, lamps. About eighty lines. The drawing’s on the wall.</dd><dt>Can I bring something?</dt><dd>Bring a build. Show it working or show where it broke. Both count.</dd></dl></section>
+<h2>People here</h2><section><h3>THE MACHINIST</h3><p>“Don’t touch the iron. It’s hot. It’s always hot.”</p><dl><dt>What’s being built?</dt><dd>Look in the window. Renderers, generators, interfaces. Everything on this floor was made here, and the journal says how.</dd><dt>How does the tunnel work?</dt><dd>One ray per character, cast into a box. Rails, sleepers, tiles, lamps. About eighty lines. The drawing’s on the wall.</dd><dt>Can I bring something?</dt><dd>Bring a build. Show it working or show where it broke. Both count.</dd></dl></section><section><h3>THE APPRENTICE</h3><p>“Mind the cable.”</p><dl><dt>What are you building?</dt><dd>A clock, from parts. It’s right twice a day.</dd><dt>Where do I learn this?</dt><dd>Ben Eater’s videos and a cheap breadboard. Start there.</dd></dl></section>
 <h2>What you can find</h2>
 <h3 id="journal">BUILD JOURNAL</h3><ul><li><strong>The tunnel you rode in on</strong>: Every character casts a ray into a box. No images, no 3D library. About 80 lines.</li><li><strong>These stations</strong>: A ray caster whose pixels are characters: walls, lamps, a wet floor, people walking. Textures cut from the reference boards.</li><li><strong><a href="/syntara.html">A PS1 renderer in the browser</a></strong>: Vertex snapping, affine textures and dithering in WebGL2, replaying a real AI engineering run.</li><li><strong><a href="/work/petals-and-peril.html">Cities generated from code</a></strong>: A build kit and an atlas that reads real biomes.</li></ul>
 <h3 id="bench">ON THE BENCH</h3>

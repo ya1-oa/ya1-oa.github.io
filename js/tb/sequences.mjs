@@ -193,3 +193,71 @@ const SEQ = {
 
 export function drawSequence(id, ctx, W, H, t) { SEQ[id](ctx, W, H, Math.min(t, DURATION), V[id]); }
 export function drawPoster(id, ctx, W, H) { SEQ[id](ctx, W, H, DURATION, V[id]); }
+
+// ── the intro: what plays on a venue's screen ──────────────────────────────────
+// A film leader counting down, a card, the title sequence, then the public teaser in words:
+// atmosphere, themes, the question. Drawn as text characters, like everything down here.
+// Uses only the venue's public fields.
+export const INTRO = 38;
+const RAMP = ' .\'`^",:;-~=+*cxoa#%@';
+let SRC = null;
+function asciify(ctx, W, H, cols, draw, tint) {
+  const rows = Math.max(8, Math.round(cols * H / W * 0.55));
+  if (!SRC || SRC.width !== cols || SRC.height !== rows) { SRC = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(cols, rows) : Object.assign(document.createElement('canvas'), { width: cols, height: rows }); }
+  const x = SRC.getContext('2d', { willReadFrequently: true });
+  draw(x, cols, rows);
+  const d = x.getImageData(0, 0, cols, rows).data, cw = W / cols, ch = H / rows;
+  ctx.font = `${Math.ceil(ch * 1.02)}px ${MONO}`; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const k = (j * cols + i) * 4, r = d[k], g = d[k + 1], b = d[k + 2], L = (0.3 * r + 0.59 * g + 0.11 * b) / 255;
+    if (L < 0.06) continue;
+    const ch2 = RAMP[Math.min(RAMP.length - 1, Math.floor(L * RAMP.length))];
+    ctx.fillStyle = tint ? `rgba(${tint},${Math.min(1, 0.35 + L)})` : `rgb(${Math.min(255, r * 1.3) | 0},${Math.min(255, g * 1.3) | 0},${Math.min(255, b * 1.3) | 0})`;
+    ctx.fillText(ch2, i * cw, j * ch);
+  }
+}
+function words(ctx, W, H, text, y, size, color, a = 1, font = MONO) {
+  ctx.save(); ctx.globalAlpha = clamp(a); ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const s = fit(ctx, text, `$px ${font}`, W * 0.86, size); ctx.font = `${s}px ${font}`; ctx.shadowColor = color; ctx.shadowBlur = 10;
+  ctx.fillText(text, W / 2, y); ctx.restore();
+}
+export function drawIntro(id, ctx, W, H, t) {
+  const v = V[id], c = v.color, s = Math.min(W, H), cols = Math.max(48, Math.min(140, Math.round(W / 7)));
+  t = ((t % INTRO) + INTRO) % INTRO;
+  ctx.fillStyle = '#030303'; ctx.fillRect(0, 0, W, H);
+  if (t < 4.5) {
+    // the leader: a sweep round a circle and a number counting down
+    const n = 5 - Math.floor(t / 0.9), k = (t % 0.9) / 0.9;
+    asciify(ctx, W, H, cols, (x, w, h) => {
+      x.fillStyle = '#111'; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#5a5a5a'; x.beginPath(); x.moveTo(w / 2, h / 2); x.arc(w / 2, h / 2, w, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); x.fill();
+      x.strokeStyle = '#ddd'; x.lineWidth = 1; x.beginPath(); x.arc(w / 2, h / 2, h * 0.42, 0, 7); x.stroke(); x.beginPath(); x.moveTo(0, h / 2); x.lineTo(w, h / 2); x.moveTo(w / 2, 0); x.lineTo(w / 2, h); x.stroke();
+      x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `bold ${h * 0.7}px ${SANS}`; if (n > 0) x.fillText(String(n), w / 2, h / 2 + 1);
+    }, '232,226,214');
+  } else if (t < 7.5) {
+    const a = clamp((t - 4.6) / 0.6) * clamp((7.4 - t) / 0.5);
+    asciify(ctx, W, H, cols, (x, w, h) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.globalAlpha = a; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `bold ${h * 0.22}px ${SANS}`; x.fillText('TRIPLE BLACK', w / 2, h * 0.45); x.font = `${h * 0.1}px ${MONO}`; x.fillText('PRESENTS', w / 2, h * 0.66); x.globalAlpha = 1; }, '255,214,150');
+  } else if (t < 16) {
+    asciify(ctx, W, H, cols, (x, w, h) => SEQ[id](x, w, h, Math.min(DURATION, (t - 7.5) * 1.05), { ...v, question: '', status: '', place: '' }));
+  } else {
+    // the teaser, in words, over dust in the projector light
+    asciify(ctx, W, H, cols, (x, w, h) => {
+      x.fillStyle = '#000'; x.fillRect(0, 0, w, h); const r = rnd(3);
+      for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(255,255,255,${0.15 + 0.25 * Math.sin(t + i)})`; x.fillRect((r() * w + t * (2 + r() * 3)) % w, (r() * h + Math.sin(t * 0.5 + i) * 3 + h) % h, 1, 1); }
+    }, '200,200,200');
+    const lines = v.atmosphere.split(/(?<=\.)\s+/).filter(Boolean);
+    const T = t - 16, per = 3.4;
+    lines.forEach((l, i) => { const a = clamp((T - i * per) / 0.6) * clamp((lines.length * per + 0.5 - T) / 0.6); if (a > 0) words(ctx, W, H, l, H * (0.36 + i * 0.1), s * 0.05, '#f2ead8', a, '"Instrument Serif", serif'); });
+    const T2 = T - lines.length * per - 0.6;
+    if (T2 > 0 && T2 < 4.2) words(ctx, W, H, v.themes.map(x => x.toUpperCase()).join('   ·   '), H * 0.5, s * 0.055, c, clamp(T2 / 0.6) * clamp((4.2 - T2) / 0.5));
+    const T3 = T2 - 4.4;
+    if (T3 > 0) {
+      words(ctx, W, H, v.name, H * 0.3, s * 0.12, c, clamp(T3 / 0.8), SANS);
+      words(ctx, W, H, v.question.toUpperCase(), H * 0.55, s * 0.06, '#ffffff', clamp((T3 - 1) / 0.8));
+      words(ctx, W, H, `${v.status} · ${v.place.toUpperCase()} · TRIPLE BLACK`, H * 0.8, s * 0.03, '#a89a80', clamp((T3 - 2) / 0.8));
+    }
+  }
+  // the edge of the frame: a little gate weave and vignette
+  const g = ctx.createRadialGradient(W / 2, H / 2, s * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.55)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}

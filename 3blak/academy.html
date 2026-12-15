@@ -30,23 +30,23 @@
     <div class="con-sys"><button type="button" id="tb-sound" aria-pressed="false">sound off</button><button type="button" id="tb-text" aria-pressed="false">text</button><a href="/index.html">surface ↑</a></div>
   </header>
   <section class="con-view" aria-label="THE ACADEMY: A chalkboard full of somebody’s working, a calendar thirty squares long, and the smell of old textbooks.">
-    <canvas class="con-canvas" tabindex="0" aria-label="The view. Arrow keys or W A S D walk the platform; drag to look; click on people and things."></canvas>
+    <canvas class="con-canvas" tabindex="0" aria-label="The view. W A S D or the arrow keys walk; drag to look; click or press E to use what is in front of you."></canvas>
     <div class="con-tags"></div>
     <div class="con-label" hidden></div>
+    <p class="con-say" data-say hidden></p>
+    <section class="board" data-board hidden aria-live="polite"></section>
+    <section class="dialog" data-dialog hidden aria-live="polite"></section>
+    <button type="button" class="prompt" data-prompt hidden></button>
+    <p class="con-hint" data-hint>W A S D walk · drag to look · click or E to use</p>
+    <div class="stick" data-stick aria-hidden="true"><span></span></div>
   </section>
-  <aside class="con-side">
-    <nav class="con-acts" aria-label="Actions">
-      <button type="button" data-act-btn="look">LOOK</button><button type="button" data-act-btn="talk">TALK</button><button type="button" data-act-btn="investigate">INVESTIGATE</button><button type="button" data-act-btn="travel">TRAVEL</button><button type="button" data-act-btn="dossier">DOSSIER</button><button type="button" data-act="leave" hidden>LEAVE</button>
-    </nav>
-    <div class="con-panel" aria-live="polite"><p class="p-look">A chalkboard full of somebody’s working, a calendar thirty squares long, and the smell of old textbooks.</p></div>
-  </aside>
   <footer class="con-pa" aria-hidden="true"><span>TBT</span><b data-pa></b></footer>
 </main>
 <article class="tv" id="text" aria-labelledby="tv-h">
 <h1 id="tv-h">THE ACADEMY</h1>
 <p>Thirty days. Then you can build.</p>
 <p>A chalkboard full of somebody’s working, a calendar thirty squares long, and the smell of old textbooks.</p>
-<h2>People here</h2><section><h3>THE PROCTOR</h3><p>“Day one or day thirty?”</p><dl><dt>What is the residency?</dt><dd>Thirty days, full time, free. You read a worked solution, type it, rebuild it, solve a new one blank, extend it, then defend it while someone tries to break it.</dd><dt>What will I build?</dt><dd>A real application. Data model, API, interface, tests, deployed. Then you break it yourself and fix it. Day thirty you defend it in public.</dd><dt>What do I read?</dt><dd>The free stuff that works. CS50, the Missing Semester, Nand to Tetris, OSTEP. It’s pinned to the wall.</dd><dt>How do I get in?</dt><dd>Write in. The first cohort is forming. Bring nothing but time.</dd></dl></section>
+<h2>People here</h2><section><h3>THE PROCTOR</h3><p>“Day one or day thirty?”</p><dl><dt>What is the residency?</dt><dd>Thirty days, full time, free. You read a worked solution, type it, rebuild it, solve a new one blank, extend it, then defend it while someone tries to break it.</dd><dt>What will I build?</dt><dd>A real application. Data model, API, interface, tests, deployed. Then you break it yourself and fix it. Day thirty you defend it in public.</dd><dt>What do I read?</dt><dd>The free stuff that works. CS50, the Missing Semester, Nand to Tetris, OSTEP. It’s pinned to the wall.</dd><dt>How do I get in?</dt><dd>Write in. The first cohort is forming. Bring nothing but time.</dd></dl></section><section><h3>THE NEW ARRIVAL</h3><p>“First day. You too?”</p><dl><dt>Is it hard?</dt><dd>Day eleven is the interpreter. Everybody talks about day eleven.</dd><dt>What do I need to start?</dt><dd>A laptop, a month, and the nerve to be wrong in front of people.</dd></dl></section>
 <h2>What you can find</h2>
 <h3 id="residency">THE 30-DAY RESIDENCY</h3><p>One month, full time, free. You learn by a cycle: study, type, assemble, generate, extend, defend.</p><p>By day 30 you have shipped a real application, tested it, deployed it, and defended it in public.</p><p>Cohort 01 is forming.</p><p><a href="mailto:galaxielsaga@gmail.com?subject=TRIPLE%20BLACK%20%C2%B7%20Academy%20residency">Write in</a></p>
 <h3 id="method">THE METHOD</h3>

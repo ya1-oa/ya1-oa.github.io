@@ -30,23 +30,23 @@
     <div class="con-sys"><button type="button" id="tb-sound" aria-pressed="false">sound off</button><button type="button" id="tb-text" aria-pressed="false">text</button><a href="/index.html">surface ↑</a></div>
   </header>
   <section class="con-view" aria-label="CODE BLACK: Green on black. A terminal types to itself. Somebody drew a keyhole and wired it like a circuit.">
-    <canvas class="con-canvas" tabindex="0" aria-label="The view. Arrow keys or W A S D walk the platform; drag to look; click on people and things."></canvas>
+    <canvas class="con-canvas" tabindex="0" aria-label="The view. W A S D or the arrow keys walk; drag to look; click or press E to use what is in front of you."></canvas>
     <div class="con-tags"></div>
     <div class="con-label" hidden></div>
+    <p class="con-say" data-say hidden></p>
+    <section class="board" data-board hidden aria-live="polite"></section>
+    <section class="dialog" data-dialog hidden aria-live="polite"></section>
+    <button type="button" class="prompt" data-prompt hidden></button>
+    <p class="con-hint" data-hint>W A S D walk · drag to look · click or E to use</p>
+    <div class="stick" data-stick aria-hidden="true"><span></span></div>
   </section>
-  <aside class="con-side">
-    <nav class="con-acts" aria-label="Actions">
-      <button type="button" data-act-btn="look">LOOK</button><button type="button" data-act-btn="talk">TALK</button><button type="button" data-act-btn="investigate">INVESTIGATE</button><button type="button" data-act-btn="travel">TRAVEL</button><button type="button" data-act-btn="dossier">DOSSIER</button><button type="button" data-act="leave" hidden>LEAVE</button>
-    </nav>
-    <div class="con-panel" aria-live="polite"><p class="p-look">Green on black. A terminal types to itself. Somebody drew a keyhole and wired it like a circuit.</p></div>
-  </aside>
   <footer class="con-pa" aria-hidden="true"><span>TBT</span><b data-pa></b></footer>
 </main>
 <article class="tv" id="text" aria-labelledby="tv-h">
 <h1 id="tv-h">CODE BLACK</h1>
 <p>Understand the machine.</p>
 <p>Green on black. A terminal types to itself. Somebody drew a keyhole and wired it like a circuit.</p>
-<h2>People here</h2><section><h3>THE OPERATOR</h3><p>“You’re not on the list. Good. Neither am I.”</p><dl><dt>What happens here?</dt><dd>Security and systems. How machines run, how they fail, how you defend them. All of it on things we own or labs built to be broken.</dd><dt>Show me something.</dt><dd>There’s a whole computer on that screen. Eight instructions. Step through it.</dd><dt>I heard there are messages.</dt><dd>Six of them, on six platforms, six encodings. The last letter of each spells a word. The terminal knows what to do with the word.</dd><dt>Where do I practise?</dt><dd>OverTheWire. picoCTF. Cryptopals. They were built for you to break.</dd></dl></section>
+<h2>People here</h2><section><h3>THE OPERATOR</h3><p>“You’re not on the list. Good. Neither am I.”</p><dl><dt>What happens here?</dt><dd>Security and systems. How machines run, how they fail, how you defend them. All of it on things we own or labs built to be broken.</dd><dt>Show me something.</dt><dd>There’s a whole computer on that screen. Eight instructions. Step through it.</dd><dt>I heard there are messages.</dt><dd>Six of them, on six platforms, six encodings. The last letter of each spells a word. The terminal knows what to do with the word.</dd><dt>Where do I practise?</dt><dd>OverTheWire. picoCTF. Cryptopals. They were built for you to break.</dd></dl></section><section><h3>THE NIGHT SHIFT</h3><p>“Quiet tonight.”</p><dl><dt>What’s on your phone?</dt><dd>A Bandit level. Twenty-six to go.</dd><dt>Ever broken something real?</dt><dd>Only with permission. Write-ups or it didn’t happen.</dd></dl></section>
 <h2>What you can find</h2>
 <h3 id="vm">THE MACHINE</h3>
 <h3 id="intercepts">SIX TRANSMISSIONS</h3>

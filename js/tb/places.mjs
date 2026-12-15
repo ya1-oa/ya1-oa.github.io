@@ -9,12 +9,17 @@
 
 import { rgb } from './engine3d.mjs';
 import { sprite, kinds } from './people.mjs';
-import { LINES, SIGNAL, VENUES } from '../../data/tripleblack.mjs';
+import { LINES, SIGNAL, VENUES, STATIONS } from '../../data/tripleblack.mjs';
+const STATION_NAME = id => STATIONS.find(x => x.id === id)?.name ?? id.toUpperCase();
+import WALLS from './walls.mjs';
+import { ESSAYS as ESSAYS_ } from '../../data/tb-world.mjs';
+import { CALLS as CALLS_, ARCHIVE as ARCHIVE_ } from '../../data/tripleblack.mjs';
 
 const ASPECT = { archbook: 0.68, atom: 1.41, begin: 0.64, bldg: 3.08, blueprint: 1.14, bookcity: 1.7, books: 0.95, case: 1.22, columns: 1.04, corridor: 1.75, crt: 0.72, culture: 1.51, dish: 0.73, equation: 1.12, futeng: 1.65, future: 0.78, globe: 0.81, heads: 2.08, headwrap: 0.75, hood: 1.15, keyhole: 1.05, knowledge: 1.68, mural: 1.38, pyramid: 2.02, renpost: 0.74, sax: 1.12, skyline: 2.56, solder: 0.8, tattoo: 0.85, tbpost2: 0.67, tbposter: 0.73, terminal: 1.44, tower: 0.68, treat: 8.53, tree: 0.95, visor: 0.55, winged: 2.84, workshop: 0.74, wrench: 1.12 };
 const VEN = Object.fromEntries(VENUES.map(v => [v.id, v]));
 const lineOf = id => LINES.find(l => l.stops.includes(id) && l.stops[0] !== id) ?? LINES[0];
 const XW = -3.3, XE = 2.2, YC = 4.2, PIT = -1.25;
+const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const M = (hex, o = {}) => ({ c: rgb(hex), ...o });
 const mats = {
   wall: M('#3a3128', { proc: 'tile' }), floor: M('#171513', { proc: 'floor', wet: 0.5 }), ceil: M('#0c0b0a'),
@@ -133,6 +138,7 @@ const LIVE = {
     for (let i = 0; i < w; i += 2) { const v = Math.sin(i * 0.08 + t * 6) * Math.sin(i * 0.02 - t * 1.7) + 0.3 * Math.sin(i * 0.4 + t * 11); i ? x.lineTo(i, h / 2 + v * h * 0.32) : x.moveTo(i, h / 2); }
     x.stroke(); x.fillStyle = (t % 2) < 1.2 ? '#ff4d4d' : '#3a0d0d'; x.font = `16px ${FONT_REC}`; x.fillText('● ON AIR', 8, 18);
   }, 12),
+  intro: (E, id, mod) => E.live(`intro-${id}`, 480, 270, (x, w, h, t) => mod.drawIntro(id, x, w, h, t), 14),
   seq: (E, id, mod) => E.live(`seq-${id}`, 320, 180, (x, w, h, t) => mod.drawSequence(id, x, w, h, t % 11), 12),
   gears: (E, name, color = '#d8a54a') => E.live(name, 192, 192, (x, w, h, t) => {
     x.fillStyle = '#120c05'; x.fillRect(0, 0, w, h);
@@ -188,7 +194,7 @@ export function npc(W, id, kind, x, z, pose = 'stand', color = '#3a3028', h = 1.
   W.people.push({ id, kind, x, y: 0, z, h, w: 0.64, mat: M(color, { hue: 0.25 }), spr: sprite(kind, 0, pose), npc: true });
 }
 
-function station(E, id, name, { len = 48, tile = '#4a443c', train = 'cycle' } = {}) {
+function station(E, id, name, { len = Math.max(48, 3.6 * WALLS[id].px + 12), tile = '#4a443c', train = 'cycle' } = {}) {
   const W = world(), line = lineOf(id), z0 = -8, z1 = len - 8;
   W.id = id; W.line = line.color;
   box(W, [-6, -2, z0 - 1], [8, PIT, z1 + 1], mats.pit);
@@ -201,42 +207,40 @@ function station(E, id, name, { len = 48, tile = '#4a443c', train = 'cycle' } = 
   box(W, [XW - 0.3, YC, z0 - 1], [6.7, YC + 0.3, z1 + 1], mats.ceil);
   box(W, [XW - 0.3, -2, z1], [XE, YC, z1 + 0.3], M(tile, { proc: 'tile' }));
   box(W, [XW - 0.3, -2, z0 - 0.3], [6.7, YC, z0], M('#1a1612', { proc: 'tile' }));
-  // the line's neon strip along the wall
-  box(W, [XW, 2.32, z0], [XW + 0.03, 2.38, z1], M(line.color, { emit: 1.1, hue: 0.55 }));
   // lamps
   for (let z = z0 + 3; z < z1; z += 5) { box(W, [-1.4, YC - 0.08, z - 0.9], [0.2, YC, z + 0.9], mats.lamp); light(W, -0.6, YC - 0.4, z, '#ffe6c2', 4.5, 2.6); }
-  // gallery lights washing the wall, so what hangs there can be read
-  for (let z = z0 + 1; z < z1; z += 3.2) light(W, XW + 1.1, 3.3, z, '#ffe2b8', 2.2, 1.9);
-  // name signs on the wall
-  P.sign(E, `sign-${id}`, name, line.color, `L${line.n}`);
-  for (let z = z0 + 6; z < z1 - 4; z += 14) onWall(W, z, 2.75, 4.6, 0.7, M('#ffffff', { tex: `sign-${id}`, emit: 0.95, hue: 0.3, glow: true }), { act: { type: 'look' }, label: name });
-  // pillars with a name plate
-  for (let z = z0 + 10; z < z1 - 2; z += 9) box(W, [0.35, 0, z], [0.85, YC, z + 0.5], mats.pillar);
-  // the departures board, on the wall where you come in
-  LIVE.board(E); W.live.push('board');
-  box(W, [XW, 1.55, z0 + 3.6], [XW + 0.14, 2.65, z0 + 6.6], mats.frame);
-  box(W, [XW + 0.14, 1.62, z0 + 3.68], [XW + 0.16, 2.58, z0 + 6.52], M('#ffffff', { tex: 'board', face: '+x', emit: 1.25, hue: 0.45, glow: true }), { act: { type: 'obj', id: 'signal' }, label: 'THE SIGNAL' });
-  light(W, XW + 0.8, 2.1, z0 + 5.1, '#ffc060', 0.8, 1.6);
-  // the network map near the start of the platform
-  P.map(E, 'netmap');
-  onWall(W, z0 + 0.4, 0.7, 2.6, 1.46, M('#ffffff', { tex: 'netmap', emit: 0.8, hue: 0.4, glow: true }), { act: { type: 'travel' }, label: 'THE NETWORK MAP' });
+  // pillars, standing off the wall so the wall reads behind them
+  for (let z = z0 + 10; z < z1 - 2; z += 9) box(W, [0.35, 0, z], [0.75, YC, z + 0.4], mats.pillar);
   // trains: a standing train at Central, a train that comes and goes everywhere else
   P.train(E, `train-${id}`, line.color);
   const tr = box(W, [XE + 0.3, PIT + 0.35, z0 + 6], [XE + 3.6, 2.95, z1 - 6], M('#ffffff', { tex: `train-${id}`, face: '-x', rep: [7, 1], emit: 0.75, glow: true, hue: 0.2 }), { dyn: true, act: { type: 'travel' }, label: 'BOARD A TRAIN' });
   const tl = { x: XE + 1.2, y: 1.4, z: 0, c: rgb('#f0d29a'), i: 0, r: 4 }; W.lights.push(tl);
   const base = { min: [...tr.min], max: [...tr.max] };
   W.trainCycle = train;
+  // the train: comes and goes on its own, or comes when you call it and waits while you board
+  let tm = train === 'stand' ? 'stand' : 'cycle', mark = 0, now = 0;
+  W.callTrain = () => { if (tm !== 'stand' && !(tm === 'cycle' && W.trainHere)) { tm = reduceMotion ? 'stand' : 'called'; mark = now; } else tm = 'stand'; };
+  W.leaveTrain = () => { if (W.trainCycle !== 'stand') { tm = 'leaving'; mark = now; } };
+  W.doorAt = z => ({ x: XE, z: Math.max(base.min[2] + 2, Math.min(base.max[2] - 2, z)) });
   W.update = (t) => {
+    now = t;
     let off;
-    if (train === 'stand') off = 0;
-    else { const c = t % 34; off = c < 14 ? 999 : c < 18 ? Math.pow(1 - (c - 14) / 4, 2) * -60 : c < 26 ? 0 : c < 30 ? Math.pow((c - 26) / 4, 2) * 60 : 999; }
+    if (tm === 'stand') off = 0;
+    else if (tm === 'called') { const c = t - mark; off = c < 3.5 ? Math.pow(1 - c / 3.5, 2) * -60 : 0; }
+    else if (tm === 'leaving') { const c = t - mark; off = c < 1.5 ? 0 : c < 5.5 ? Math.pow((c - 1.5) / 4, 2) * 60 : 999; if (c > 8) { tm = 'cycle'; mark = t - 14; } }
+    else { const c = (t - mark) % 34; off = c < 14 ? 999 : c < 18 ? Math.pow(1 - (c - 14) / 4, 2) * -60 : c < 26 ? 0 : c < 30 ? Math.pow((c - 26) / 4, 2) * 60 : 999; }
     tr.min[2] = base.min[2] + off; tr.max[2] = base.max[2] + off;
     tl.i = Math.abs(off) < 40 ? 1.6 : 0; tl.z = (tr.min[2] + tr.max[2]) / 2;
     W.trainHere = Math.abs(off) < 0.5;
     moveWalkers(W, t);
   };
-  W.spawn = { x: 0.1, y: 1.62, z: z0 + 6, yaw: -0.92, pitch: 0.03 };
-  W.bounds = { x0: XW + 1.0, x1: 0.15, z0: z0 + 1, z1: z1 - 2 };
+  W.arrived = () => { tm = 'stand'; };
+  // the network map, lit, on the end wall
+  P.map(E, 'netmap');
+  box(W, [XW + 0.3, 0.7, z0], [XW + 3.0, 2.2, z0 + 0.06], M('#ffffff', { tex: 'netmap', face: '+z', emit: 0.9, hue: 0.6, glow: true }), { act: { type: 'travel' }, label: 'THE NETWORK MAP', board: '+z' });
+  light(W, XW + 1.6, 2.8, z0 + 1.2, '#ffe2b8', 1.2, 2.2);
+  W.spawn = { x: 1.8, y: 1.62, z: z0 + 0.8 + Math.min(7, 1.8 * WALLS[id].px), yaw: -1.42, pitch: 0.06 };
+  W.bounds = { x0: XW + 1.0, x1: 1.85, z0: z0 + 1, z1: z1 - 2 };
   return W;
 }
 
@@ -268,371 +272,493 @@ function room(E, id, { w = 10, d = 14, h = 4.5, wall = '#2a221b', floor = '#1c18
   return W;
 }
 
-// ── venue façades on a station wall ────────────────────────────────────────────
-const enter = (venue) => ({ act: { type: 'enter', venue }, label: `ENTER ${VEN[venue].name}` });
-function cinema(E, W, z, len, venue, seqMod) {
-  const v = VEN[venue];
-  P.marquee(E, `marquee-${venue}`, v.name, v.color);
-  box(W, [XW, 2.7, z], [XW + 1.1, 3.4, z + len], M('#ffffff', { tex: `marquee-${venue}`, face: '+x', emit: 1.2, hue: 0.4, glow: true }), enter(venue));
-  P.doors(E, `doors-${venue}`, '#1d1a22');
-  onWall(W, z + len * 0.3, 0, len * 0.4, 2.4, M('#ffffff', { tex: `doors-${venue}` }), enter(venue));
-  E.paint(`key-${venue}`, 160, 240, (x, w, h) => seqMod.drawPoster(venue, x, w, h));
-  for (const pz of [z + 0.3, z + len - 1.5]) { onWall(W, pz, 0.7, 1.2, 1.8, M('#ffffff', { tex: `key-${venue}`, emit: 1, hue: 0.6, glow: true }), enter(venue)); }
-  light(W, XW + 1.2, 2.4, z + len / 2, '#ffd9a0', 2.4, 3.2);
-}
-function screening(E, W, z, len, venue) {
-  const v = VEN[venue];
-  LIVE.neon(E, `neon-${venue}`, v.name, v.color); W.live.push(`neon-${venue}`);
-  onWall(W, z, 2.8, len, 0.62, M('#ffffff', { tex: `neon-${venue}`, emit: 1.1, hue: 0.6, glow: true }), enter(venue));
-  LIVE.static(E, 'static'); W.live.push('static');
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
-    const tz = z + 0.2 + c * (len - 0.4) / 4, ty = 0.45 + r * 0.75;
-    box(W, [XW, ty, tz], [XW + 0.45, ty + 0.66, tz + (len - 0.4) / 4 - 0.1], mats.frame);
-    box(W, [XW + 0.45, ty + 0.08, tz + 0.08], [XW + 0.47, ty + 0.58, tz + (len - 0.4) / 4 - 0.18], M('#ffffff', { tex: 'static', face: '+x', emit: 0.9, hue: 0.35, glow: true }), enter(venue));
+// ── inside the train ───────────────────────────────────────────────────────────
+// A car of the line you are riding: seats, poles, straps, the strip lights, other riders,
+// the next stop on the sign, and the tunnel running past every window.
+const TUNNEL = (E, color) => E.live('tunnel', 384, 160, (x, w, h, t) => {
+  const s = t * 900;
+  x.fillStyle = '#050403'; x.fillRect(0, 0, w, h);
+  // the tunnel wall: ribs rushing past, cables along it, a lamp every so often
+  for (let i = 0; i < 14; i++) { const px = ((i * 37 - s * 0.5) % w + w) % w; x.fillStyle = 'rgba(70,58,44,0.55)'; x.fillRect(px, 0, 6, h); }
+  for (const [y, a] of [[28, 0.5], [36, 0.35], [124, 0.4]]) { x.fillStyle = `rgba(120,100,70,${a})`; x.fillRect(0, y + Math.sin(t * 3 + y) * 1.5, w, 2); }
+  const lamp = ((-s * 0.8) % (w * 2.4) + w * 2.4) % (w * 2.4) - w * 0.4;
+  const g = x.createRadialGradient(lamp, 70, 2, lamp, 70, 140); g.addColorStop(0, 'rgba(255,214,150,0.95)'); g.addColorStop(0.15, 'rgba(255,190,110,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#fff1cf'; x.fillRect(lamp - 26, 66, 52, 6);
+  // the line's own signal lights, now and then
+  const sig = ((-s * 0.6 + 200) % (w * 3.1) + w * 3.1) % (w * 3.1) - w * 0.5;
+  x.fillStyle = color; x.shadowColor = color; x.shadowBlur = 14; x.fillRect(sig, 100, 10, 10); x.shadowBlur = 0;
+  // motion blur
+  x.fillStyle = 'rgba(0,0,0,0.25)'; for (let y = 0; y < h; y += 3) x.fillRect(0, y, w, 1);
+}, 30);
+function car(E, how) {
+  const W = world(); W.id = 'car';
+  const dest = how.to ?? 'central', line = lineOf(dest), Lz = 16, X0 = -1.35, X1 = 1.35, H = 2.35;
+  W.amb = [0.07, 0.06, 0.05]; W.fog = [0.01, 0.008, 0.006]; W.fogK = 0.03; W.haze = 0.05;
+  TUNNEL(E, line.color); W.live.push('tunnel');
+  LIVE.ticker(E, 'nextstop', `NEXT STOP · ${STATION_NAME(dest)} · LINE ${String(line.n).padStart(2, '0')} · ${line.name.toUpperCase()} · `, line.color); W.live.push('nextstop');
+  box(W, [X0 - 0.2, -0.2, 0], [X1 + 0.2, 0, Lz], M('#2a2420', { proc: 'floor' }));
+  box(W, [X0 - 0.2, H, 0], [X1 + 0.2, H + 0.2, Lz], M('#d8d0c0'));
+  box(W, [X0, 0, -0.2], [X1, H, 0], M('#3a342c'));
+  box(W, [X0, 0, Lz], [X1, H, Lz + 0.2], M('#3a342c'));
+  box(W, [X0 + 0.3, 1.85, Lz - 0.05], [X1 - 0.3, 2.12, Lz], M('#ffffff', { tex: 'nextstop', face: '-z', emit: 1.3, hue: 0.7, glow: true }));
+  box(W, [X0 + 0.3, 1.85, 0], [X1 - 0.3, 2.12, 0.05], M('#ffffff', { tex: 'nextstop', face: '+z', emit: 1.3, hue: 0.7, glow: true }));
+  for (const [x, f, xi] of [[X0, '+x', X0 - 0.2], [X1, '-x', X1 + 0.2]]) {
+    const lo = Math.min(x, xi), hi = Math.max(x, xi);
+    box(W, [lo, 0, 0], [hi, 0.95, Lz], M('#4a4036'));
+    box(W, [lo, 1.85, 0], [hi, H, Lz], M('#4a4036'));
+    for (let z = 0; z < Lz; z += 2.6) {
+      box(W, [lo, 0.95, z], [hi, 1.85, z + 0.25], M('#2e2822'));
+      box(W, [lo + (f === '+x' ? 0.12 : 0), 0.95, z + 0.25], [hi - (f === '-x' ? 0.12 : 0), 1.85, z + 2.6], M('#ffffff', { tex: 'tunnel', face: f, emit: 1.0, hue: 0.6, glow: true }));
+    }
+    box(W, [x < 0 ? x : x - 0.03, 0.9, 0], [x < 0 ? x + 0.03 : x, 0.96, Lz], M(line.color, { emit: 1, hue: 0.7 }));
+    // seats along the wall
+    for (let z = 0.6; z < Lz - 1; z += 3.4) box(W, [x < 0 ? x : x - 0.5, 0, z], [x < 0 ? x + 0.5 : x, 0.46, z + 2.2], M(line.color, { hue: 0.35, tint: [0.6, 0.6, 0.6] }));
   }
-  light(W, XW + 1.2, 1.4, z + len / 2, '#bfe8c0', 1.4, 3);
+  for (let z = 2; z < Lz; z += 3.4) { box(W, [-0.03, 0, z], [0.03, H, z + 0.06], mats.steel, { ghost: true }); }
+  box(W, [-0.6, 1.95, 0], [-0.56, 1.99, Lz], mats.steel, { ghost: true }); box(W, [0.56, 1.95, 0], [0.6, 1.99, Lz], mats.steel, { ghost: true });
+  for (let z = 1; z < Lz; z += 1.1) for (const x of [-0.58, 0.58]) box(W, [x - 0.04, 1.72, z], [x + 0.04, 1.95, z + 0.05], M('#cfc6b4'), { ghost: true });
+  for (let z = 1.5; z < Lz; z += 2.5) { box(W, [-0.5, H - 0.04, z], [0.5, H, z + 1.2], M('#fff2d8', { emit: 1.5 })); light(W, 0, H - 0.2, z + 0.6, '#ffefd2', 1.6, 2.4); }
+  const out = { x: 2.2, y: 1.4, z: 0, c: rgb('#ffcf8a'), i: 2.2, r: 2.6 }; W.lights.push(out);
+  W.people.push({ id: 980, kind: 'wrap', x: X0 + 0.32, y: 0.0, z: 4.2, h: 1.3, w: 0.62, mat: M('#3a2a24', { hue: 0.25 }), spr: sprite('wrap', 0, 'read') });
+  W.people.push({ id: 981, kind: 'cap', x: X1 - 0.32, y: 0.0, z: 11.3, h: 1.3, w: 0.62, mat: M('#2a2a2e', { hue: 0.25 }), spr: sprite('cap', 0, 'phone') });
+  W.people.push({ id: 982, kind: 'coat', x: 0.35, y: 0, z: 9.6, h: 1.78, w: 0.64, mat: M('#2e2622', { hue: 0.25 }), spr: sprite('coat', 0, 'stand') });
+  W.spawn = { x: -0.25, y: 1.62, z: 6.8, yaw: -Math.PI / 2 + 0.35, pitch: 0.02 };
+  W.bounds = { x0: -0.7, x1: 0.7, z0: 1, z1: Lz - 1 };
+  W.update = (t, En) => {
+    out.z = ((t * 26) % 30) - 7; out.i = 2.2 * Math.max(0, 1 - Math.abs(out.z - 7) / 9);
+    if (En && !reduceMotion) { En.cam.x = -0.25 + Math.sin(t * 1.7) * 0.025; En.cam.y = 1.62 + Math.sin(t * 9.1) * 0.006 + Math.sin(t * 2.3) * 0.01; }
+  };
+  return W;
 }
-function bookshop(E, W, z, len, venue) {
-  const v = VEN[venue];
-  E.paint(`shopsign-${venue}`, 512, 96, (x, w, h) => { x.fillStyle = '#140c06'; x.fillRect(0, 0, w, h); x.strokeStyle = '#c9a24a'; x.lineWidth = 4; x.strokeRect(4, 4, w - 8, h - 8); x.fillStyle = '#f2e3c4'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `64px ${FONT_SERIF}`; x.fillText(v.name.split('').join(' '), w / 2, h / 2 + 4); });
-  box(W, [XW, 2.65, z], [XW + 0.5, 3.35, z + len], M('#ffffff', { tex: `shopsign-${venue}`, face: '+x', emit: 1, hue: 0.3, glow: true }), enter(venue));
-  box(W, [XW, 0, z], [XW + 0.3, 2.65, z + len], mats.wood);
-  P.window(E, 'shopwin', 'shop');
-  box(W, [XW + 0.3, 0.6, z + 0.25], [XW + 0.32, 2.4, z + len * 0.62], M('#ffffff', { tex: 'shopwin', face: '+x', emit: 1, hue: 0.45, glow: true }), enter(venue));
-  P.doors(E, 'doors-shop', '#3b2614');
-  box(W, [XW + 0.3, 0, z + len * 0.68], [XW + 0.32, 2.4, z + len - 0.2], M('#ffffff', { tex: 'doors-shop', face: '+x' }), enter(venue));
-  light(W, XW + 1.0, 1.6, z + len * 0.35, '#ffb347', 2.2, 3);
+
+// ── the wall compositions ──────────────────────────────────────────────────────
+// Each place's wall is its full composition (tools/tb-walls), with the living parts laid
+// over it as live textures and its hotspots kept as clickable spots.
+const GO = { '#tb-vm': 'vm', '#challenges': 'labs', '#programme': 'groups', '#seminars': 'seminar', '#call': 'disciplines', '#graph': 'entries', '#pass': 'paths', '#notify': 'question', '#here': 'shelves', '#scores': 'play', '#map': 'travel', '#lines': 'travel', '#now': 'now', '#signal': 'signal', '#write': 'write', '#symbols': 'symbols' };
+function goOf(g) {
+  if (g.startsWith('ride:')) return { type: 'ride', to: g.slice(5) };
+  if (g.startsWith('venue:')) return { type: 'enter', venue: g.slice(6) };
+  const id = GO[g] ?? g.slice(1);
+  return id === 'travel' ? { type: 'travel' } : { type: 'obj', id };
 }
-function crystalAlcove(E, W, z, len, venue, seqMod) {
-  const v = VEN[venue];
-  onWall(W, z, 0, len, 3.4, M('#050607'));
-  LIVE.seq(E, venue, seqMod); W.live.push(`seq-${venue}`);
-  box(W, [XW + 0.8, 0, z + len / 2 - 0.35], [XW + 1.5, 0.9, z + len / 2 + 0.35], mats.steel, enter(venue));
-  W.people.push({ id: 800, kind: 'holo', x: XW + 1.15, y: 0.9, z: z + len / 2, h: 1.9, w: 2.4, mat: M('#ffffff', { tex: `seq-${venue}`, emit: 1.3, hue: 0.7, glow: true }), spr: { w: 1, h: 1, a: new Uint8Array([255]) }, holo: true });
-  light(W, XW + 1.2, 1.5, z + len / 2, v.color, 2.2, 3.5);
+const LIFE_TEX = { board: 'board', calendar: 'calendar', term: 'cbterm', life: 'life', scope: 'scope', ticker: 'ticker', static: 'static', game: 'cab', title: 'seq', gears: 'gears', glyphs: 'glyphs', rain: 'rain', netmap: 'netmap' };
+const LIFE_LIGHT = { warm: '#ffb347', sparks: '#ffb000', onair: '#ff4d4d', prism: '#bff6ff', sun: '#ff6a4d', neon: '#ff2e88', flicker: '#ffe6c2', chase: '#ffe7b0', petals: '#ff7a8a', sweep: '#3ad7ff', dust: '#d6e6ff', pulse: '#3dff9a' };
+function liveFor(E, W, L, venue, seqMod) {
+  const k = LIFE_TEX[L.kind]; if (!k) return null;
+  if (k === 'board') { LIVE.board(E); W.live.push('board'); return 'board'; }
+  if (k === 'calendar') { LIVE.calendar(E, 'calendar'); W.live.push('calendar'); return 'calendar'; }
+  if (k === 'cbterm') { LIVE.term(E, 'cbterm', ['$ cc -O2 -o vm vm.c', '$ ./vm prog.tb', 'PUSH 6  PUSH 7  MUL', 'PUSH 3  SUB  PRINT', '39', '$ xxd -l 16 prog.tb', '0106 0107 0302 0103', '$ make test', 'ok 75 passed']); W.live.push('cbterm'); return 'cbterm'; }
+  if (k === 'life') { LIVE.life(E, 'life'); W.live.push('life'); return 'life'; }
+  if (k === 'scope') { LIVE.scope(E, 'scope'); W.live.push('scope'); return 'scope'; }
+  if (k === 'ticker') { LIVE.ticker(E, 'ticker', SIGNAL.map(s => `${s.kind} · ${s.title.toUpperCase()}`).join('   ///   ')); W.live.push('ticker'); return 'ticker'; }
+  if (k === 'static') { LIVE.static(E, 'static'); W.live.push('static'); return 'static'; }
+  if (k === 'cab') { const n = (L.seed ?? 0) % 2 ? 'cab-term' : 'cab-life'; if (n === 'cab-life') LIVE.life(E, n, '#7fd0e0'); else LIVE.term(E, n, ['LINE RUNNER', 'INSERT COIN', 'PRESS START', '1P  0000']); W.live.push(n); return n; }
+  if (k === 'seq') { const v = L.venue ?? venue; if (!v) return null; if (venue && !L.venue) { LIVE.intro(E, v, seqMod); W.live.push(`intro-${v}`); return `intro-${v}`; } LIVE.seq(E, v, seqMod); W.live.push(`seq-${v}`); return `seq-${v}`; }
+  if (k === 'gears') { LIVE.gears(E, 'gears'); W.live.push('gears'); return 'gears'; }
+  if (k === 'glyphs') { LIVE.glyphs(E, 'glyphs'); W.live.push('glyphs'); return 'glyphs'; }
+  if (k === 'rain') { LIVE.rain(E, 'rain'); W.live.push('rain'); return 'rain'; }
+  if (k === 'netmap') { P.map(E, 'netmap'); return 'netmap'; }
+  return null;
 }
-function storefront(E, W, z, len, venue) {
-  const v = VEN[venue];
-  LIVE.neon(E, `neon-${venue}`, v.name, v.color); W.live.push(`neon-${venue}`);
-  onWall(W, z, 2.75, len, 0.7, M('#ffffff', { tex: `neon-${venue}`, emit: 1.2, hue: 0.7, glow: true }), enter(venue));
-  box(W, [XW, 2.5, z], [XW + 0.05, 2.6, z + len], M('#ffe11a', { emit: 1, hue: 0.6 }));
-  P.window(E, 'storewin', 'store');
-  onWall(W, z + 0.2, 0.2, len - 0.4, 2.2, M('#ffffff', { tex: 'storewin', emit: 0.9, hue: 0.5, glow: true }), enter(venue));
-  light(W, XW + 1.0, 1.8, z + len / 2, '#ff6aa8', 1.6, 3);
+// Hang a composition on a wall. `place(u, v, w, h)` maps a rectangle of the wall to a box.
+function hangWall(E, W, id, place, venue, seqMod) {
+  const meta = WALLS[id];
+  const wall = place(0, 0, 1, 1, 0);
+  const face = wall.mat.face, tex = `wall-${id}`;
+  wall.mat = M('#ffffff', { tex, face, hue: 0.85, emit: 1.2, tint: [1.08, 1.04, 1.0] });
+  wall.spots = meta.spots.map(sp => ({ u: sp.u, v: sp.v, label: sp.label, act: goOf(sp.go) }));
+  wall.label = null;
+  // Everything built on the wall stands out of it: façades, cases, screens, posters, cabinets,
+  // each a block whose front is cut from the same picture and whose sides are its shadowed edge.
+  const reliefs = (meta.relief ?? []).filter(r => r.r[2] < 0.9);
+  const side = M('#100d0b');
+  for (const R of reliefs) {
+    const [u, v, w, h] = R.r, b = place(u, v, w, h, Math.max(0.03, R.d * 1.4));
+    b.mat = M('#ffffff', { tex, face, sub: [u, v, w, h], hue: 0.85, emit: 1.3, tint: [1.1, 1.05, 1.0] });
+    b.side = side;
+    const sp = wall.spots.find(q => q.u >= u && q.u <= u + w && q.v >= v && q.v <= v + h);
+    if (sp) { b.act = sp.act; b.label = sp.label; }
+  }
+  const depthAt = (u, v) => Math.max(0, ...reliefs.filter(R => u >= R.r[0] && u <= R.r[0] + R.r[2] && v >= R.r[1] && v <= R.r[1] + R.r[3]).map(R => Math.max(0.03, R.d * 1.4)));
+  for (const L of meta.life) {
+    const [u, v, w, h] = L.box;
+    const lt = liveFor(E, W, L, venue, seqMod);
+    if (lt) {
+      const b = place(u, v, w, h, depthAt(u + w / 2, v + h / 2) + 0.02);
+      b.mat = M('#ffffff', { tex: lt, face, emit: 1.15, hue: 0.55, glow: true });
+      const sp = wall.spots.find(q => Math.abs(q.u - (u + w / 2)) < w / 2 + 0.03 && Math.abs(q.v - (v + h / 2)) < h / 2 + 0.1);
+      if (sp) { b.act = sp.act; b.label = sp.label; }
+    }
+    const lc = LIFE_LIGHT[L.kind];
+    if (lc) { const c = place(u, v, w, h, 0, true); W.lights.push({ ...c, c: rgb(lc), i: L.kind === 'flicker' ? 0.6 : 1.2, r: 1.8, flick: ['flicker', 'neon', 'onair', 'sparks'].includes(L.kind) }); }
+  }
+  return wall;
 }
-function gateway(E, W, z, len, venue) {
-  const v = VEN[venue];
-  box(W, [XW, 0, z], [XW + 0.6, 3.2, z + 0.4], M('#2a0f14'), enter(venue));
-  box(W, [XW, 0, z + len - 0.4], [XW + 0.6, 3.2, z + len], M('#2a0f14'), enter(venue));
-  P.sign(E, `gate-${venue}`, v.name, v.color);
-  box(W, [XW, 3.0, z], [XW + 0.7, 3.6, z + len], M('#ffffff', { tex: `gate-${venue}`, face: '+x', emit: 1, hue: 0.5, glow: true }), enter(venue));
-  P.window(E, 'gatein', 'gate', v.color);
-  onWall(W, z + 0.4, 0, len - 0.8, 3.0, M('#ffffff', { tex: 'gatein', emit: 1, hue: 0.55, glow: true }), enter(venue));
-  for (let i = 0; i < 3; i++) { const lz = z + 0.6 + i * (len - 1.2) / 2; box(W, [XW + 0.9, 2.5, lz - 0.12], [XW + 1.1, 2.8, lz + 0.12], M('#ffb000', { emit: 1.6, hue: 0.6 })); light(W, XW + 1, 2.4, lz, '#ffb000', 1.2, 2.2); }
+
+function stationOf(E, id, name, { tile, people: P = [], walk = 4, seed = 1, extra } = {}, seqMod) {
+  const W = station(E, id, name, { tile });
+  const meta = WALLS[id], H = 3.6, len = H * meta.px, z0 = -8 + 0.8;
+  // the composition, set on the back wall, from the floor up
+  hangWall(E, W, id, (u, v, w, h, d, center) => {
+    const zA = z0 + u * len, zB = zA + w * len, yT = H - v * H, yB = yT - h * H;
+    if (center) return { x: XW + 0.7, y: (yT + yB) / 2, z: (zA + zB) / 2 };
+    return box(W, [XW, yB, zA], [XW + 0.03 + (d || 0), yT, zB], M('#000', { face: '+x' }));
+  }, null, seqMod);
+  for (const [nid, kind, x, z, pose, color] of P) npc(W, nid, kind, x, z, pose, color);
+  walkers(W, walk, seed);
+  extra?.(W);
+  return W;
 }
-function boothF(E, W, z, len, venue) {
-  const v = VEN[venue];
-  box(W, [XW, 0, z], [XW + 1.2, 2.8, z + len], M('#3a2810'), enter(venue));
-  LIVE.gears(E, 'gears'); W.live.push('gears');
-  box(W, [XW + 1.2, 0.9, z + 0.3], [XW + 1.22, 2.3, z + len * 0.45], M('#ffffff', { tex: 'gears', face: '+x', emit: 0.9, hue: 0.5, glow: true }), enter(venue));
-  LIVE.glyphs(E, 'glyphs'); W.live.push('glyphs');
-  box(W, [XW + 1.2, 0.9, z + len * 0.5], [XW + 1.22, 2.3, z + len - 0.3], M('#ffffff', { tex: 'glyphs', face: '+x', emit: 0.9, hue: 0.5, glow: true }), enter(venue));
-  P.sign(E, `booth-${venue}`, v.name, v.color);
-  box(W, [XW, 2.8, z], [XW + 1.25, 3.3, z + len], M('#ffffff', { tex: `booth-${venue}`, face: '+x', emit: 1, hue: 0.5, glow: true }), enter(venue));
-  light(W, XW + 1.6, 2, z + len / 2, '#e0a84a', 1.6, 3);
+
+// ── sets: the old page's sections, built down the platform ─────────────────────
+// Every station arrives on its composition. Walk on and each section of the old page is a
+// place of its own: a kiosk, a stage, a bookcase, a board, with a sign hanging over it.
+function wrapText(x, text, maxW) {
+  const out = []; let line = '';
+  for (const w of String(text).split(/\s+/)) { const t = line ? `${line} ${w}` : w; if (x.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
+  if (line) out.push(line); return out;
+}
+// A painted board: a title, some lines, a footer. Used for chalkboards, notices, cards.
+function card(E, name, w, h, { title = '', lines = [], foot = '', color = '#ffb000', bg = '#0b0907', ink = '#f2e3c4', font = FONT_REC, frame = true, chalk = false } = {}) {
+  return E.paint(name, w, h, (x) => {
+    x.fillStyle = bg; x.fillRect(0, 0, w, h);
+    if (chalk) { for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * 0.03})`; x.fillRect(Math.random() * w, Math.random() * h, 3, 1); } }
+    if (frame) { x.strokeStyle = color; x.lineWidth = Math.max(3, w / 140); x.strokeRect(8, 8, w - 16, h - 16); }
+    const pad = w * 0.07; let y = h * 0.08;
+    x.textBaseline = 'top'; x.fillStyle = color;
+    if (title) { const ts = fitText(x, title, `$px ${FONT_SIG}`, w - pad * 2, h * 0.15); x.font = `${ts}px ${FONT_SIG}`; x.fillText(title, pad, y); y += ts * 1.15; }
+    const fs = Math.max(12, Math.min(h * 0.06, w * 0.042)); x.font = `${fs}px ${font}`; x.fillStyle = ink;
+    for (const l of lines) {
+      if (l === '') { y += fs * 0.6; continue; }
+      for (const row of wrapText(x, l, w - pad * 2)) { if (y > h - fs * 2.6) break; x.fillText(row, pad, y); y += fs * 1.35; }
+    }
+    if (foot) { x.fillStyle = color; x.font = `${fs * 0.9}px ${FONT_REC}`; x.fillText(foot, pad, h - fs * 2.2); }
+  });
+}
+// A sign hung from the ceiling across the walkway, readable from both directions.
+function hanging(E, W, name, text, z, color, x0 = XW + 0.2, x1 = XW + 2.6) {
+  P.sign(E, name, text, color);
+  box(W, [x0, 2.72, z], [x1, 3.18, z + 0.04], M('#ffffff', { tex: name, face: '-z', emit: 1.0, hue: 0.4, glow: true }), { ghost: true });
+  box(W, [x0, 2.72, z + 0.04], [x1, 3.18, z + 0.08], M('#ffffff', { tex: name, face: '+z', emit: 1.0, hue: 0.4, glow: true }), { ghost: true });
+  for (const x of [x0 + 0.2, x1 - 0.2]) box(W, [x - 0.01, 3.18, z + 0.03], [x + 0.01, YC, z + 0.05], mats.steel, { ghost: true });
+}
+const onWallAt = (W, z0, z1, y0, y1, mat, extra = {}, d = 0.06) => box(W, [XW, y0, z0], [XW + d, y1, z1], { face: '+x', ...mat }, extra);
+const textured = (tex, o = {}) => M('#ffffff', { tex, face: '+x', emit: 0.95, hue: 0.6, glow: true, ...o });
+// The wall's own colour under the bays: a darker tiled run with its own lamps.
+function bayLight(W, z, c = '#ffd9a0', i = 2.2) { light(W, XW + 1.2, 2.7, z, c, i, 2.4); box(W, [XW, 2.9, z - 0.5], [XW + 0.4, 3.0, z + 0.5], mats.lamp, { ghost: true }); }
+
+function renaissanceSet(E, W, m) {
+  const C = '#ffcf8a', Z = u => -7.2 + u * 3.6 * WALLS.renaissance.px;
+  // the busker in front of the saxophone poster: an open case, a small amplifier
+  box(W, [-1.95, 0, Z(0.1)], [-1.25, 0.13, Z(0.1) + 0.75], M('#1e0c0a'), { ghost: true });
+  box(W, [-1.9, 0.13, Z(0.1) + 0.05], [-1.3, 0.15, Z(0.1) + 0.7], M('#8a2a20', { emit: 0.35, hue: 0.6 }), { ghost: true });
+  box(W, [-2.75, 0, Z(0.17)], [-2.3, 0.55, Z(0.17) + 0.45], M('#1a1816'));
+  light(W, -2.0, 2.4, Z(0.13), '#ffb070', 1.6, 2.2);
+  // AUDREY's shopfront: an awning, light spilling onto the platform, a cart of books, a board
+  const a0 = Z(0.41), a1 = Z(0.70);
+  box(W, [XW, 2.92, a0], [XW + 1.25, 3.0, a1], M('#5a1e14'), { ghost: true });
+  for (let z = a0; z < a1 - 0.1; z += 0.44) box(W, [XW + 1.2, 2.74, z], [XW + 1.25, 2.95, z + 0.22], M('#8a3020'), { ghost: true });
+  light(W, XW + 1.3, 1.5, Z(0.53), '#ffb347', 3.0, 3.4);
+  light(W, XW + 1.0, 0.4, Z(0.55), '#ffb347', 1.2, 2.0);
+  box(W, [-2.35, 0, a0 + 0.2], [-1.55, 0.6, a0 + 1.5], mats.wood, obj('reading', 'A CART OF BOOKS'));
+  box(W, [-2.3, 0.6, a0 + 0.25], [-1.6, 0.92, a0 + 1.45], M('#7a6a54', { proc: 'spines', face: '+x' }), obj('reading', 'A CART OF BOOKS'));
+  card(E, 'audrey-aboard', 256, 384, { title: 'AUDREY', lines: ['BOOKS', '', 'Not open yet.', 'Come in anyway.'], color: C, bg: '#1a1410', chalk: true, foot: 'THE RENAISSANCE' });
+  box(W, [-1.25, 0, a1 - 0.6], [-1.17, 1.15, a1 + 0.05], textured('audrey-aboard', { emit: 0.7 }), { act: { type: 'enter', venue: 'audrey' }, label: 'AUDREY · THE BOOKSHOP' });
+
+  // ── down the platform: the sections of the page ──
+  const z = 12;
+  // THE NEWSSTAND: essays, as magazines on a rack
+  hanging(E, W, 'hs-news', 'THE NEWSSTAND  ›  ESSAYS', z - 1.2, C);
+  E.paint('rack', 768, 384, (x, w, h) => {
+    x.fillStyle = '#120d08'; x.fillRect(0, 0, w, h);
+    ESSAYS_.slice(0, 8).forEach(([t], i) => {
+      const cx = 18 + (i % 4) * 187, cy = 16 + Math.floor(i / 4) * 184, cw = 170, ch = 168;
+      x.fillStyle = ['#e9dcc0', '#c9452e', '#1d1b19', '#d9a441', '#2e4a5a', '#efe6d2', '#5a1e2e', '#ffb000'][i]; x.fillRect(cx, cy, cw, ch);
+      x.fillStyle = [1, 2, 4, 6].includes(i) ? '#f2e3c4' : '#120d08'; x.font = `22px ${FONT_SIG}`; x.textBaseline = 'top';
+      x.fillText('THE RENAISSANCE', cx + 10, cy + 8);
+      x.font = `italic 26px ${FONT_SERIF}`; wrapText(x, t, cw - 20).slice(0, 4).forEach((row, k) => x.fillText(row, cx + 10, cy + 44 + k * 28));
+    });
+  });
+  onWallAt(W, z, z + 4, 0.95, 2.6, textured('rack'), obj('essays', 'THE ESSAYS'));
+  box(W, [XW, 2.6, z - 0.2], [XW + 1.7, 2.7, z + 4.2], M('#7a2a1a'), { ghost: true });
+  box(W, [XW + 1.0, 0, z + 0.3], [XW + 1.55, 1.05, z + 3.7], mats.wood, obj('essays', 'THE NEWSSTAND'));
+  box(W, [XW + 1.0, 1.05, z + 0.3], [XW + 1.6, 1.1, z + 3.7], M('#d8c8a8'), { ghost: true });
+  for (let k = 0; k < 4; k++) box(W, [XW + 1.15, 1.1, z + 0.5 + k * 0.8], [XW + 1.45, 1.13, z + 1.0 + k * 0.8], M(['#e9dcc0', '#c9452e', '#d9a441', '#2e4a5a'][k]), { ghost: true });
+  bayLight(W, z + 2);
+  // SALONS: a small stage, a microphone, two chairs, the call on a chalkboard
+  const s = z + 6;
+  hanging(E, W, 'hs-salon', 'SALONS  ›  THE STAGE', s - 1.2, C);
+  box(W, [XW, 0, s], [XW + 1.9, 0.28, s + 4], M('#2a1a10', { proc: 'slats' }), { ghost: true });
+  box(W, [XW, 0.28, s], [XW + 0.1, 2.7, s + 4], M('#5a1414'), { ghost: true });
+  box(W, [XW + 1.0, 0.28, s + 1.96], [XW + 1.03, 1.65, s + 1.99], mats.steel, { ghost: true });
+  box(W, [XW + 0.96, 1.6, s + 1.93], [XW + 1.07, 1.72, s + 2.02], M('#222'), { ghost: true });
+  for (const zz of [s + 0.8, s + 3.0]) { box(W, [XW + 0.6, 0.28, zz], [XW + 1.0, 0.72, zz + 0.4], M('#3a2416')); box(W, [XW + 0.6, 0.72, zz], [XW + 0.66, 1.2, zz + 0.4], M('#3a2416'), { ghost: true }); }
+  light(W, XW + 1.0, 2.6, s + 2, '#ffd9a0', 3.0, 2.2);
+  card(E, 'salon-chalk', 384, 512, { title: 'SALONS', lines: [CALLS_.salon?.p ?? '', '', 'FORMING', 'Write in to read, or to argue.'], color: '#f2e3c4', bg: '#18221a', chalk: true, foot: 'READ ALOUD · ARGUED OVER' });
+  box(W, [-1.0, 0, s + 2.9], [-0.92, 1.4, s + 3.9], textured('salon-chalk', { emit: 0.75 }), obj('salons', 'SALONS'));
+  // THE READING LIST: a bookcase to the ceiling and a lectern with the list open on it
+  const r = s + 6;
+  hanging(E, W, 'hs-read', 'READING LIST  ›', r - 1.2, C);
+  onWallAt(W, r, r + 4, 0, 2.7, M('#6a5a44', { proc: 'spines', face: '+x' }), obj('reading', 'THE READING LIST'), 0.45);
+  card(E, 'read-page', 320, 420, { title: 'READING', lines: ['The Schomburg Center', '3Blue1Brown', 'MIT OpenCourseWare', '', 'Free. Start anywhere.'], color: '#5a1e14', bg: '#efe3c8', ink: '#2a1a10', font: FONT_SERIF, frame: false });
+  box(W, [-1.75, 0, r + 1.8], [-1.45, 1.0, r + 2.2], mats.wood, obj('reading', 'THE LECTERN'));
+  box(W, [-1.62, 1.0, r + 1.6], [-1.56, 1.6, r + 2.4], textured('read-page', { emit: 0.8, hue: 0.4 }), obj('reading', 'THE LECTERN'));
+  light(W, -1.2, 2.2, r + 2, '#ffd9a0', 1.8, 2.0);
+  bayLight(W, r + 2);
+  // ADD TO THE RECORD: a pin board of index cards and a stool
+  const q = r + 6;
+  hanging(E, W, 'hs-rec', 'ADD TO THE RECORD  ›', q - 1.2, C);
+  E.paint('pins', 640, 360, (x, w, h) => {
+    x.fillStyle = '#6a4a2a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 2000; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * 0.12})`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    ARCHIVE_.slice(0, 9).forEach((a, i) => { const cx = 24 + (i % 3) * 205 + (i * 13 % 17), cy = 18 + Math.floor(i / 3) * 112 + (i * 7 % 11); x.save(); x.translate(cx + 90, cy + 45); x.rotate(((i * 37) % 9 - 4) * 0.012); x.fillStyle = '#f4ecd8'; x.fillRect(-90, -45, 180, 92); x.fillStyle = '#c9452e'; x.beginPath(); x.arc(0, -36, 5, 0, 7); x.fill(); x.fillStyle = '#2a1a10'; x.font = `18px ${FONT_SIG}`; x.textBaseline = 'top'; wrapText(x, a.title.toUpperCase(), 160).slice(0, 2).forEach((row, k) => x.fillText(row, -80, -26 + k * 18)); x.font = `13px ${FONT_REC}`; x.fillText(a.era, -80, 22); x.restore(); });
+  });
+  onWallAt(W, q + 0.3, q + 3.7, 0.9, 2.5, textured('pins', { emit: 0.75 }), obj('record', 'ADD TO THE RECORD'));
+  box(W, [-2.1, 0, q + 2.2], [-1.75, 0.62, q + 2.55], mats.wood);
+  bayLight(W, q + 2);
+}
+
+function studioSet(E, W, m) {
+  const Z = u => -7.2 + u * 3.6 * WALLS.studio.px, LC = '#d6e6ff', WC = '#a6ffb2';
+  // LUCID: a canopy with chasing bulbs out over the platform, a ticket booth, rope lines
+  const c0 = Z(0.05), c1 = Z(0.36);
+  box(W, [XW, 2.62, c0], [XW + 1.5, 2.86, c1], M('#08080c'), { ghost: true });
+  for (let z = c0 + 0.1; z < c1; z += 0.22) box(W, [XW + 1.47, 2.6, z], [XW + 1.53, 2.66, z + 0.06], M('#ffe2a6', { emit: 1.8, hue: 0.4 }), { ghost: true, chase: true });
+  for (let z = c0 + 0.6; z < c1; z += 1.4) light(W, XW + 1.6, 2.3, z, '#ffe2a6', 1.3, 2.0);
+  box(W, [-2.25, 0, Z(0.27)], [-1.45, 2.2, Z(0.27) + 0.9], M('#1a0e10'), { act: { type: 'enter', venue: 'lucid' }, label: 'LUCID · THE BOX OFFICE' });
+  box(W, [-1.46, 1.0, Z(0.27) + 0.12], [-1.44, 1.8, Z(0.27) + 0.78], M('#ffe2a6', { emit: 0.6, hue: 0.4 }), { ghost: true });
+  for (const z of [Z(0.12), Z(0.16), Z(0.24)]) box(W, [-1.32, 0, z], [-1.26, 0.95, z + 0.06], mats.brass, { ghost: true });
+  box(W, [-1.3, 0.85, Z(0.12)], [-1.28, 0.9, Z(0.16)], M('#8a1a20'), { ghost: true });
+  // WILTED: televisions stacked on the platform in front of the screening room
+  const w0 = Z(0.45);
+  LIVE.static(E, 'tv-a', '#cfe8c8'); LIVE.static(E, 'tv-b', '#a6ffb2'); W.live.push('tv-a', 'tv-b');
+  for (let k = 0; k < 6; k++) { const zz = w0 + (k % 3) * 0.66, y = k < 3 ? 0 : 0.55; box(W, [-2.6, y, zz], [-2.0, y + 0.52, zz + 0.6], M('#1c1c1a')); box(W, [-2.0, y + 0.08, zz + 0.08], [-1.98, y + 0.44, zz + 0.52], M('#ffffff', { tex: k % 2 ? 'tv-a' : 'tv-b', face: '+x', emit: 1.1, hue: 0.7, glow: true }), { act: { type: 'enter', venue: 'wilted' }, label: 'WILTED · THE SCREENING ROOM', ghost: true }); }
+  light(W, -1.6, 0.9, w0 + 1, WC, 1.4, 2.0);
+  // ── down the platform ──
+  const z = 12;
+  hanging(E, W, 'hs-slate', 'ON THE SLATE  ›', z - 1.2, '#ffb000');
+  // an editing bay: a desk, two monitors cutting the title sequences, a clapperboard
+  LIVE.seq(E, 'lucid', m); LIVE.seq(E, 'wilted', m); W.live.push('seq-lucid', 'seq-wilted');
+  box(W, [XW + 0.4, 0, z + 0.4], [XW + 1.3, 0.78, z + 3.6], mats.wood, obj('slate', 'ON THE SLATE'));
+  box(W, [XW + 0.45, 0.78, z + 0.6], [XW + 0.55, 1.45, z + 1.8], M('#ffffff', { tex: 'seq-lucid', face: '+x', emit: 1.2, hue: 0.7, glow: true }), obj('slate', 'ON THE SLATE'));
+  box(W, [XW + 0.45, 0.78, z + 2.2], [XW + 0.55, 1.45, z + 3.4], M('#ffffff', { tex: 'seq-wilted', face: '+x', emit: 1.2, hue: 0.7, glow: true }), obj('slate', 'ON THE SLATE'));
+  card(E, 'slate-card', 512, 384, { title: 'ON THE SLATE', lines: ['Every venue gets a title sequence, a poster and a sound, made here.', '', 'Animators · editors · composers · sound designers'], color: '#f2e3c4', bg: '#121212', foot: 'SCENE 01 · TAKE 01' });
+  onWallAt(W, z + 0.6, z + 3.4, 1.6, 2.7, textured('slate-card', { emit: 0.85 }), obj('slate', 'ON THE SLATE'));
+  box(W, [-1.8, 0, z + 2], [-1.6, 1.62, z + 2.2], M('#1a1a1a'), { ghost: true });
+  bayLight(W, z + 2, '#d6e6ff', 1.8);
+  // NOW SHOWING: light boxes, one poster for every venue in the network
+  const n = z + 6;
+  hanging(E, W, 'hs-now', 'NOW SHOWING  ›', n - 1.2, '#ffb000');
+  VENUES.forEach((v, i) => {
+    E.paint(`vposter-${v.id}`, 200, 280, (x, w, h) => m.drawPoster(v.id, x, w, h));
+    const zz = n + 0.1 + i * 0.68;
+    onWallAt(W, zz, zz + 0.58, 1.0, 1.85, M('#ffffff', { tex: `vposter-${v.id}`, face: '+x', emit: 1.15, hue: 0.8, glow: true }), v.at === 'studio' ? { act: { type: 'enter', venue: v.id }, label: `${v.name} · ${v.place.toUpperCase()}` } : obj('venues', `${v.name} · ${v.place.toUpperCase()}`), 0.1);
+  });
+  light(W, XW + 1.2, 2.4, n + 2.4, '#ffffff', 1.4, 3.2);
+  // OPEN CALLS: a notice board
+  const o = n + 6;
+  hanging(E, W, 'hs-calls', 'OPEN CALLS  ›', o - 1.2, '#ffb000');
+  card(E, 'calls-card', 512, 384, { title: 'OPEN CALLS', lines: Object.values(CALLS_).slice(0, 6).map(c => `▸ ${c.h}`), color: '#ffb000', foot: 'FORMING · WRITE IN' });
+  onWallAt(W, o + 0.4, o + 3.4, 0.9, 2.5, textured('calls-card', { emit: 0.85 }), obj('calls', 'OPEN CALLS'));
+  bayLight(W, o + 2);
 }
 
 // ── the stations ───────────────────────────────────────────────────────────────
 const obj = (id, label) => ({ act: { type: 'obj', id }, label });
-const screenOn = (W, name, z, y, w, h, extra) => { box(W, [XW, y - 0.08, z - 0.08], [XW + 0.12, y + h + 0.08, z + w + 0.08], mats.frame); return box(W, [XW + 0.12, y, z], [XW + 0.14, y + h, z + w], M('#ffffff', { tex: name, face: '+x', emit: 1, hue: 0.4, glow: true }), extra); };
-
 const BUILD = {
   central(E, seqMod) {
-    const W = station(E, 'central', 'CENTRAL', { train: 'stand' });
-    poster(W, 'tbpost2', 2, 0.7, 2.2, obj('foundations', 'ORIGIN / MIND / BODY'));
-    poster(W, 'knowledge', 4, 1.0, 1.3, obj('about', 'KNOWLEDGE IS A FORM OF INDEPENDENCE'));
-    poster(W, 'begin', 9, 0.6, 2.2, obj('about', 'BEGIN A NEW ERA OF REALITY'));
-    poster(W, 'culture', 11.2, 1.1, 1.0, obj('now', 'WHAT WE ARE DOING'));
-    poster(W, 'tbposter', 16, 0.6, 2.2, obj('venues', 'NOW SHOWING'));
-    poster(W, 'futeng', 18, 1.0, 1.1);
-    poster(W, 'corridor', 24, 0.7, 1.6);
-    poster(W, 'tattoo', 28, 0.6, 2.0, obj('depot', 'THE SYMBOLS'));
-    box(W, [XW, 0, 6], [XW + 0.5, 0.45, 8.6], mats.wood);
-    npc(W, 1, 'coat', 0.2, 5, 'stand', '#3a2c20');
-    npc(W, 2, 'wrap', XW + 0.45, 7.2, 'read', '#4a2a20', 1.3);
-    walkers(W, 7, 11);
+    const W = stationOf(E, 'central', 'CENTRAL', { people: [[1, 'coat', 0.0, 4.8, 'stand', '#3a2c20'], [2, 'wrap', XW + 0.5, 10.4, 'read', '#4a2a20']], walk: 7, seed: 11 }, seqMod);
+    W.trainCycle = 'stand';
+    const after = -7.2 + 3.6 * WALLS.central.px + 0.6;
+    poster(W, 'tbpost2', after, 0.6, 2.4, obj('foundations', 'ORIGIN / MIND / BODY'));
+    poster(W, 'knowledge', after + 1.9, 1.1, 1.4, obj('about', 'KNOWLEDGE IS A FORM OF INDEPENDENCE'));
+    poster(W, 'begin', after + 4.6, 0.6, 2.4, obj('about', 'BEGIN A NEW ERA OF REALITY'));
+    poster(W, 'culture', after + 6.4, 1.2, 1.1, obj('now', 'WHAT WE ARE DOING'));
+    poster(W, 'tbposter', after + 8.6, 0.6, 2.4, obj('venues', 'NOW SHOWING'));
+    poster(W, 'tattoo', after + 10.6, 0.6, 2.1, obj('symbols', 'THE SYMBOLS'));
+    box(W, [XW, 0, 9.2], [XW + 0.5, 0.45, 11.8], mats.wood);
     return W;
   },
-  manifesto(E) {
-    const W = station(E, 'manifesto', 'THE MANIFESTO');
-    poster(W, 'mural', 1.5, 0.5, 2.2); poster(W, 'tbposter', 5, 0.5, 2.3, obj('theses', 'TWELVE COMMITMENTS'));
-    poster(W, 'culture', 7, 1.3, 1.1); poster(W, 'futeng', 7, 0.2, 1.0);
-    poster(W, 'tattoo', 10, 0.5, 2.3, obj('symbols', 'THE SYMBOL SHEET')); poster(W, 'knowledge', 12.3, 1.2, 1.1);
-    poster(W, 'begin', 16, 0.5, 2.3); poster(W, 'tbpost2', 18, 0.5, 2.3); poster(W, 'culture', 20, 0.9, 1.4, obj('write', 'WRITE ON THE WALL'));
-    npc(W, 10, 'cap', XW + 0.7, 9.5, 'stand', '#3b2e22');
-    walkers(W, 4, 12);
-    return W;
-  },
-  academy(E) {
-    const W = station(E, 'academy', 'THE ACADEMY');
-    onWall(W, 1, 0.8, 3.4, 1.9, M('#16241b')); poster(W, 'equation', 1.4, 1.0, 1.5, obj('method', 'THE METHOD'));
-    poster(W, 'bookcity', 6, 1.0, 1.4, obj('curriculum', 'THE READING'));
-    poster(W, 'headwrap', 9.5, 0.4, 2.3); poster(W, 'heads', 12, 1.2, 1.0);
-    LIVE.calendar(E, 'calendar'); W.live.push('calendar');
-    screenOn(W, 'calendar', 16, 0.9, 2.4, 2.0, obj('residency', 'THE 30-DAY RESIDENCY'));
-    npc(W, 20, 'locs', XW + 0.9, 15.2, 'stand', '#2e3326');
-    walkers(W, 4, 13);
-    return W;
-  },
-  'code-black'(E) {
-    const W = station(E, 'code-black', 'CODE BLACK', { tile: '#2a2a26' });
-    poster(W, 'hood', 1.5, 0.9, 1.9, obj('practice', 'THE PRACTICE'));
-    poster(W, 'keyhole', 5.5, 1.0, 1.6, obj('intercepts', 'INTERCEPTS'));
-    LIVE.term(E, 'cbterm', ['$ cc -O2 -o vm vm.c', '$ ./vm prog.tb', 'PUSH 6  PUSH 7  MUL', 'PUSH 3  SUB  PRINT', '39', '$ xxd -l 16 prog.tb', '0106 0107 0302 0103', '$ make test', 'ok 75 passed', '$ ssh lab@bandit']); W.live.push('cbterm');
-    screenOn(W, 'cbterm', 9, 0.9, 2.6, 1.6, obj('vm', 'THE MACHINE'));
-    poster(W, 'crt', 13.5, 0.6, 2.1, obj('labs', 'LABS BUILT TO BE BROKEN'));
-    poster(W, 'terminal', 16.5, 1.0, 1.3, obj('terminal', 'THE TERMINAL'));
-    npc(W, 30, 'hood', XW + 0.8, 10.2, 'stand', '#1e221c');
-    walkers(W, 3, 14);
-    return W;
-  },
-  hall(E) {
-    const W = station(E, 'hall', 'THE HALL', { tile: '#33302c' });
-    poster(W, 'columns', 1.2, 0.4, 2.6);
-    LIVE.life(E, 'life'); W.live.push('life');
-    screenOn(W, 'life', 5, 0.7, 5.2, 2.1, obj('simulation', 'THE SIMULATION'));
-    poster(W, 'columns', 11, 0.4, 2.6); poster(W, 'atom', 14.5, 1.0, 1.3, obj('questions', 'OPEN QUESTIONS'));
-    poster(W, 'heads', 17.5, 1.1, 1.0, obj('console', 'THE FIRST EXPERIMENT'));
-    npc(W, 40, 'long', XW + 1.0, 8, 'stand', '#2d2a33');
-    walkers(W, 3, 15);
-    return W;
-  },
-  workshop(E) {
-    const W = station(E, 'workshop', 'THE WORKSHOP', { tile: '#3b3024' });
-    for (const [tex, z, h] of [['solder', 1.4, 2.2], ['workshop', 5.4, 2.8]]) { const w = h * ASPECT[tex]; box(W, [XW, 0.35, z - 0.15], [XW + 0.15, 0.6 + h, z + w + 0.15], mats.wood); onWall(W, z, 0.5, w, h, M('#ffffff', { tex, emit: 1.15, hue: 0.4, glow: true }), obj(tex === 'solder' ? 'bench' : 'journal', tex === 'solder' ? 'ON THE BENCH' : 'BUILD JOURNAL'), 0.17); light(W, XW + 1, 1.8, z + w / 2, '#ffcf8a', 1.6, 3); }
-    poster(W, 'wrench', 10.5, 1.0, 1.3, obj('tools', 'TOOLS')); poster(W, 'blueprint', 13, 0.9, 1.5, obj('tunnel', 'THE TUNNEL, ON PAPER'));
-    poster(W, 'futeng', 16, 1.0, 1.1, obj('bring', 'BRING A BUILD'));
-    box(W, [XW, 0, 10], [XW + 0.9, 0.95, 12.6], mats.wood);
-    npc(W, 50, 'cap', XW + 1.1, 11.2, 'stand', '#3a2a1a');
-    walkers(W, 3, 16);
-    return W;
-  },
-  archive(E) {
-    const W = station(E, 'archive', 'THE ARCHIVE', { tile: '#3a3024' });
-    box(W, [XW, 0, 0.8], [XW + 0.45, 2.6, 5.2], M('#6a5a44', { proc: 'spines', face: '+x' }), obj('entries', 'THE STACKS'));
-    poster(W, 'archbook', 6.2, 0.5, 2.2, obj('entries', 'THE ARCHIVE'));
-    poster(W, 'books', 8.5, 1.0, 1.3); poster(W, 'tree', 10.5, 0.8, 1.6, obj('entries', 'THE TREE OF REFERENCES'));
-    poster(W, 'winged', 13, 1.3, 0.8, obj('record', 'ADD TO THE RECORD'));
-    box(W, [XW, 0, 16], [XW + 0.45, 2.6, 20], M('#6a5a44', { proc: 'spines', face: '+x' }), obj('entries', 'THE STACKS'));
-    npc(W, 60, 'wrap', XW + 0.9, 6.5, 'read', '#3a2e24');
-    walkers(W, 2, 17);
-    return W;
-  },
-  renaissance(E) {
-    const W = station(E, 'renaissance', 'THE RENAISSANCE', { tile: '#3a3024' });
-    poster(W, 'sax', 1.2, 0.9, 1.6, obj('essays', 'THE ESSAYS')); poster(W, 'renpost', 4.2, 0.6, 2.0, obj('salons', 'SALONS'));
-    bookshop(E, W, 7.5, 5.4, 'audrey');
-    poster(W, 'books', 14.2, 1.0, 1.2, obj('reading', 'READING LIST'));
-    npc(W, 70, 'afro', 0.6, 6.8, 'play', '#2e2418');
-    walkers(W, 4, 18);
-    return W;
-  },
-  frequency(E) {
-    const W = station(E, 'frequency', 'BLACK FREQUENCY', { tile: '#2e2924' });
-    const tw = 2.4 * ASPECT.tower; onWall(W, 1.2, 0.6, tw, 2.4, M('#ffffff', { tex: 'tower', emit: 1, hue: 0.3, glow: true }), obj('broadcast', 'THE TOWER'), 0.1);
-    LIVE.scope(E, 'scope'); W.live.push('scope');
-    box(W, [XW, 0, 4.4], [XW + 1.0, 2.7, 8.4], M('#1a1714'), obj('broadcast', 'ON AIR'));
-    box(W, [XW + 1.0, 0.9, 4.8], [XW + 1.02, 2.2, 8.0], M('#ffffff', { tex: 'scope', face: '+x', emit: 1, hue: 0.5, glow: true }), obj('broadcast', 'ON AIR'));
-    poster(W, 'dish', 10, 0.8, 1.7, obj('programmes', 'PROGRAMMES')); poster(W, 'globe', 12.4, 0.9, 1.5, obj('send', 'SEND A TRACK'));
-    for (const sz of [15, 16.3]) box(W, [XW, 0, sz], [XW + 0.9, 1.9, sz + 1.0], mats.dark);
-    npc(W, 80, 'locs', XW + 1.5, 6.2, 'stand', '#2e241c');
-    walkers(W, 3, 19);
-    return W;
-  },
-  exchange(E) {
-    const W = station(E, 'exchange', 'THE EXCHANGE', { tile: '#3a2c26' });
-    poster(W, 'bldg', 1.2, 1.4, 1.0, obj('owned', 'WHAT WE BUILD AND OWN'));
-    LIVE.ticker(E, 'ticker', SIGNAL.map(s => `${s.kind} · ${s.title.toUpperCase()}`).join('   ///   ')); W.live.push('ticker');
-    screenOn(W, 'ticker', 1.2, 0.85, 3.1, 0.32, obj('owned', 'THE TICKER'));
-    storefront(E, W, 6, 5.2, 'agency');
-    poster(W, 'skyline', 13, 1.2, 0.8, obj('ledger', 'BUILDERS BEFORE US'));
-    npc(W, 90, 'coat', 0.4, 5, 'phone', '#2a2422');
-    walkers(W, 5, 20);
-    return W;
-  },
-  guild(E) {
-    const W = station(E, 'guild', 'THE GUILD', { tile: '#3a3026' });
-    const D = [['ENGINEERING', '#7fae8f'], ['MEDICINE', '#b56a5a'], ['LAW', '#c49a4a'], ['SCIENCE', '#6a9ab0'], ['ARCHITECTURE', '#a8a090'], ['BUSINESS', '#b07a5a'], ['THE ARTS', '#c4a060']];
-    D.forEach(([n, c], i) => {
-      E.paint(`banner-${i}`, 128, 320, (x, w, h) => { x.fillStyle = c; x.globalAlpha = 0.85; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, 0); x.lineTo(w, h); x.lineTo(w / 2, h - 40); x.lineTo(0, h); x.fill(); x.globalAlpha = 1; x.fillStyle = '#0c0a08'; x.textAlign = 'center'; x.font = `20px ${FONT_REC}`; n.split(' ').forEach((s, k) => x.fillText(s, w / 2, 150 + k * 26)); x.beginPath(); x.arc(w / 2, 80, 26, 0, 7); x.lineWidth = 6; x.strokeStyle = '#0c0a08'; x.stroke(); });
-      onWall(W, 1 + i * 2.4, 0.9, 1.2, 2.6, M('#ffffff', { tex: `banner-${i}`, tint: [0.95, 0.9, 0.85] }), obj('disciplines', n), 0.08);
-    });
-    npc(W, 100, 'long', 0.0, 8.4, 'stand', '#2f2a24');
-    walkers(W, 3, 21);
-    return W;
-  },
-  network(E) {
-    const W = station(E, 'network', 'THE NETWORK', { tile: '#33302a' });
-    poster(W, 'globe', 1.2, 0.8, 1.8, obj('paths', 'PATHS IN'));
-    onWall(W, 4.5, 0.7, 6.2, 3.5 * 0.0 + 2.2, M('#ffffff', { tex: 'netmap', emit: 0.9, hue: 0.5, glow: true }), { act: { type: 'travel' }, label: 'THE NETWORK MAP' });
-    poster(W, 'dish', 12, 0.8, 1.7, obj('signal', 'THE SIGNAL'));
-    poster(W, 'winged', 15, 1.4, 0.8, obj('pass', 'YOUR PASS'));
-    npc(W, 110, 'bag', 0.3, 7.5, 'stand', '#2a2a2e');
-    walkers(W, 4, 22);
-    return W;
-  },
-  depot(E) {
-    const W = station(E, 'depot', 'THE DEPOT', { tile: '#2f3030' });
-    onWall(W, 1, 2.0, 6.0, 6.0 / ASPECT.treat, M('#ffffff', { tex: 'treat', tint: [0.95, 0.92, 0.85] }), obj('insignia', 'THE INSIGNIA'));
-    poster(W, 'case', 1.2, 0.3, 1.3, obj('wallpapers', 'WALLPAPERS')); poster(W, 'tattoo', 3.4, 0.3, 1.5, obj('insignia', 'THE SYMBOLS'));
-    poster(W, 'mural', 8.5, 0.5, 2.0, obj('generator', 'THE GENERATOR')); poster(W, 'tbposter', 12, 0.5, 2.2, obj('posters', 'POSTERS'));
-    poster(W, 'begin', 14, 0.5, 2.2, obj('posters', 'POSTERS'));
-    box(W, [XW, 0, 5.4], [XW + 1.0, 0.9, 7.6], mats.steel, obj('wallpapers', 'THE COUNTER'));
-    npc(W, 120, 'cap', XW + 1.5, 6.4, 'stand', '#2a2c2c');
-    walkers(W, 3, 23);
-    return W;
-  },
-  studio(E, seqMod) {
-    const W = station(E, 'studio', 'THE STUDIO', { tile: '#2c2826' });
-    cinema(E, W, 1, 6, 'lucid', seqMod);
-    screening(E, W, 8.4, 5.2, 'wilted');
-    poster(W, 'future', 15, 0.6, 2.0, obj('slate', 'ON THE SLATE'));
-    npc(W, 130, 'coat', 0.4, 6.5, 'stand', '#2a2228');
-    walkers(W, 4, 24);
-    return W;
-  },
-  arcade(E, seqMod) {
-    const W = station(E, 'arcade', 'ARCADE BLACK', { tile: '#2a2826' });
-    LIVE.life(E, 'cab-life', '#7fd0e0'); LIVE.term(E, 'cab-term', ['LINE RUNNER', 'INSERT COIN', 'PRESS START', '1P  0000', 'HI  ----'], '#ffc84a'); W.live.push('cab-life', 'cab-term');
-    for (let i = 0; i < 4; i++) { const z = 1 + i * 1.2; box(W, [XW, 0, z], [XW + 0.8, 1.9, z + 0.9], M('#151412'), obj('play', 'PLAY')); box(W, [XW + 0.8, 1.05, z + 0.1], [XW + 0.82, 1.65, z + 0.8], M('#ffffff', { tex: i % 2 ? 'cab-term' : 'cab-life', face: '+x', emit: 1.1, hue: 0.5, glow: true }), obj('play', 'PLAY')); }
-    poster(W, 'crt', 6.4, 0.6, 2.0, obj('machines', 'THE MACHINES'));
-    crystalAlcove(E, W, 9, 4.2, 'crystal', seqMod);
-    for (let i = 0; i < 3; i++) { const z = 14.4 + i * 1.2; box(W, [XW, 0, z], [XW + 0.8, 1.9, z + 0.9], M('#151412'), obj('play', 'PLAY')); box(W, [XW + 0.8, 1.05, z + 0.1], [XW + 0.82, 1.65, z + 0.8], M('#ffffff', { tex: i % 2 ? 'cab-life' : 'cab-term', face: '+x', emit: 1.1, hue: 0.5, glow: true }), obj('play', 'PLAY')); }
-    npc(W, 140, 'cap', XW + 1.3, 3.0, 'play', '#22262a');
-    walkers(W, 3, 25);
-    return W;
-  },
-  district(E) {
-    const W = station(E, 'district', 'THE DISTRICT', { tile: '#33282a' });
-    gateway(E, W, 1, 5.6, 'petals');
-    boothF(E, W, 9, 4.4, 'steamweaver');
-    LIVE.life(E, 'stall-life', '#ff9aa6'); W.live.push('stall-life');
-    for (let i = 0; i < 2; i++) { const z = 14.6 + i * 1.2; box(W, [XW, 0, z], [XW + 0.8, 1.9, z + 0.9], M('#1a1214'), obj('nights', 'GAME NIGHTS')); box(W, [XW + 0.8, 1.05, z + 0.1], [XW + 0.82, 1.65, z + 0.8], M('#ffffff', { tex: 'stall-life', face: '+x', emit: 1.1, hue: 0.5, glow: true }), obj('nights', 'GAME NIGHTS')); }
-    npc(W, 150, 'afro', 0.2, 7.6, 'stand', '#3a2226');
-    walkers(W, 5, 26);
-    return W;
-  },
-  horizon(E) {
-    const W = station(E, 'horizon', 'HORIZON', { tile: '#2a2626' });
-    E.paint('sun', 256, 256, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); g.addColorStop(0, '#ffb070'); g.addColorStop(0.6, '#ff6a4d'); g.addColorStop(1, '#1a0a08'); x.fillStyle = '#0a0606'; x.fillRect(0, 0, w, h); x.fillStyle = g; x.beginPath(); x.arc(w / 2, h / 2, w * 0.42, 0, 7); x.fill(); x.fillStyle = '#050303'; for (let i = 0; i < 14; i++) { const bw = 10 + (i * 37 % 20), bh = 30 + (i * 53 % 90); x.fillRect(i * 19, h - bh, bw, bh); } });
-    onWall(W, 6, 0.5, 4.2, 3.0, M('#ffffff', { tex: 'sun', emit: 1.2, hue: 0.7, glow: true }), obj('question', 'THE QUESTION'));
-    poster(W, 'visor', 1.5, 0.5, 2.4, obj('study', 'WHAT WE STUDY')); poster(W, 'future', 12, 0.6, 2.0, obj('long', 'THE LONG BUILD'));
-    poster(W, 'pyramid', 15, 1.2, 0.8);
-    light(W, XW + 1.5, 1.8, 8, '#ff7a50', 1.8, 4);
-    npc(W, 160, 'wrap', 0.6, 9, 'stand', '#2a2020');
-    walkers(W, 1, 27);
-    return W;
-  }
+  manifesto: (E, m) => stationOf(E, 'manifesto', 'THE MANIFESTO', { people: [[10, 'cap', XW + 0.8, 3.4, 'stand', '#3b2e22'], [11, 'afro', -0.6, 9.6, 'read', '#2a2a2e']], walk: 4, seed: 12 }, m),
+  academy: (E, m) => stationOf(E, 'academy', 'THE ACADEMY', { people: [[20, 'locs', XW + 0.9, 13.2, 'stand', '#2e3326'], [21, 'bag', -0.4, 4.2, 'read', '#2a2a2e']], walk: 4, seed: 13 }, m),
+  'code-black': (E, m) => stationOf(E, 'code-black', 'CODE BLACK', { tile: '#2a2a26', people: [[30, 'hood', XW + 0.8, 8.6, 'stand', '#1e221c'], [31, 'cap', -0.3, 2.6, 'phone', '#22262a']], walk: 3, seed: 14 }, m),
+  hall: (E, m) => stationOf(E, 'hall', 'THE HALL', { tile: '#33302c', people: [[40, 'long', XW + 1.0, 6.4, 'stand', '#2d2a33'], [41, 'wrap', -0.5, 11.2, 'stand', '#33262a']], walk: 3, seed: 15 }, m),
+  workshop: (E, m) => stationOf(E, 'workshop', 'THE WORKSHOP', { tile: '#3b3024', people: [[50, 'cap', XW + 1.1, 9.0, 'stand', '#3a2a1a'], [51, 'locs', -0.4, 3.8, 'stand', '#2e2a20']], walk: 3, seed: 16 }, m),
+  archive: (E, m) => stationOf(E, 'archive', 'THE ARCHIVE', { tile: '#3a3024', people: [[60, 'wrap', XW + 0.9, 4.6, 'read', '#3a2e24'], [61, 'long', -0.5, 10.6, 'read', '#2a2a2e']], walk: 2, seed: 17 }, m),
+  renaissance: (E, m) => stationOf(E, 'renaissance', 'THE RENAISSANCE', { tile: '#3a3024', people: [[70, 'afro', -1.6, -4.6, 'play', '#2e2418'], [71, 'wrap', XW + 0.55, 14, 'stand', '#3a2420']], walk: 4, seed: 18, extra: W => renaissanceSet(E, W, m) }, m),
+  frequency: (E, m) => stationOf(E, 'frequency', 'BLACK FREQUENCY', { tile: '#2e2924', people: [[80, 'locs', XW + 1.2, 5.6, 'stand', '#2e241c'], [81, 'cap', -0.3, 10.4, 'phone', '#22262a']], walk: 3, seed: 19 }, m),
+  exchange: (E, m) => stationOf(E, 'exchange', 'THE EXCHANGE', { tile: '#3a2c26', people: [[90, 'coat', XW + 1.2, 4.0, 'phone', '#2a2422'], [91, 'bag', -0.4, 9.2, 'stand', '#2a2a2e']], walk: 5, seed: 20 }, m),
+  guild: (E, m) => stationOf(E, 'guild', 'THE GUILD', { tile: '#3a3026', people: [[100, 'long', XW + 1.1, 7.0, 'stand', '#2f2a24'], [101, 'wrap', -0.3, 3.0, 'read', '#33262a']], walk: 3, seed: 21 }, m),
+  network: (E, m) => stationOf(E, 'network', 'THE NETWORK', { tile: '#33302a', people: [[110, 'bag', XW + 1.0, 6.2, 'stand', '#2a2a2e'], [111, 'cap', -0.4, 11.4, 'phone', '#22262a']], walk: 4, seed: 22 }, m),
+  depot: (E, m) => stationOf(E, 'depot', 'THE DEPOT', { tile: '#2f3030', people: [[120, 'cap', XW + 1.2, 5.4, 'stand', '#2a2c2c'], [121, 'afro', -0.2, 10.0, 'stand', '#2e2a26']], walk: 3, seed: 23 }, m),
+  studio: (E, m) => stationOf(E, 'studio', 'THE STUDIO', { tile: '#2c2826', people: [[130, 'coat', -1.2, -2.6, 'stand', '#2a2228'], [131, 'long', -1.4, 14.2, 'stand', '#2a2a2e']], walk: 4, seed: 24, extra: W => studioSet(E, W, m) }, m),
+  arcade: (E, m) => stationOf(E, 'arcade', 'ARCADE BLACK', { tile: '#2a2826', people: [[140, 'cap', XW + 1.2, 3.0, 'play', '#22262a'], [141, 'afro', -0.2, 9.4, 'stand', '#2e2a26']], walk: 3, seed: 25 }, m),
+  district: (E, m) => stationOf(E, 'district', 'THE DISTRICT', { tile: '#33282a', people: [[150, 'afro', XW + 1.1, 6.6, 'stand', '#3a2226'], [151, 'wrap', -0.3, 11.4, 'stand', '#2e2230']], walk: 5, seed: 26 }, m),
+  horizon: (E, m) => stationOf(E, 'horizon', 'HORIZON', { tile: '#2a2626', people: [[160, 'wrap', XW + 1.2, 6.8, 'stand', '#2a2020'], [161, 'long', -0.4, 2.8, 'stand', '#26262a']], walk: 1, seed: 27 }, m)
 };
 
 // ── the venues, inside ─────────────────────────────────────────────────────────
+// A room, with the venue's composition across the back wall and furniture in front.
+function roomOf(E, id, { w = 12, d = 14, wall = '#1a1416', floor = '#1c1814', floorProc = 'floor' } = {}, seqMod) {
+  const meta = WALLS[id], H = w / meta.px;
+  const W = room(E, id, { w, d, h: Math.max(4.4, H + 0.6), wall, floor, floorProc });
+  hangWall(E, W, id, (u, v, ww, hh, dd, center) => {
+    const xA = -w / 2 + u * w, xB = xA + ww * w, yT = H - v * H, yB = yT - hh * H, z = d - 0.3;
+    if (center) return { x: (xA + xB) / 2, y: (yT + yB) / 2, z: z - 0.8 };
+    return box(W, [xA, yB, z - 0.03 - (dd || 0)], [xB, yT, z], M('#000', { face: '-z' }));
+  }, id, seqMod);
+  light(W, 0, H * 0.8, d - 2.5, '#ffe2b8', 1.6, 3);
+  return W;
+}
+// An exit door on the wall you came in through.
+function exitDoor(E, W, to) {
+  card(E, `exit-${W.id}`, 256, 96, { title: `EXIT › ${to}`, color: '#ffb000', bg: '#120d08', frame: false });
+  box(W, [-0.7, 0, -1.0], [0.7, 2.3, -0.92], M('#1a120c'), { act: { type: 'leave' }, label: `BACK TO ${to}`, board: '+z' });
+  box(W, [-0.6, 2.4, -0.98], [0.6, 2.75, -0.9], M('#ffffff', { tex: `exit-${W.id}`, face: '+z', emit: 1.2, hue: 0.6, glow: true }), { ghost: true });
+  light(W, 0, 2.6, -0.4, '#ffb000', 0.6, 1.4);
+}
 const VENUE_BUILD = {
-  lucid(E, seqMod) {
-    const W = room(E, 'lucid', { w: 12, d: 16, h: 6, wall: '#1a1416' });
-    LIVE.seq(E, 'lucid', seqMod); W.live.push('seq-lucid');
-    box(W, [-4.8, 1.2, 15.6], [4.8, 5.2, 15.7], M('#ffffff', { tex: 'seq-lucid', face: '-z', emit: 1.3, hue: 0.4, glow: true }), obj('sequence', 'THE SCREEN'));
-    for (const sx of [-6, 4.9]) box(W, [sx, 0, 14.6], [sx + 1.1, 5.8, 15.6], M('#4a1018', { proc: 'slats' }));
-    for (let r = 0; r < 4; r++) for (const side of [-1, 1]) box(W, [side < 0 ? -5 : 0.8, 0, 5 + r * 2], [side < 0 ? -0.8 : 5, 0.9, 5.7 + r * 2], M('#3a1016'));
-    light(W, 0, 3.5, 13, '#d6e6ff', 2.4, 6);
-    npc(W, 500, 'long', 1.4, 2.4, 'stand', '#2a2830');
-    W.amb = [0.04, 0.04, 0.05];
-    return W;
-  },
-  wilted(E, seqMod) {
-    const W = room(E, 'wilted', { w: 10, d: 12, h: 4.5, wall: '#161a16' });
-    LIVE.static(E, 'static'); LIVE.seq(E, 'wilted', seqMod); W.live.push('static', 'seq-wilted');
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
-      const x0 = -4.6 + c * 1.55, y0 = 0.3 + r * 1.0, mid = r >= 1 && r <= 2 && c >= 2 && c <= 3;
-      box(W, [x0, y0, 11.0], [x0 + 1.45, y0 + 0.92, 11.7], mats.frame);
-      if (!mid) box(W, [x0 + 0.08, y0 + 0.08, 10.98], [x0 + 1.37, y0 + 0.84, 11.0], M('#ffffff', { tex: 'static', face: '-z', emit: 1, hue: 0.4, glow: true }), obj('sequence', 'THE TAPE'));
+  lucid(E, m) {
+    const W = roomOf(E, 'lucid', { w: 12, d: 16, wall: '#120c0e', floor: '#1a0c0e', floorProc: 'slats' }, m);
+    W.ownLight = true;
+    W.amb = [0.04, 0.035, 0.04]; W.haze = 0.16;
+    // the screen, wide, playing the intro
+    LIVE.intro(E, 'lucid', m); W.live.push('intro-lucid');
+    box(W, [-4.6, 0.7, 15.0], [4.6, 0.8, 15.2], M('#0a0a0a'), { ghost: true });
+    box(W, [-4.3, 0.85, 15.0], [4.3, 3.65, 15.08], M('#ffffff', { tex: 'intro-lucid', face: '-z', emit: 1.7, hue: 0.85, glow: true }), { act: { type: 'obj', id: 'sequence' }, label: 'THE SCREEN · WATCH', board: '-z' });
+    light(W, 0, 2.2, 12.5, '#d6e6ff', 2.6, 7);
+    // curtains either side of the screen, a valance over it
+    for (const [x0, x1] of [[-6, -4.3], [4.3, 6]]) box(W, [x0, 0, 15.2], [x1, 4.4, 15.7], M('#6a0e16', { proc: 'slats' }));
+    box(W, [-6, 3.75, 15.3], [6, 4.4, 15.7], M('#5a0c12', { proc: 'slats' }), { ghost: true });
+    // the seats: five rows, an aisle down the middle, each seat a seat
+    for (let r = 0; r < 5; r++) for (const side of [-1, 1]) for (let k = 0; k < 6; k++) {
+      const x = side * (0.9 + k * 0.62), z = 5 + r * 1.5;
+      box(W, [x - 0.27, 0, z], [x + 0.27, 0.46, z + 0.5], M('#8a1a26'), { act: { type: 'obj', id: 'sequence' }, label: 'TAKE A SEAT · WATCH' });
+      box(W, [x - 0.27, 0.46, z - 0.05], [x + 0.27, 1.02, z + 0.06], M('#9a2030'), { ghost: true });
     }
-    box(W, [-1.5 + 0.08, 1.38, 10.97], [1.6 - 0.08, 3.22, 10.99], M('#ffffff', { tex: 'seq-wilted', face: '-z', emit: 1.2, hue: 0.5, glow: true }), obj('sequence', 'THE TAPE'));
-    box(W, [-0.5, 0, 5.4], [0.5, 0.5, 6.2], M('#1c1c1c')); box(W, [-0.5, 0.5, 6.0], [0.5, 1.4, 6.2], M('#1c1c1c'), obj('question', 'THE CHAIR'));
-    light(W, 0, 2, 9.5, '#bfe8c0', 2.0, 5);
-    W.amb = [0.035, 0.045, 0.035];
+    for (let r = 0; r < 5; r++) for (const x of [-0.55, 0.55]) box(W, [x - 0.03, 0.05, 5.6 + r * 1.5], [x + 0.03, 0.08, 5.9 + r * 1.5], M('#ffcf8a', { emit: 1.5, hue: 0.5 }), { ghost: true });
+    // the projector beam, made of light in the dust
+    box(W, [-0.4, 3.0, -1.0], [0.4, 3.4, -0.94], M('#e6efff', { emit: 2.2, hue: 0.4 }), { ghost: true });
+    for (let k = 0; k < 7; k++) { const f = k / 6; light(W, 0, 3.2 - f * 1.0, -0.6 + f * 15, '#d6e6ff', 0.55, 0.9 + f * 0.8); }
+    light(W, 0, 2, 13.5, '#d6e6ff', 2.0, 6);
+    npc(W, 500, 'long', 0.0, 3.2, 'stand', '#2a2830');
+    exitDoor(E, W, 'THE STUDIO');
+    W.spawn = { x: 0, y: 1.62, z: 0.6, yaw: 0, pitch: 0.06 };
+    W.bounds = { x0: -5.2, x1: 5.2, z0: -0.4, z1: 13.4 };
     return W;
   },
-  audrey(E) {
-    const W = room(E, 'audrey', { w: 9, d: 12, h: 4.2, wall: '#3a2416' });
-    for (const sx of [-4.5, 4.05]) box(W, [sx, 0, 1], [sx + 0.45, 4.0, 11.6], M('#6a5a44', { proc: 'spines', face: sx < 0 ? '+x' : '-x' }), obj('shelves', 'THE SHELVES'));
-    LIVE.rain(E, 'rain'); W.live.push('rain');
-    box(W, [-1.6, 1.0, 11.68], [1.6, 3.2, 11.7], M('#ffffff', { tex: 'rain', face: '-z', emit: 1, hue: 0.5, glow: true }), obj('window', 'THE WINDOW'));
-    box(W, [-0.9, 0, 6.6], [0.9, 0.8, 7.6], mats.wood, obj('question', 'THE BOOK ON THE TABLE'));
-    box(W, [-0.25, 0.8, 6.95], [0.25, 0.86, 7.3], M('#f2e3c4', { emit: 0.8 }), obj('question', 'THE BOOK ON THE TABLE'));
-    box(W, [0.5, 0.8, 6.8], [0.56, 1.4, 6.86], mats.steel); box(W, [0.3, 1.4, 6.6], [0.8, 1.65, 7.1], M('#ffb347', { emit: 1.4, hue: 0.5 }));
-    light(W, 0.5, 1.3, 7, '#ffb347', 2.6, 3.5);
-    box(W, [1.8, 0, 8.4], [3.0, 1.0, 9.6], M('#4a2418'));
-    npc(W, 510, 'wrap', -1.8, 4.6, 'read', '#3a2a20');
-    W.amb = [0.07, 0.05, 0.035];
+  wilted(E, m) {
+    const W = roomOf(E, 'wilted', { w: 12, d: 12, wall: '#0c100c', floor: '#101410', floorProc: 'floor' }, m);
+    W.ownLight = true;
+    W.amb = [0.035, 0.045, 0.035]; W.haze = 0.1;
+    ['a', 'b', 'c'].forEach((n, i) => { LIVE.static(E, `wtv-${n}`, ['#cfe8c8', '#a6ffb2', '#e8f0e0'][i]); W.live.push(`wtv-${n}`); });
+    // televisions stacked along both walls, every one tuned slightly wrong
+    for (const side of [-1, 1]) for (let k = 0; k < 7; k++) for (let row = 0; row < 3; row++) {
+      if ((k * 3 + row) % 5 === 4) continue;
+      const z = 1.6 + k * 1.15, y = row * 0.72, x = side * 5.4, w = 0.66 + (k + row) % 2 * 0.1;
+      box(W, [Math.min(x, x - side * 0.6), y, z], [Math.max(x, x - side * 0.6), y + 0.66, z + w], M('#1a1c18'));
+      box(W, [side < 0 ? x + 0.6 : x - 0.62, y + 0.1, z + 0.08], [side < 0 ? x + 0.62 : x - 0.6, y + 0.56, z + w - 0.08], M('#ffffff', { tex: `wtv-${'abc'[(k + row) % 3]}`, face: side < 0 ? '+x' : '-x', emit: 1.5, hue: 0.75, glow: true }), { ghost: true });
+    }
+    // the chair, and one set on a stand in front of it playing the tape
+    LIVE.intro(E, 'wilted', m); W.live.push('intro-wilted');
+    box(W, [-0.35, 0, 5.2], [0.35, 0.48, 5.8], M('#1c1c1c'), { act: { type: 'obj', id: 'sequence' }, label: 'THE CHAIR · SIT AND WATCH' });
+    box(W, [-0.35, 0.48, 5.72], [0.35, 1.25, 5.82], M('#1c1c1c'), { ghost: true });
+    box(W, [-0.15, 0, 7.6], [0.15, 0.7, 7.9], M('#202020'), { ghost: true });
+    box(W, [-0.6, 0.7, 7.5], [0.6, 1.55, 8.2], M('#181a16'), { act: { type: 'obj', id: 'sequence' }, label: 'THE TAPE' });
+    box(W, [-0.5, 0.8, 7.48], [0.5, 1.45, 7.5], M('#ffffff', { tex: 'intro-wilted', face: '-z', emit: 1.3, hue: 0.8, glow: true }), { act: { type: 'obj', id: 'sequence' }, label: 'THE TAPE', ghost: true });
+    for (let k = 0; k < 6; k++) box(W, [-4 + k * 1.4, 0, 2 + (k * 1.7) % 7], [-4 + k * 1.4 + 1.2, 0.03, 2.05 + (k * 1.7) % 7], M('#0a0a0a'), { ghost: true });
+    light(W, 0, 1.2, 7.2, '#a6ffb2', 1.6, 2.6); light(W, -4.6, 1.4, 5, '#cfe8c8', 1.0, 2.4); light(W, 4.6, 1.4, 5, '#cfe8c8', 1.0, 2.4);
+    exitDoor(E, W, 'THE STUDIO');
+    W.spawn = { x: 0, y: 1.62, z: 1.2, yaw: 0, pitch: 0.02 };
+    W.bounds = { x0: -4.4, x1: 4.4, z0: -0.4, z1: 10 };
     return W;
   },
-  crystal(E, seqMod) {
-    const W = room(E, 'crystal', { w: 10, d: 12, h: 5, wall: '#0c0e10' });
-    LIVE.seq(E, 'crystal', seqMod); W.live.push('seq-crystal');
-    box(W, [-0.5, 0, 6.6], [0.5, 1.0, 7.6], mats.steel, obj('sequence', 'THE CRYSTAL'));
-    W.people.push({ id: 801, kind: 'holo', x: 0, y: 1.0, z: 7.1, h: 2.6, w: 3.4, mat: M('#ffffff', { tex: 'seq-crystal', emit: 1.4, hue: 0.8, glow: true }), spr: { w: 1, h: 1, a: new Uint8Array([255]) }, holo: true });
-    light(W, 0, 2.2, 6.4, '#bff6ff', 2.4, 4.5);
-    npc(W, 520, 'long', -2.6, 5, 'stand', '#22282c'); npc(W, 521, 'afro', 2.8, 8.4, 'stand', '#2a2a30');
-    W.amb = [0.03, 0.035, 0.04];
+  audrey(E, m) {
+    const W = roomOf(E, 'audrey', { w: 10, d: 12, wall: '#3a2416', floor: '#2a1a10', floorProc: 'slats' }, m);
+    W.ownLight = true;
+    W.amb = [0.05, 0.035, 0.025]; W.haze = 0.06;
+    const spines = f => M('#7a6650', { proc: 'spines', face: f });
+    // shelves to the ceiling on both walls, and two free-standing cases to walk between
+    for (const sx of [-5, 4.55]) box(W, [sx, 0, 0.6], [sx + 0.45, 4.2, 10.8], spines(sx < 0 ? '+x' : '-x'), obj('shelves', 'THE SHELVES'));
+    const labels = [['FICTION', 'POETRY'], ['ESSAYS', 'HISTORY']];
+    [-2.3, 2.3].forEach((x, i) => {
+      box(W, [x - 0.25, 0, 2.6], [x, 2.3, 7.6], spines('-x'), obj('shelves', 'THE SHELVES'));
+      box(W, [x, 0, 2.6], [x + 0.25, 2.3, 7.6], spines('+x'), obj('shelves', 'THE SHELVES'));
+      labels[i].forEach((t, k) => { card(E, `shelf-${t}`, 256, 64, { title: t, color: '#ffcf8a', bg: '#1a100a', frame: false }); box(W, [k ? x + 0.25 : x - 0.27, 2.3, 4.4], [k ? x + 0.27 : x - 0.25, 2.55, 5.8], M('#ffffff', { tex: `shelf-${t}`, face: k ? '+x' : '-x', emit: 0.9, hue: 0.6, glow: true }), { ghost: true }); });
+    });
+    // a rug, the reading table under the lamp, the one book, an armchair, a window seat
+    box(W, [-1.6, 0, 7.6], [1.6, 0.012, 10.4], M('#5a1e14', { proc: 'checker' }), { ghost: true });
+    box(W, [-0.9, 0, 8.4], [0.9, 0.78, 9.3], mats.wood, obj('question', 'THE BOOK ON THE TABLE'));
+    box(W, [-0.24, 0.78, 8.7], [0.24, 0.84, 9.05], M('#f2e3c4', { emit: 0.9 }), obj('question', 'THE BOOK ON THE TABLE'));
+    box(W, [0.5, 0.78, 8.6], [0.55, 1.4, 8.65], mats.brass, { ghost: true }); box(W, [0.3, 1.4, 8.4], [0.75, 1.62, 8.85], M('#ffb347', { emit: 1.6, hue: 0.5 }), { ghost: true });
+    light(W, 0.5, 1.3, 8.7, '#ffb347', 2.8, 3.0);
+    box(W, [1.7, 0, 8.6], [2.6, 0.5, 9.6], M('#5a2418')); box(W, [1.7, 0.5, 9.45], [2.6, 1.2, 9.65], M('#5a2418'), { ghost: true });
+    box(W, [-1.1, 0, 11.05], [1.1, 0.5, 11.7], M('#4a2418'), obj('sequence', 'THE WINDOW'));
+    // the counter by the door, where the bookseller stands
+    box(W, [-4.4, 0, 1.4], [-2.9, 1.0, 2.2], mats.wood, { label: 'THE COUNTER' });
+    box(W, [-4.2, 1.0, 1.6], [-3.9, 1.25, 1.95], M('#2a2a2a'), { ghost: true });
+    npc(W, 510, 'wrap', -3.8, 2.8, 'read', '#3a2a20');
+    // pendants
+    for (const [x, z] of [[-3.4, 4], [3.4, 4], [-3.4, 9], [3.4, 9], [0, 4.6]]) { box(W, [x - 0.12, 3.3, z - 0.12], [x + 0.12, 3.5, z + 0.12], M('#ffcf8a', { emit: 1.6, hue: 0.4 }), { ghost: true }); light(W, x, 3.0, z, '#ffcf8a', 1.4, 2.6); }
+    card(E, 'audrey-notice', 256, 320, { title: 'NOW SHOWING', lines: ['in the network:', '', 'LUCID · WILTED', 'CRYSTAL · AGENCY', 'PETALS & PERIL', 'STEAMWEAVER'], color: '#ffcf8a', bg: '#1a100a' });
+    box(W, [3.6, 1.0, -0.98], [4.6, 2.25, -0.9], M('#ffffff', { tex: 'audrey-notice', face: '+z', emit: 0.8, hue: 0.5 }), { ...obj('venues', 'NOW SHOWING'), board: '+z' });
+    exitDoor(E, W, 'THE RENAISSANCE');
+    W.spawn = { x: 0, y: 1.62, z: 0.4, yaw: 0, pitch: 0.02 };
+    W.bounds = { x0: -4.3, x1: 3.9, z0: -0.4, z1: 10.6 };
     return W;
   },
-  agency(E) {
-    const W = room(E, 'agency', { w: 10, d: 12, h: 4.4, wall: '#0e0e0e', floor: '#e8e6df', floorProc: 'checker' });
-    LIVE.neon(E, 'neon-agency', 'AGENCY', '#ff2e88'); W.live.push('neon-agency');
-    box(W, [-3.5, 2.9, 11.68], [3.5, 3.9, 11.7], M('#ffffff', { tex: 'neon-agency', face: '-z', emit: 1.3, hue: 0.8, glow: true }), obj('sequence', 'THE FIRST DROP'));
-    box(W, [-5, 2.55, 11.6], [5, 2.68, 11.7], M('#ffe11a', { emit: 1.1, hue: 0.7 }));
-    box(W, [-2.2, 1.9, 7.9], [2.2, 1.95, 8.0], mats.steel);
-    for (let i = 0; i < 8; i++) box(W, [-2.0 + i * 0.52, 0.9, 7.8], [-1.62 + i * 0.52, 1.9, 8.1], M(i % 2 ? '#1a1a1a' : '#262626'), obj('sequence', 'THE RAIL'));
-    for (const [x, z, c] of [[-3.4, 5, '#ff2e88'], [3.4, 5, '#ffe11a'], [-3.6, 9.5, '#ffe11a'], [3.6, 9.5, '#ff2e88']]) W.people.push({ id: 530 + z, kind: 'coat', x, y: 0, z, h: 1.8, w: 0.62, mat: M(c, { hue: 0.4 }), spr: sprite('coat', 0, 'stand') });
-    light(W, 0, 3.5, 9, '#ff6aa8', 1.8, 5); light(W, 0, 3.5, 3, '#fff0d0', 1.4, 5);
+  crystal(E, m) {
+    const W = roomOf(E, 'crystal', { w: 12, d: 12, wall: '#0c0e10' }, m);
+    LIVE.seq(E, 'crystal', m); W.live.push('seq-crystal');
+    box(W, [-0.5, 0, 5.6], [0.5, 1.0, 6.6], mats.steel, obj('sequence', 'THE CRYSTAL'));
+    W.people.push({ id: 801, kind: 'holo', x: 0, y: 1.0, z: 6.1, h: 2.4, w: 3.2, mat: M('#ffffff', { tex: 'seq-crystal', emit: 1.4, hue: 0.8, glow: true }), spr: { w: 1, h: 1, a: new Uint8Array([255]) }, holo: true });
+    light(W, 0, 2.2, 5.4, '#bff6ff', 2.4, 4.5);
+    npc(W, 520, 'long', -2.6, 4, 'stand', '#22282c'); npc(W, 521, 'afro', 2.8, 7.4, 'stand', '#2a2a30');
+    return W;
+  },
+  agency(E, m) {
+    const W = roomOf(E, 'agency', { w: 12, d: 12, wall: '#0e0e0e', floor: '#e8e6df', floorProc: 'checker' }, m);
+    box(W, [-2.2, 1.9, 6.9], [2.2, 1.95, 7.0], mats.steel);
+    for (let i = 0; i < 8; i++) box(W, [-2.0 + i * 0.52, 0.9, 6.8], [-1.62 + i * 0.52, 1.9, 7.1], M(i % 2 ? '#1a1a1a' : '#262626'), obj('sequence', 'THE RAIL'));
+    for (const [x, z, c] of [[-3.4, 4, '#ff2e88'], [3.4, 4, '#ffe11a'], [-3.6, 8.5, '#ffe11a'], [3.6, 8.5, '#ff2e88']]) W.people.push({ id: 530 + z, kind: 'coat', x, y: 0, z, h: 1.8, w: 0.62, mat: M(c, { hue: 0.4 }), spr: sprite('coat', 0, 'stand') });
+    light(W, 0, 3.5, 8, '#ff6aa8', 1.8, 5); light(W, 0, 3.5, 3, '#fff0d0', 1.4, 5);
     npc(W, 540, 'cap', 1.6, 3.2, 'stand', '#1c1c1c');
     return W;
   },
-  petals(E) {
-    const W = room(E, 'petals', { w: 12, d: 18, h: 5, wall: '#2a1216' });
+  petals(E, m) {
+    const W = roomOf(E, 'petals', { w: 12, d: 16, wall: '#2a1216' }, m);
     LIVE.life(E, 'stall-life', '#ff9aa6'); W.live.push('stall-life');
-    for (let i = 0; i < 4; i++) for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) for (const side of [-1, 1]) {
       const z = 3 + i * 3.4, x0 = side < 0 ? -6 : 4.4;
       box(W, [x0, 0, z], [x0 + 1.6, 2.2, z + 2.4], M('#3a1a20'), obj('sequence', 'A STALL'));
       box(W, [side < 0 ? x0 + 1.6 : x0 - 0.02, 1.0, z + 0.3], [side < 0 ? x0 + 1.62 : x0, 1.9, z + 2.1], M('#ffffff', { tex: 'stall-life', face: side < 0 ? '+x' : '-x', emit: 1, hue: 0.5, glow: true }), obj('sequence', 'A STALL'));
       box(W, [x0, 2.2, z], [x0 + 1.6, 2.35, z + 2.4], M('#ff7a8a', { emit: 0.8, hue: 0.6 }));
     }
-    for (let i = 0; i < 6; i++) { const z = 2 + i * 2.6; box(W, [-0.12, 3.6, z], [0.12, 3.95, z + 0.24], M('#ffb000', { emit: 1.8, hue: 0.7 })); light(W, 0, 3.4, z, '#ffb000', 1.4, 3); }
+    for (let i = 0; i < 5; i++) { const z = 2 + i * 2.6; box(W, [-0.12, 3.6, z], [0.12, 3.95, z + 0.24], M('#ffb000', { emit: 1.8, hue: 0.7 })); light(W, 0, 3.4, z, '#ffb000', 1.4, 3); }
     npc(W, 550, 'wrap', 0.6, 3.6, 'stand', '#3a2024');
-    walkers(W, 5, 31, [-2.5, 2.5], [1, 15]);
+    walkers(W, 5, 31, [-2.5, 2.5], [1, 12]);
     return W;
   },
-  steamweaver(E) {
-    const W = room(E, 'steamweaver', { w: 10, d: 12, h: 4.6, wall: '#2a1c0c' });
-    LIVE.gears(E, 'gears'); LIVE.glyphs(E, 'glyphs'); W.live.push('gears', 'glyphs');
-    box(W, [-3, 0.9, 11.68], [3, 3.6, 11.7], M('#ffffff', { tex: 'glyphs', face: '-z', emit: 1.1, hue: 0.6, glow: true }), obj('sequence', 'THE BOARD'));
-    for (const sx of [-5, 4.98]) box(W, [sx, 0.6, 3], [sx + 0.02, 3.4, 8], M('#ffffff', { tex: 'gears', face: sx < 0 ? '+x' : '-x', emit: 1, hue: 0.5, glow: true }), obj('sequence', 'THE GEARS'));
-    for (const y of [0.6, 4.0]) box(W, [-5, y, 1], [5, y + 0.14, 1.14], mats.brass);
-    light(W, 0, 3, 9, '#e0a84a', 2.2, 5);
-    npc(W, 560, 'cap', -1.4, 5, 'stand', '#3a2a14');
+  steamweaver(E, m) {
+    const W = roomOf(E, 'steamweaver', { w: 12, d: 12, wall: '#2a1c0c' }, m);
+    LIVE.gears(E, 'gears'); W.live.push('gears');
+    for (const sx of [-6, 5.98]) box(W, [sx, 0.6, 3], [sx + 0.02, 3.4, 8], M('#ffffff', { tex: 'gears', face: sx < 0 ? '+x' : '-x', emit: 1, hue: 0.5, glow: true }), obj('sequence', 'THE GEARS'));
+    for (const y of [0.6, 4.0]) box(W, [-6, y, 1], [6, y + 0.14, 1.14], mats.brass);
+    light(W, 0, 3, 8, '#e0a84a', 2.0, 5);
+    npc(W, 560, 'cap', -1.4, 4, 'stand', '#3a2a14');
     return W;
   }
 };
 
-export const TEXTURES = Object.keys(ASPECT);
-export async function build(E, id, seqMod) {
-  if (BUILD[id]) return BUILD[id](E, seqMod);
-  if (VENUE_BUILD[id]) {
-    // rooms are small and dark: lift the light so the visitor can see where they are
-    const W = VENUE_BUILD[id](E, seqMod);
-    for (const L of W.lights) { L.i *= 2.2; L.r *= 1.5; }
-    W.amb = W.amb.map(v => Math.max(v * 2.2, 0.07));
-    return W;
-  }
-  throw new Error(`no place ${id}`);
+export const TEXTURES = [...Object.keys(ASPECT), ...Object.keys(WALLS).map(id => `wall-${id}`)];
+export async function build(E, id, seqMod, how = {}) {
+  const W = id === 'car' ? car(E, how) : BUILD[id] ? BUILD[id](E, seqMod) : VENUE_BUILD[id] ? VENUE_BUILD[id](E, seqMod) : null;
+  if (!W) throw new Error(`no place ${id}`);
+  if (VENUE_BUILD[id] && !W.ownLight) { for (const L of W.lights) { L.i *= 2.0; L.r *= 1.4; } W.amb = W.amb.map(v => Math.max(v * 2.2, 0.07)); }
+  W.haze ??= VENUE_BUILD[id] ? 0.05 : 0.07;
+  if (how.arrive === 'train' && W.arrived) { W.arrived(); const d = W.doorAt(W.spawn.z); W.spawnFinal = W.spawn; W.spawn = { x: XE - 0.45, y: 1.62, z: d.z, yaw: -Math.PI / 2, pitch: 0 }; }
+  // lights that flicker (neon, sparks, the on-air lamp)
+  const base = W.update;
+  W.update = (t, E2) => { base?.(t, E2); for (const L of W.lights) if (L.flick) { L.i0 ??= L.i; L.i = L.i0 * (Math.sin(t * 13 + L.z) + Math.sin(t * 7.1 + L.x) > 1.6 ? 0.2 : 1); } };
+  return W;
 }
