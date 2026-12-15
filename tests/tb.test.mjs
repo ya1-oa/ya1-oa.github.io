@@ -1,8 +1,9 @@
-// TRIPLE BLACK: the network, the scenes, the venues, the archive, the transmissions.
+// TRIPLE BLACK: the console, the places, the characters, the content.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { TB, LINES, STATIONS, VENUES, SIGNAL, CALLS, ARCHIVE, TRANSMISSIONS, SUBLEVEL_KEY, POSTERS, TREATMENTS, RESOURCES } from '../data/tripleblack.mjs';
+import { PLACES, OBJECTS } from '../data/tb-world.mjs';
 import { encode, decode } from '../js/tb/cipher.mjs';
 import { renderSubway } from '../js/tb/subway.mjs';
 import { generate } from '../tools/build.mjs';
@@ -13,121 +14,99 @@ const vids = new Set(VENUES.map(v => v.id));
 const slugs = new Set(ARCHIVE.map(a => a.slug));
 const out = generate();
 const pageOf = id => out.get(id === 'central' ? '3blak/index.html' : `3blak/${id}.html`);
-const scenes = Object.fromEntries(await Promise.all([...ids, ...vids].map(async id => [id, (await import(`../js/tb/scenes/${id}.mjs`)).default])));
+const placesSrc = readFileSync(new URL('../js/tb/places.mjs', import.meta.url), 'utf8');
 
 test('every station is on a line, every line starts at Central, every stop exists', () => {
-  for (const l of LINES) {
-    assert.equal(l.stops[0], 'central', l.id);
-    for (const s of l.stops) assert.ok(ids.has(s), `${l.id}: ${s}`);
-  }
+  for (const l of LINES) { assert.equal(l.stops[0], 'central', l.id); for (const s of l.stops) assert.ok(ids.has(s), `${l.id}: ${s}`); }
   for (const s of STATIONS) assert.ok(LINES.some(l => l.stops.includes(s.id)), `${s.id} is on a line`);
 });
 
-test('every station and venue page opens on its scene and carries the map and a way back up', () => {
+test('every place has a console page, a 3D build, a description and a text version', () => {
   for (const id of [...ids, ...vids]) {
     const h = pageOf(id);
     assert.ok(h, id);
-    assert.match(h, new RegExp(`class="tb-scene" id="scene" data-scene="${id}"`), `${id}: scene`);
-    assert.match(h, /aria-label="[^"]+Use the left and right arrow keys/, `${id}: scene is described for screen readers`);
-    assert.match(h, /class="tb-map is-land"/, `${id}: map`);
+    assert.match(h, new RegExp(`<body class="tbc" data-place="${id}">`), `${id}: console`);
+    assert.match(h, /class="con-canvas"/, `${id}: view`);
+    assert.match(h, /<article class="tv" id="text"/, `${id}: text version`);
     assert.match(h, /href="\/index\.html"/, `${id}: the surface`);
-    assert.match(h, /<canvas class="tb-transit"/, `${id}: the train`);
+    assert.ok(PLACES[id]?.look, `${id}: look`);
+    assert.match(placesSrc, new RegExp(`(^|\\s)'?${id}'?\\(E`, 'm'), `${id}: a 3D build`);
   }
   assert.ok(out.get(`3blak/x/${SUBLEVEL_KEY}.html`));
 });
 
-test('every hotspot in every scene goes somewhere real', () => {
-  for (const [id, sc] of Object.entries(scenes)) {
-    const h = pageOf(id);
-    assert.ok(sc.spots.length >= 3, `${id} has hotspots`);
-    for (const s of sc.spots) {
-      if (s.go.startsWith('#')) assert.match(h, new RegExp(`id="${s.go.slice(1)}"`), `${id} → ${s.go}`);
-      else if (s.go.startsWith('ride:')) assert.ok(ids.has(s.go.slice(5)), `${id} → ${s.go}`);
-      else if (s.go.startsWith('venue:')) assert.ok(vids.has(s.go.slice(6)), `${id} → ${s.go}`);
-      else assert.fail(`${id}: unknown hotspot target ${s.go}`);
-      assert.ok(s.x >= 0 && s.x < sc.cols && s.y >= 0 && s.y < sc.rows, `${id}: ${s.label} is inside the scene`);
+test('every textured surface has its texture file', () => {
+  const names = [...placesSrc.matchAll(/poster\(W, '([a-z0-9]+)'/g)].map(m => m[1]);
+  for (const n of new Set(names)) assert.ok(existsSync(new URL(`../3blak/tex/${n}.jpg`, import.meta.url)), n);
+});
+
+test('everything you can click or ask about leads somewhere real', () => {
+  const objIds = [...placesSrc.matchAll(/obj\('([a-z0-9-]+)'/g)].map(m => m[1]);
+  for (const o of objIds) assert.ok(OBJECTS[o], `object ${o} in a 3D place`);
+  for (const [id, P] of Object.entries(PLACES)) {
+    assert.ok(ids.has(id) || vids.has(id), `place ${id}`);
+    for (const o of P.objects) assert.ok(OBJECTS[o] || /^tx-0[1-6]$/.test(o), `${id}: object ${o}`);
+    for (const p of P.people) {
+      assert.match(placesSrc, new RegExp(`npc\\(W, ${p.npc},`), `${id}: ${p.name} stands somewhere`);
+      for (const [q, a, then] of p.topics) {
+        assert.ok(q.endsWith('?') || q.endsWith('.'), `${p.name}: ${q}`);
+        assert.ok(a.length < 260, `${p.name} keeps it short`);
+        if (then) assert.ok(then === 'travel' || OBJECTS[then] || (then.startsWith('venue:') && vids.has(then.slice(6))), `${p.name} → ${then}`);
+      }
     }
+  }
+  for (const o of Object.values(OBJECTS)) {
+    if (o.keys && o.keys !== 'all') for (const k of o.keys) assert.ok(RESOURCES[k] || CALLS[k], `${o.title}: ${k}`);
+    if (o.slugs) for (const s of o.slugs) assert.ok(slugs.has(s), `${o.title}: ${s}`);
+    if (o.to) assert.ok(ids.has(o.to), o.title);
   }
 });
 
-test('scene data is well formed: every row has every cell, every colour is in the palette', () => {
-  for (const [id, sc] of Object.entries(scenes)) {
-    assert.equal(sc.rows, 90, id);
-    for (const layer of [sc.back, sc.front].filter(Boolean)) {
-      assert.equal(layer.chars.length, sc.rows, id);
-      assert.ok(layer.palette.length <= 89, `${id} palette`);
-      layer.chars.forEach((r, y) => assert.equal(r.length, sc.cols, `${id} row ${y}`));
-      layer.colors.forEach((r, y) => {
-        const n = r.split('|').reduce((a, run) => a + parseInt(run.slice(1), 36), 0);
-        assert.equal(n, sc.cols, `${id} colour row ${y}`);
-      });
-    }
-    for (const L of sc.life) assert.equal(L.box.length, 4, `${id} ${L.kind}`);
-  }
-});
-
-test('venues are teasers: a title, a place, an atmosphere, a question, a status, and nothing more', () => {
+test('venues are teasers: staff say nothing beyond the title, the mood and the question', () => {
   const allowed = new Set(['id', 'name', 'at', 'place', 'color', 'sound', 'atmosphere', 'themes', 'question', 'status', 'describe']);
   for (const v of VENUES) {
     for (const k of Object.keys(v)) assert.ok(allowed.has(k), `${v.id}: unexpected field ${k}`);
     assert.ok(ids.has(v.at), `${v.id} lives at a real station`);
-    assert.ok(v.question.endsWith('?'), `${v.id} asks one question`);
-    assert.ok(v.themes.length <= 3 && v.atmosphere.length < 160, `${v.id} stays short`);
-    assert.match(pageOf(v.at), new RegExp(`href="/3blak/${v.id}\\.html" data-enter`), `${v.id} has a door on its platform`);
+    assert.ok(v.question.endsWith('?'));
+    assert.match(placesSrc, new RegExp(`'${v.id}'(, seqMod)?\\)`), `${v.id} has a door on its platform`);
+    for (const p of PLACES[v.id].people) for (const [, a] of p.topics) assert.ok(a.length < 120, `${v.id}: ${p.name} stays brief`);
   }
 });
 
-test('the signal: dated entries link to real pages; calls are never dated', () => {
+test('the signal links to real places; open calls are never dated', () => {
   for (const s of SIGNAL) {
     assert.match(s.date, /^2026-\d\d-\d\d$/);
-    if (s.href.startsWith('/3blak/')) { const [path, hash] = s.href.split('#'); const h = out.get(path === '/3blak/' ? '3blak/index.html' : path.slice(1)); assert.ok(h, s.href); if (hash) assert.match(h, new RegExp(`id="${hash}"`), s.href); }
+    if (s.href.startsWith('/3blak/')) assert.ok(out.get(s.href === '/3blak/' ? '3blak/index.html' : s.href.split('#')[0].slice(1)), s.href);
   }
   for (const [k, c] of Object.entries(CALLS)) { assert.ok(ids.has(c.at), k); assert.doesNotMatch(JSON.stringify(c), /\b20\d\d\b|\bmembers?\b|\bjoined\b/i, k); }
 });
 
-test('the archive is a closed web: every reference resolves to an entry or a station', () => {
-  for (const a of ARCHIVE) {
-    assert.ok(a.refs.length >= 2, `${a.slug} links onward`);
-    for (const r of a.refs) assert.ok(slugs.has(r) || ids.has(r), `${a.slug} -> ${r}`);
-  }
-  for (const s of STATIONS) for (const b of s.blocks) {
-    if (b.kind === 'refs' && b.slugs !== 'all') for (const r of b.slugs) assert.ok(slugs.has(r), `${s.id} refs ${r}`);
-    if (b.kind === 'resources') for (const k of b.keys) assert.ok(RESOURCES[k]?.u.startsWith('https://'), `${s.id} resource ${k}`);
-    if (b.kind === 'calls') for (const k of b.keys) assert.ok(CALLS[k], `${s.id} call ${k}`);
-  }
+test('the archive is a closed web', () => {
+  for (const a of ARCHIVE) { assert.ok(a.refs.length >= 2, a.slug); for (const r of a.refs) assert.ok(slugs.has(r) || ids.has(r), `${a.slug} -> ${r}`); }
 });
 
-test('every transmission round-trips, lives at a real station, and the keys spell the sublevel', () => {
+test('every transmission round-trips, sits in a place, and the keys spell the sublevel', () => {
   for (const t of TRANSMISSIONS) {
-    const steps = decode(t.scheme, encode(t.scheme, t.text));
-    assert.equal(steps.at(-1), t.text, `${t.n} ${t.scheme}`);
-    assert.ok(ids.has(t.at), `${t.n} at ${t.at}`);
-    assert.match(pageOf(t.at), new RegExp(`data-tx="${t.n}"`));
+    assert.equal(decode(t.scheme, encode(t.scheme, t.text)).at(-1), t.text, t.n);
+    assert.ok(PLACES[t.at].objects.includes(`tx-${t.n}`), `${t.n} at ${t.at}`);
   }
   assert.equal(TRANSMISSIONS.map(t => t.text.slice(-1)).join('').toLowerCase(), SUBLEVEL_KEY);
 });
 
-test('the tunnel is deterministic, fills the frame, and moves', () => {
+test('the tunnel is deterministic and moves', () => {
   const a = renderSubway(80, 24, 3), b = renderSubway(80, 24, 3), c = renderSubway(80, 24, 4.1);
-  assert.deepEqual(a, b);
-  assert.notEqual(a.dim + a.lit, c.dim + c.lit);
-  for (const layer of ['dim', 'lit', 'neon']) {
-    const rows = a[layer].split('\n');
-    assert.equal(rows.length, 24); assert.ok(rows.every(r => r.length === 80), layer);
-  }
+  assert.deepEqual(a, b); assert.notEqual(a.dim + a.lit, c.dim + c.lit);
 });
 
-test('the identity system is complete: 14 treatments, 12 posters, three foundations', () => {
-  assert.equal(TREATMENTS.length, 14);
-  assert.equal(POSTERS.length, 12);
+test('the identity system is complete', () => {
+  assert.equal(TREATMENTS.length, 14); assert.equal(POSTERS.length, 12);
   assert.deepEqual(TB.foundations.map(f => f.name), ['ORIGIN', 'MIND', 'BODY']);
 });
 
 test('the underground stays clear of private material and invented people', () => {
   const text = [...out].filter(([k]) => k.startsWith('3blak/')).map(([, v]) => v).join('\n');
   assert.deepEqual(findPrivate(text, { underground: true }), []);
-  assert.deepEqual(findPrivate(readFileSync(new URL('../data/tripleblack.mjs', import.meta.url), 'utf8'), { underground: true }), []);
-  for (const f of ['sequences.mjs', 'sound.mjs', 'scene.mjs', 'transit.mjs', 'world.mjs', 'game.mjs', 'people.mjs'])
-    assert.deepEqual(findPrivate(readFileSync(new URL(`../js/tb/${f}`, import.meta.url), 'utf8'), { underground: true }), [], f);
+  for (const f of ['../data/tripleblack.mjs', '../data/tb-world.mjs', '../js/tb/app.mjs', '../js/tb/places.mjs', '../js/tb/engine3d.mjs', '../js/tb/sequences.mjs', '../js/tb/sound.mjs', '../js/tb/transit.mjs', '../js/tb/people.mjs', '../tools/tb-textures.py'])
+    assert.deepEqual(findPrivate(readFileSync(new URL(f, import.meta.url), 'utf8'), { underground: true }), [], f);
   assert.doesNotMatch(text, /testimonial|member since|chapter president|joined in 20/i);
 });

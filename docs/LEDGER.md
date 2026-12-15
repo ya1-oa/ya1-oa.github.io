@@ -37,11 +37,10 @@ The homepage is read by ordinary scrolling: introduction, selected work, applica
 `npm test` (unit and privacy tests), `node tools/build.mjs --check`, and `tools/browser-check.py` for rendered desktop and phone layouts.
 
 ## TRIPLE BLACK
-- Seventeen stations on five lines, plus seven venues for the creative universes.
-- The venues are teasers only: a title, a place, an atmosphere, broad themes, one question and a status. No characters, plots, mechanics, cosmology, maps or manuscript text, here or anywhere in the repository. A test enforces the allowed fields.
+- Seventeen stations on five lines and seven venues, played through one console.
+- The characters (the Conductor, the Archivist, the Proctor and the rest) are fictional staff of the underground. They are never presented as members, and nothing they say claims anyone has joined or anything has happened that hasn't.
+- The venues are teasers only: a title, a place, an atmosphere, broad themes, one question and a status. Venue staff speak only in teasers, and tests cap their lines. No characters, plots, mechanics, cosmology, maps or manuscript text appear anywhere in the repository.
 - Universe titles are public inside /3blak/ only. The privacy tripwire still blocks them everywhere on Meridian.
-- The signal lists only things that happened, each linked to the thing itself. Open calls carry no dates, and none claims anything has happened yet.
-- Scenes come from reference art. Small faces on posters and the spines of one book stack are blurred before conversion.
-- The archive holds only documented history. Every entry links to an outside reference.
-- No members, chapters or testimonials are listed or invented.
+- Textures are crops of the reference boards. The workshop photograph is cropped short of its book stack, and no crop is a portrait of a real person.
+- The signal lists only things that happened, each linked to the thing itself. Open calls carry no dates.
 - The confidential infrastructure research appears only as Horizon, unnamed.

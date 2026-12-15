@@ -440,7 +440,7 @@ export const VENUES = [
 // thing itself. Open calls are listed separately (CALLS) and carry no dates.
 export const SIGNAL = [
   { date: '2026-12-14', kind: 'BUILD', title: 'TRIPLE BLACK System 01 opens', body: 'Seventeen stations, seven venues, five lines. Every platform drawn in ASCII from reference art, every ride a ray-cast tunnel.', href: '/3blak/' },
-  { date: '2026-12-14', kind: 'DROP', title: 'Seven title sequences', body: 'LUCID, WILTED, AUDREY, CRYSTAL, Petals & Peril, Steamweaver and AGENCY each get a sequence, a poster and a sound.', href: '/3blak/studio.html#venues' },
+  { date: '2026-12-14', kind: 'DROP', title: 'Seven title sequences', body: 'LUCID, WILTED, AUDREY, CRYSTAL, Petals & Peril, Steamweaver and AGENCY each get a sequence, a poster and a sound.', href: '/3blak/studio.html#slate' },
   { date: '2026-12-14', kind: 'PUBLICATION', title: 'The Manifesto: twelve commitments', body: 'Short enough to check us against.', href: '/3blak/manifesto.html#theses' },
   { date: '2026-12-14', kind: 'BUILD', title: 'Platforms you can walk', body: 'Drag, swipe or use the arrow keys. Boards flip, terminals type, people walk the platforms.', href: '/3blak/workshop.html#journal' },
   { date: '2026-12-14', kind: 'CHALLENGE', title: 'Six intercepted transmissions', body: 'Base64, binary, ROT13, Morse, hex and a shift cipher, spread across six stations. Decode all six.', href: '/3blak/code-black.html#intercepts' },
