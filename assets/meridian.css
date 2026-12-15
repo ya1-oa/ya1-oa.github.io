@@ -560,3 +560,33 @@ canvas.psx { image-rendering: pixelated; }
 .tb-transit { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 300; display: none; pointer-events: none; }
 .tb-transit.on { display: block; }
 .tb-leaving body { overflow: hidden; }
+
+/* ── web designs: a clean column of screenshots, one section per site ─────────── */
+.plain .article.designs { max-width: 72rem; }
+.designs .intro { max-width: 40rem; }
+.dz-index { position: sticky; top: 3.2rem; z-index: 5; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 2rem 0 1rem; padding: 0.6rem 0; background: linear-gradient(var(--bg) 70%, transparent); }
+.dz-index a { font: 500 0.78rem var(--mono); color: var(--dim); text-decoration: none; border: 1px solid var(--rule, #2a2d36); padding: 0.35rem 0.7rem; border-radius: 999px; }
+.dz-index a:hover, .dz-index a:focus-visible { color: var(--fg); border-color: var(--fg); }
+.dz-site { padding: 3.5rem 0 1rem; scroll-margin-top: 6.5rem; border-top: 1px solid var(--rule, #2a2d36); }
+.dz-site:first-of-type { border-top: 0; }
+.dz-head { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 2rem; align-items: end; margin-bottom: 1.6rem; }
+.dz-head .meta { grid-column: 1 / -1; margin: 0; }
+.dz-head h2 { font: 400 clamp(2rem, 5vw, 3.2rem)/1 var(--display); margin: 0; }
+.dz-line { grid-column: 1; margin: 0.5rem 0 0; color: var(--dim); max-width: 42rem; }
+.dz-link { grid-column: 2; grid-row: 2 / 4; margin: 0; font: 500 0.8rem var(--mono); }
+.dz-shot { margin: 0 0 1.6rem; }
+.dz-shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--rule, #2a2d36); background: #000; }
+.dz-shot figcaption { margin-top: 0.5rem; font: 500 0.74rem var(--mono); color: var(--dim); }
+.dz-phones { display: flex; gap: 1.6rem; flex-wrap: wrap; }
+.dz-phones .dz-shot { flex: 0 1 18rem; }
+.dz-phones .dz-shot img { border-radius: 22px; }
+.dz-end { margin: 3rem 0 0; font: 500 0.85rem var(--mono); }
+@media (max-width: 640px) {
+  .dz-index { top: 2.8rem; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .dz-index a { flex: none; }
+  .dz-head { grid-template-columns: 1fr; }
+  .dz-link { grid-column: 1; grid-row: auto; margin-top: 0.4rem; }
+  .dz-site { padding-top: 2.4rem; }
+  .dz-phones .dz-shot { flex-basis: calc(50% - 0.8rem); }
+  .dz-phones .dz-shot img { border-radius: 14px; }
+}
