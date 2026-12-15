@@ -35,3 +35,9 @@ The homepage is read by ordinary scrolling: introduction, selected work, applica
 ## Checks
 
 `npm test` (unit and privacy tests), `node tools/build.mjs --check`, and `tools/browser-check.py` for rendered desktop and phone layouts.
+
+## TRIPLE BLACK
+- Twelve stations on five lines. Guild and Studio were left out on purpose: no invented members, and no creative IP.
+- The archive holds only documented history. Every entry links to an outside reference.
+- The network invites people by email and lists no members, chapters or testimonials.
+- Never disclosed or named here: the confidential infrastructure research, and the creative titles.

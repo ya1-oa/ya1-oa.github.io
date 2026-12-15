@@ -24,7 +24,7 @@ test('committed files match the generator (run node tools/build.mjs if this fail
 
 test('pages have lang, title, description, viewport, one h1, main and a skip link', () => {
   for (const [rel, h] of pages) {
-    assert.match(h, /<html lang="en">/, rel);
+    assert.match(h, /<html lang="en"[ >]/, rel);
     assert.match(h, /<title>[^<]+<\/title>/, rel);
     assert.match(h, /<meta name="description" content="[^"]+">/, rel);
     assert.match(h, /<meta name="viewport"/, rel);
