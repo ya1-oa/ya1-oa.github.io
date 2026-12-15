@@ -3,8 +3,9 @@
 // when asked for), and the live artifacts. Nothing is sent anywhere: the pass lives in this
 // browser's storage and is cleared by clearing site data.
 
-import { TB, LINES, STATIONS, ARCHIVE, TRANSMISSIONS, SUBLEVEL_KEY, POSTERS, TREATMENTS } from '../../data/tripleblack.mjs';
-import { renderSubway } from './subway.mjs';
+import { TB, LINES, STATIONS, VENUES, SIGNAL, ANNOUNCEMENTS, ARCHIVE, TRANSMISSIONS, SUBLEVEL_KEY, POSTERS, TREATMENTS } from '../../data/tripleblack.mjs';
+import { depart as leave, arrive, riding, enter, entered } from './transit.mjs';
+import { Scene } from './scene.mjs';
 import { treatment, poster, compose, NEON, FONTS } from './art.mjs';
 import { decode } from './cipher.mjs';
 
@@ -14,8 +15,11 @@ const here = document.body.dataset.station;
 const BASE = '/3blak/';
 const stationHref = id => id === 'central' ? BASE : `${BASE}${id}.html`;
 const lineOf = id => LINES.find(l => l.stops.includes(id) && l.stops[0] !== id) ?? LINES[0];
+const VEN = Object.fromEntries(VENUES.map(v => [v.id, v]));
+const colorOf = id => VEN[id]?.color ?? lineOf(id || 'central').color;
 
 // ── the transit pass (local only) ───────────────────────────────────────────
+const fontsReady = Promise.all([...FONTS, 'Inter Tight'].map(f => document.fonts?.load(`32px "${f}"`))).catch(() => {});
 const PASS_KEY = 'tb-pass-v1';
 function readPass() { try { return { visited: [], decoded: [], downloads: 0, ...JSON.parse(localStorage.getItem(PASS_KEY) || '{}') }; } catch { return { visited: [], decoded: [], downloads: 0 }; } }
 function writePass(p) { try { localStorage.setItem(PASS_KEY, JSON.stringify(p)); } catch {} renderPass(); }
@@ -70,61 +74,62 @@ function blip(freq = 660) {
   o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + 0.13);
 }
 
-// ── the ride: tunnel between stations ───────────────────────────────────────
-// Clicking a station link plays the departure; the next page plays the arrival.
-function tunnelOverlay(label, sub, color) {
-  const o = document.createElement('div');
-  o.className = 'tb-ride'; o.setAttribute('aria-hidden', 'true'); o.style.setProperty('--line', color);
-  o.innerHTML = '<pre class="r-dim"></pre><pre class="r-lit"></pre><pre class="r-neon"></pre><div class="r-sign"><span class="r-sub"></span><span class="r-name"></span></div><div class="r-door r-l"></div><div class="r-door r-r"></div>';
-  o.querySelector('.r-sub').textContent = sub; o.querySelector('.r-name').textContent = label;
-  document.body.append(o);
-  return o;
+// ── the scene and the train ─────────────────────────────────────────────────
+// Every page opens on its platform. Arriving by train, the ride continues here: the tunnel
+// slows, this platform slides into the door windows, the doors open.
+const sceneHost = $('#scene');
+let scene = null;
+const sound = { rumble: s => rumble(s), chime: () => chime(lineOf(here || 'central').n) };
+const feed = {
+  board: [...SIGNAL.slice(0, 6).map(s => `${s.kind.padEnd(11)} ${s.title.toUpperCase()}`), ...LINES.map(l => `L${l.n} ${l.stops.at(-1).toUpperCase().replace('-', ' ').padEnd(12)} ${(+l.n * 3) % 9 + 2} MIN`)],
+  ticker: SIGNAL.map(s => `${s.kind} · ${s.title.toUpperCase()}`).join('   ///   '),
+  lines: LINES.map(l => ({ color: l.color, stops: l.stops })),
+  title: VEN[here]?.name, question: VEN[here]?.question
+};
+const ride = riding();
+const fromDoor = entered();
+async function boot() {
+  if (sceneHost) {
+    const id = sceneHost.dataset.scene;
+    const [data] = await Promise.all([import(`./scenes/${id}.mjs`).then(m => m.default), fontsReady]);
+    scene = new Scene(sceneHost, data, { feed, reduce });
+    sceneHost.classList.add('ready');
+  }
+  if (ride) await arrive(ride, { scene, name: VEN[here]?.name ?? STATIONS.find(s => s.id === here)?.name ?? '', color: colorOf(here), sound });
+  else if (fromDoor && scene) { scene.zoom = 1.5; const t0 = performance.now(); const z = now => { const p = Math.min(1, (now - t0) / 700); scene.zoom = 1.5 - 0.5 * (1 - Math.pow(1 - p, 3)); if (p < 1) requestAnimationFrame(z); }; requestAnimationFrame(z); }
+  else if (here) setTimeout(() => chime(lineOf(here).n), 300);
+  document.documentElement.classList.add('tb-arrived');
 }
-function runTunnel(o, ms, { arriving = false, onDone } = {}) {
-  const [d, l, n] = o.querySelectorAll('pre');
-  const probe = () => { const cw = 7.2, ch = 12; return { cols: Math.min(220, Math.ceil(innerWidth / cw)), rows: Math.min(90, Math.ceil(innerHeight / ch)) }; };
-  const { cols, rows } = probe(), t0 = performance.now();
-  rumble(ms / 1000 + 0.3);
-  const frame = now => {
-    const p = Math.min(1, (now - t0) / ms);
-    const speed = arriving ? (1 - p) * (1 - p) : p * p;           // slow into a station, speed out of one
-    const z = (arriving ? 30 * (1 - Math.pow(1 - p, 3)) : 30 * p * p * p) + 2;
-    const f = renderSubway(cols, rows, z, { light: arriving ? Math.max(0, p * 1.2 - 0.2) : 0, sway: Math.sin(now / 140) * 0.02 * (0.3 + speed) });
-    d.textContent = f.dim; l.textContent = f.lit; n.textContent = f.neon;
-    o.classList.toggle('r-show-sign', arriving && p > 0.55);
-    if (p < 1) requestAnimationFrame(frame); else onDone?.();
-  };
-  requestAnimationFrame(frame);
-}
-function depart(href, label) {
-  if (reduce) { location.href = href; return; }
-  const target = STATIONS.find(s => stationHref(s.id) === new URL(href, location.href).pathname);
-  const color = lineOf(target?.id || 'central').color;
-  const o = tunnelOverlay(label, 'NEXT STOP', color); o.classList.add('r-depart');
-  requestAnimationFrame(() => o.classList.add('r-in'));
-  try { sessionStorage.setItem('tb-arrive', '1'); } catch {}
-  runTunnel(o, 1100, { onDone: () => { location.href = href; } });
+function depart(href, name, color) {
+  leave(href, { scene: scene && sceneHost.getBoundingClientRect().bottom > innerHeight * 0.5 ? scene : null, name, color: color || colorOf(here), sound });
 }
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[data-ride]');
-  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-  e.preventDefault(); depart(a.href, a.dataset.ride);
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  const r = e.target.closest('a[data-ride]');
+  if (r) { e.preventDefault(); depart(r.href, r.dataset.ride, r.dataset.color); return; }
+  const d = e.target.closest('a[data-enter]');
+  if (d) { e.preventDefault(); enter(d.href, { scene: scene && sceneHost.getBoundingClientRect().bottom > innerHeight * 0.5 ? scene : null }); }
 });
-addEventListener('pageshow', e => { if (e.persisted) $$('.tb-ride').forEach(x => x.remove()); });
+addEventListener('pageshow', e => { if (e.persisted) { $$('canvas.tb-transit').forEach(c => c.classList.remove('on')); document.documentElement.classList.remove('tb-leaving', 'tb-arriving'); if (scene) { scene.shift = 0; scene.zoom = 1; } } });
 
-(function arrive() {
-  let arriving = false; try { arriving = sessionStorage.getItem('tb-arrive') === '1'; sessionStorage.removeItem('tb-arrive'); } catch {}
-  const st = STATIONS.find(s => s.id === here);
-  if (!arriving || reduce || !st) { if (st) setTimeout(() => chime(lineOf(st.id).n), 300); return; }
-  const o = tunnelOverlay(st.name, 'NOW ARRIVING AT', lineOf(st.id).color); o.classList.add('r-in');
-  runTunnel(o, 1500, { arriving: true, onDone: () => { chime(lineOf(st.id).n); o.classList.add('r-open'); setTimeout(() => o.remove(), 700); } });
-})();
+// The bar is see-through over the platform and solid over the reading.
+if (sceneHost) {
+  const bar = $('.tb-bar');
+  const solid = () => bar?.classList.toggle('solid', scrollY > sceneHost.offsetHeight - 80);
+  addEventListener('scroll', solid, { passive: true }); solid();
+}
 
-// ── the departures board ────────────────────────────────────────────────────
-const board = $('#tb-board');
-if (board && !reduce) {
-  let i = 0; const rows = $$('#tb-board li');
-  setInterval(() => { rows.forEach((r, k) => r.classList.toggle('on', k === i % rows.length)); i++; }, 1800);
+// Platform announcements, typed out one at a time.
+const pa = $('[data-pa]');
+if (pa) {
+  let k = Math.floor(Math.random() * ANNOUNCEMENTS.length);
+  const say = () => {
+    const s = ANNOUNCEMENTS[k++ % ANNOUNCEMENTS.length];
+    if (reduce) { pa.textContent = s; return; }
+    let i = 0; const type = () => { pa.textContent = s.slice(0, ++i); if (i < s.length) setTimeout(type, 28); };
+    type();
+  };
+  say(); setInterval(say, 9000);
 }
 
 // ── transmissions ───────────────────────────────────────────────────────────
@@ -155,7 +160,7 @@ function renderPass() {
   const p = readPass();
   const row = (label, have, of) => `${label.padEnd(12)} ${'█'.repeat(have)}${'░'.repeat(Math.max(0, of - have))} ${have}/${of}`;
   const stations = STATIONS.length;
-  const title = p.decoded.length >= TRANSMISSIONS.length ? 'THE DECODER' : p.visited.length >= stations ? 'THE CARTOGRAPHER' : p.downloads > 0 ? 'THE CARRIER' : p.visited.length > 3 ? 'THE TRAVELLER' : 'THE NEWCOMER';
+  const title = p.decoded.length >= TRANSMISSIONS.length ? 'THE DECODER' : p.visited.length >= stations ? 'THE MAPMAKER' : p.downloads > 0 ? 'THE CARRIER' : p.visited.length > 3 ? 'THE TRAVELLER' : 'THE NEWCOMER';
   box.querySelector('.pass-title').textContent = title;
   box.querySelector('.pass-rows').textContent = [row('STATIONS', p.visited.length, stations), row('DECODED', p.decoded.length, TRANSMISSIONS.length), row('ARTIFACTS', Math.min(p.downloads, 12), 12)].join('\n');
 }
@@ -163,7 +168,6 @@ renderPass();
 $('#tb-pass-reset')?.addEventListener('click', () => { try { localStorage.removeItem(PASS_KEY); } catch {} renderPass(); revealAll(); });
 
 // ── canvases: draw when visible, animate only what moves ────────────────────
-const fontsReady = Promise.all(FONTS.map(f => document.fonts?.load(`32px "${f}"`))).catch(() => {});
 function sizeCanvas(c) {
   const dpr = Math.min(2, devicePixelRatio || 1), r = c.getBoundingClientRect();
   c.width = Math.max(1, Math.round(r.width * dpr)); c.height = Math.max(1, Math.round(r.height * dpr));
@@ -214,6 +218,7 @@ document.addEventListener('click', e => {
   if (kind === 'poster') { const spec = POSTERS.find(p => p.n === id); download((ctx, W, H) => poster(ctx, W, H, spec, 1), w, h, `triple-black-${id}-${size}.png`); }
   if (kind === 'treatment') download((ctx, W, H) => treatment(ctx, W, H, id, 0, { color: NEON.green }), w, h, `triple-black-insignia-${id}-${size}.png`);
   if (kind === 'compose') download((ctx, W, H) => compose(ctx, W, H, +id), w, h, `triple-black-composition-${id}-${size}.png`);
+  if (kind === 'venue') import('./sequences.mjs').then(m => download((ctx, W, H) => m.drawPoster(id, ctx, W, H), w, h, `triple-black-${id}-${size}.png`));
 });
 
 // Procedural compositions, shareable by seed.
@@ -252,14 +257,6 @@ $$('canvas[data-circuit]').forEach(c => {
   seen.observe(c);
 });
 
-// The hero insignia reacts to touch: the glow follows your finger.
-const hero = $('.tb-hero-mark');
-if (hero) {
-  const set = (x, y) => { hero.style.setProperty('--mx', `${x}%`); hero.style.setProperty('--my', `${y}%`); };
-  hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); set(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100); });
-  hero.addEventListener('pointerdown', () => { hero.classList.remove('pulse'); void hero.offsetWidth; hero.classList.add('pulse'); haptic(18); chime('03'); });
-}
-
 // ── the stack machine (Code Black) ──────────────────────────────────────────
 const vm = $('#tb-vm');
 if (vm) {
@@ -296,7 +293,7 @@ if (term) {
     help: () => print('ls · map · ride <station> · cat <entry> · decode <01-06> · pass · unlock <word> · mode neon|print|amber · sound on|off · surface · clear'),
     ls: () => STATIONS.forEach(s => print(`${s.id.padEnd(12)} ${s.name}`)),
     map: () => LINES.forEach(l => print(`L${l.n} ${l.name.padEnd(24)} ${l.stops.join(' ─ ')}`)),
-    ride: ([id]) => { if (!S[id]) return print(`no such station: ${id ?? ''}. try ls`, 'err'); depart(stationHref(id), S[id].name); },
+    ride: ([id]) => { if (!S[id]) return print(`no such station: ${id ?? ''}. try ls`, 'err'); depart(stationHref(id), S[id].name, colorOf(id)); },
     cat: ([slug]) => { const a = ARCHIVE.find(x => x.slug === slug); if (!a) return print(`no entry: ${slug ?? ''}. entries: ${ARCHIVE.map(x => x.slug).join(' ')}`, 'err'); print(`${a.title.toUpperCase()} · ${a.era}`); print(a.body); print(`see: ${a.refs.join(', ')}`, 'dim'); },
     decode: ([n]) => {
       const tx = TRANSMISSIONS.find(t => t.n === (n || '').padStart(2, '0')); if (!tx) return print('decode 01 … 06', 'err');
@@ -305,7 +302,7 @@ if (term) {
       else print(`transmission ${tx.n} (${tx.scheme}) is intercepted at ${S[tx.at].name}. ride ${tx.at}`, 'dim');
     },
     pass: () => { const p = readPass(); print(`stations ${p.visited.length}/${STATIONS.length} · decoded ${p.decoded.length}/${TRANSMISSIONS.length} · artifacts ${p.downloads}`); },
-    unlock: ([w]) => { if ((w || '').toLowerCase() === SUBLEVEL_KEY) { print('ACCESS GRANTED. DESCENDING.', 'ok'); haptic([30, 60, 30]); depart(`${BASE}x/${SUBLEVEL_KEY}.html`, 'THE SUBLEVEL'); } else print('the door does not move.', 'err'); },
+    unlock: ([w]) => { if ((w || '').toLowerCase() === SUBLEVEL_KEY) { print('ACCESS GRANTED. DESCENDING.', 'ok'); haptic([30, 60, 30]); depart(`${BASE}x/${SUBLEVEL_KEY}.html`, 'THE SUBLEVEL', '#ffb000'); } else print('the door does not move.', 'err'); },
     mode: ([m]) => { if (!['neon', 'print', 'amber'].includes(m)) return print('mode neon|print|amber', 'err'); setMode(m); print(`mode ${m}`); },
     sound: ([v]) => { setSound(v === 'on'); print(`sound ${prefs.sound ? 'on' : 'off'}`); },
     surface: () => { print('returning to the surface…'); location.href = '/index.html'; },
@@ -315,12 +312,74 @@ if (term) {
   cmds.exit = cmds.surface; cmds.stations = cmds.ls;
   term.querySelector('form').addEventListener('submit', e => {
     e.preventDefault(); const line = input.value.trim().slice(0, 200); input.value = ''; if (!line) return;
-    print(`3blak:${here}$ ${line}`, 'echo');
+    print(`3blak:${here || 'x'}$ ${line}`, 'echo');
     const [c, ...args] = line.split(/\s+/); (cmds[c.toLowerCase()] ?? (() => print(`${c}: not found. type help`, 'err')))(args);
   });
   term.querySelector('.t-toggle')?.addEventListener('click', () => { term.classList.toggle('open'); if (term.classList.contains('open')) input.focus(); });
   addEventListener('keydown', e => { if (e.key === '`' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) { e.preventDefault(); term.classList.add('open'); input.focus(); } });
 }
+
+
+// ── the signal: filter by kind ──────────────────────────────────────────────
+$$('.tb-signal').forEach(box => {
+  box.querySelectorAll('[data-kind]').forEach(b => b.tagName === 'BUTTON' && b.addEventListener('click', () => {
+    box.querySelectorAll('button[data-kind]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    box.querySelectorAll('li[data-kind]').forEach(li => { li.hidden = !!b.dataset.kind && li.dataset.kind !== b.dataset.kind; });
+  }));
+});
+
+// Transmission states on the Code Black list.
+$$('[data-txstate]').forEach(el => { if (readPass().decoded.includes(el.dataset.txstate)) { el.textContent = 'decoded'; el.classList.add('ok'); } });
+
+// ── venues: posters, title sequences, soundscapes ───────────────────────────
+const seqMod = () => import('./sequences.mjs');
+$$('canvas[data-venue-poster]').forEach(c => {
+  c._draw = () => seqMod().then(m => { const ctx = sizeCanvas(c); m.drawPoster(c.dataset.venuePoster, ctx, c.width, c.height); });
+  seen.observe(c);
+});
+$$('canvas[data-sequence]').forEach(c => {
+  const id = c.dataset.sequence;
+  let t0 = null;
+  seqMod().then(m => {
+    const ctx = sizeCanvas(c);
+    c._animate = true;
+    c._draw = t => {
+      if (c.width !== Math.round(c.getBoundingClientRect().width * Math.min(2, devicePixelRatio || 1))) sizeCanvas(c);
+      if (reduce) { m.drawPoster(id, ctx, c.width, c.height); return; }
+      t0 ??= t; m.drawSequence(id, ctx, c.width, c.height, t - t0);
+    };
+    seen.observe(c);
+    c.closest('section').querySelector('[data-replay]')?.addEventListener('click', () => { t0 = null; });
+  });
+});
+let playing = null;
+function stopPlaying() { playing?.node.stop(); playing?.btn && (playing.btn.textContent = playing.btn.dataset.off, playing.btn.setAttribute('aria-pressed', 'false')); playing = null; }
+async function play(btn, make, label) {
+  if (playing?.btn === btn) { stopPlaying(); return; }
+  stopPlaying();
+  const m = await import('./sound.mjs');
+  const a = ac(); await a.resume?.();
+  btn.dataset.off ??= btn.textContent;
+  playing = { btn, node: make(m, a) };
+  btn.textContent = label; btn.setAttribute('aria-pressed', 'true');
+  return playing.node;
+}
+$$('[data-soundscape]').forEach(b => b.addEventListener('click', () => play(b, (m, a) => m.soundscape(a, b.dataset.soundscape), 'sound: on')));
+$$('[data-broadcast]').forEach(b => b.addEventListener('click', async () => {
+  const node = await play(b, (m, a) => m.broadcast(a), 'off air');
+  const now = $('[data-now]'), c = $('canvas[data-scope]');
+  if (now) now.textContent = node ? 'ON AIR · SIGNAL 01 · generated live' : 'off air';
+  if (node && c) {
+    const ctx = sizeCanvas(c), buf = new Uint8Array(node.analyser.fftSize);
+    const draw = () => { if (playing?.node !== node) { ctx.clearRect(0, 0, c.width, c.height); return; } requestAnimationFrame(draw); node.analyser.getByteTimeDomainData(buf); ctx.fillStyle = 'rgba(5,5,5,0.35)'; ctx.fillRect(0, 0, c.width, c.height); ctx.strokeStyle = '#ffb000'; ctx.lineWidth = 2; ctx.shadowColor = '#ffb000'; ctx.shadowBlur = 10; ctx.beginPath(); for (let i = 0; i < buf.length; i++) { const x = i / buf.length * c.width, y = buf[i] / 255 * c.height; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); };
+    draw();
+  }
+}));
+
+// ── Arcade Black: Line Runner ───────────────────────────────────────────────
+$$('.tb-game').forEach(box => import('./game.mjs').then(m => m.lineRunner(box, { onScore: () => blip(660) })));
+
+boot();
 
 // Expose nothing global; the console gets one line for the curious.
 console.log('%c TRIPLE BLACK ', 'background:#3dff9a;color:#050505;font-weight:bold', 'You are reading the source. Good. Try the terminal: press ` and type help.');
