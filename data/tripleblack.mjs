@@ -1,33 +1,32 @@
-// TRIPLE BLACK: the underground beneath Meridian. A transit network whose stations are the
-// institutions of the movement. Every page under /3blak/ is generated from this file by
-// tools/build.mjs; the runtime (js/tb/world.mjs) reads the same data for the terminal, the
-// transmissions, the transit pass and the artifacts.
+// TRIPLE BLACK: the underground beneath Meridian.
 //
-// Adding to the world: add a station (and put it on a line), an archive entry (with `refs`
-// to other entries or stations), a transmission or a poster. Nothing here names private
-// people, creative IP or the confidential infrastructure research.
+// This file is the curated public collection for the network: every word, station, venue
+// and feed entry published under /3blak/. It is written for the public and kept apart from
+// the private creative bibles. Venues for the creative universes carry a title, an
+// atmosphere, a question and a status, and nothing else: no characters, plots, mechanics,
+// maps or manuscripts. Edit the TEASERS block to change what each venue says.
+//
+// tools/build.mjs renders the pages from here; js/tb/world.mjs reads the same data for the
+// terminal, the transmissions, the transit pass and the departure boards.
 
 export const TB = {
   name: 'TRIPLE BLACK',
   short: '3BLAK',
-  tagline: 'BEGIN A NEW ERA OF REALITY.',
-  call: 'JOIN THE REVOLUTION.',
-  signal: 'THERE IS ANOTHER SIDE TO THIS.',
-  axiom: ['THE FUTURE IS NOT INHERITED.', 'IT IS ENGINEERED.'],
+  axiom: ['OUR CURRENCY IS KNOWLEDGE.', 'OUR DISCIPLINE IS MASTERY.', 'OUR OUTPUT IS CREATION.'],
   foundations: [
-    { n: 'I', name: 'ORIGIN', words: ['Cultural memory', 'Ancestry', 'Identity', 'History', 'Self-knowledge'], line: 'Origin informs the mind.' },
-    { n: 'II', name: 'MIND', words: ['Mathematics', 'Science', 'Engineering', 'Philosophy', 'Computer systems', 'Cryptography'], line: 'The mind directs creation.' },
-    { n: 'III', name: 'BODY', words: ['Creation', 'Discipline', 'Art', 'Enterprise', 'Invention'], line: 'Creation transforms reality.' }
+    { n: 'I', name: 'ORIGIN', words: ['Cultural memory', 'History', 'Identity', 'Self-knowledge'], line: 'Know where the work comes from.' },
+    { n: 'II', name: 'MIND', words: ['Mathematics', 'Science', 'Engineering', 'Philosophy', 'Computer systems', 'Cryptography'], line: 'Understand how it works.' },
+    { n: 'III', name: 'BODY', words: ['Creation', 'Discipline', 'Art', 'Enterprise', 'Invention'], line: 'Make it real.' }
   ]
 };
 
-// The network. Colours are restrained industrial neon on black.
+// The network. Five lines out of Central.
 export const LINES = [
-  { id: 'L1', n: '01', name: 'Knowledge & Technology', color: '#3dff9a', stops: ['central', 'academy', 'code-black', 'workshop'] },
-  { id: 'L2', n: '02', name: 'Origin & Culture', color: '#ffb000', stops: ['central', 'manifesto', 'archive', 'renaissance'] },
-  { id: 'L3', n: '03', name: 'Enterprise & Mastery', color: '#ff6a4d', stops: ['central', 'exchange', 'network'] },
-  { id: 'L4', n: '04', name: 'Creation & Imagination', color: '#3ad7ff', stops: ['central', 'depot', 'arcade', 'workshop'] },
-  { id: 'L5', n: '05', name: 'Uncharted Network', color: '#e8e6df', stops: ['central', 'horizon', 'network'], uncharted: true }
+  { id: 'L1', n: '01', name: 'Knowledge & Technology', color: '#3dff9a', stops: ['central', 'academy', 'code-black', 'hall', 'workshop'] },
+  { id: 'L2', n: '02', name: 'Origin & Culture', color: '#ffb000', stops: ['central', 'manifesto', 'archive', 'renaissance', 'frequency'] },
+  { id: 'L3', n: '03', name: 'Enterprise & Mastery', color: '#ff6a4d', stops: ['central', 'exchange', 'guild', 'network'] },
+  { id: 'L4', n: '04', name: 'Creation & Imagination', color: '#3ad7ff', stops: ['central', 'depot', 'studio', 'arcade', 'district', 'workshop'] },
+  { id: 'L5', n: '05', name: 'Uncharted', color: '#e8e6df', stops: ['central', 'horizon', 'network'], uncharted: true }
 ];
 
 // Real, free places to learn. Used by the Academy, Code Black and the Workshop.
@@ -54,212 +53,419 @@ const R = {
 };
 export const RESOURCES = R;
 
-// Stations. `blocks` are rendered in order. Block kinds:
-//   text {h?, p[]}            theses {items[]}           foundations {}
-//   resources {h, keys[]}     exhibits {h, items[]}      code {h, lang, src, note}
-//   vm {}                     ladder {steps[]}           refs {slugs[]}
-//   insignia {}               posters {}                 wallpapers {}
-//   paths {items[]}           pass {}                    circuit {}
-//   compose {}                field {}                   graph {}
+
+// Stations. Each has a scene (js/tb/scenes/<id>.mjs) whose hotspots point at block ids.
+// Block kinds:
+//   text {h?, p[], link?, refs?}   theses {items[]}       foundations {}
+//   resources {h, keys[]}          exhibits {h, items[]}  code {h, src, note}
+//   vm {}                          ladder {steps[]}       refs {slugs[]}
+//   insignia {}  posters {}  wallpapers {}  compose {}  circuit {}  graph {}
+//   paths {items[]}  pass {}  days {}  calls {keys[]}  signal {}  venues {ids[]}
+//   transmissions {}  game {}  broadcast {}  disciplines {}  lines {}
 export const STATIONS = [
   {
-    id: 'central', name: 'CENTRAL', title: 'The Signal', foundation: 'I II III',
-    motto: 'The entrance to the underground.',
-    lede: 'You found the door. Most people walk past it every day. Beneath the surface there is a network: stations for those who study, those who build, those who remember and those who sell what they make. Every line leads somewhere real.',
-    blocks: [{ kind: 'foundations' }]
+    id: 'central', name: 'CENTRAL', foundation: 'I II III',
+    motto: 'All five lines start here.',
+    describe: 'Central platform. A tiled corridor with a painted eye opens onto a wet platform. Posters on the wall, a departures board overhead, a train standing with its doors open. People walk the length of it.',
+    lede: 'TRIPLE BLACK is a working network of people who study, build, publish and sell what they make. Each station is a place where that work happens. The board overhead shows what came out of it most recently.',
+    blocks: []
   },
   {
-    id: 'manifesto', name: 'THE MANIFESTO', title: 'What we hold', foundation: 'I',
-    motto: 'Knowledge is a form of independence.',
-    lede: 'A movement is a set of commitments you can be held to. These are ours.',
+    id: 'manifesto', name: 'THE MANIFESTO', foundation: 'I',
+    motto: 'Twelve commitments. Hold us to them.',
+    describe: 'A platform papered with posters: the insignia, the symbol sheet, “Culture is something we create”, “The future is not inherited”.',
+    lede: 'These are the rules we work by. They are short so you can check us against them.',
     blocks: [
-      { kind: 'theses', items: [
-        ['We do not consume technology. We read it.', 'Every system was written by someone. Every one of them can be read: its source, its protocol, its assumptions. Reading is where independence starts.'],
-        ['The machine is not a mystery.', 'A computer is gates, clocks and memory arranged with intention. Learn the arrangement and the mystique evaporates. What remains is a tool, and tools belong to whoever learns them.'],
-        ['Blackness is an origin of thought, not a limitation of possibility.', 'We come from people who counted on bone, charted stars, built clocks from wood and computed orbits by hand. That is not heritage to admire from a distance. It is a method to continue.'],
-        ['Mastery is slow, and we choose it anyway.', 'Shortcuts produce dependence. We would rather spend a year understanding a thing than a lifetime renting it.'],
-        ['Ownership is the second half of skill.', 'Building for others is honourable. Building what you own is how a community accumulates. We learn how products, companies and intellectual property are made, so that we can make them.'],
-        ['Culture is something we create.', 'We do not wait to be represented. We publish, record, film, design and engineer the culture we want to live inside.'],
-        ['We defend before we attack.', 'Understanding how systems fail is power. We use it to protect: our people, our data, our infrastructure. Every exploit we study is a defence we can build.'],
-        ['We share what we learn.', 'Knowledge hoarded dies with its keeper. Knowledge taught compounds. Every station in this network exists to pass something on.'],
-        ['We inherit history. We engineer what comes next.', 'The future is not a place we are taken. It is a thing we build, line by line, in the open.']
+      { kind: 'theses', id: 'theses', items: [
+        ['Read the system.', 'Every machine, protocol and contract was written by someone. Open it and read it before you trust it or pay for it.'],
+        ['Learn it all the way down.', 'Gates, clocks, memory, compilers, networks. The parts are learnable, and whoever learns them owns the tool.'],
+        ['Start from where we come from.', 'People who counted on bone, charted stars and computed orbits by hand left a method. We continue it.'],
+        ['Take the slow road to mastery.', 'A year spent understanding something beats a lifetime of renting it.'],
+        ['Own what we build.', 'Wages are fair. Ownership compounds. We study how products, companies and rights are made so we can make our own.'],
+        ['Make the culture.', 'Books, films, games, music, clothes and software. We publish them ourselves.'],
+        ['Defend first.', 'We study how systems fail so we can protect the people who rely on them. Only on systems we own or have permission to test.'],
+        ['Teach what we learn.', 'Every station passes something on. A skill that stops with you is lost.'],
+        ['Show the work.', 'Builds, sources and mistakes go in public. Claims come with evidence.'],
+        ['Finish things.', 'An unfinished idea goes in the archive until it has an owner, a scope and a date.'],
+        ['Hold every discipline.', 'Engineers, doctors, lawyers, architects, artists and founders all belong here.'],
+        ['Leave it better.', 'Build systems that the next people can maintain, govern and improve without us.']
       ] },
       { kind: 'foundations' },
-      { kind: 'text', h: 'Why three', p: [
-        'Origin without mind is nostalgia. Mind without body is theory that never ships. Body without origin is production without purpose. TRIPLE BLACK is the refusal to choose between them: we remember, we understand, and we make. Three times over, black.'
-      ] }
+      { kind: 'text', id: 'write', h: 'Write on the wall', p: [
+        'The wall takes submissions. Send a poster, a line or a commitment you think is missing. If it goes up, your name goes with it.'
+      ], mail: 'Manifesto submission' }
     ]
   },
   {
-    id: 'academy', name: 'THE ACADEMY', title: 'Enter as a student. Leave as an engineer.', foundation: 'II',
-    motto: 'Enter as a student. Leave as an engineer.',
-    lede: 'A school with no tuition and no ceiling. The method is staged independence: each step removes a layer of support until you can do the work alone, and then you defend it.',
+    id: 'academy', name: 'THE ACADEMY', foundation: 'II',
+    motto: 'Thirty days. Then you can build.',
+    describe: 'A platform with a chalkboard of equations, a book with a city rising out of it, two wheatpasted portraits and a thirty-day calendar lit one square at a time.',
+    lede: 'The Academy runs a 30-day software engineering residency and the study groups around it. It is free, it is hard, and it ends with you defending something you built.',
     blocks: [
-      { kind: 'ladder', steps: [
+      { kind: 'text', id: 'residency', h: 'The 30-day residency', p: [
+        'One month, full time. You learn by repeating a cycle until it becomes reflex: read a worked solution, type it, rebuild it, solve a new one from blank, extend it, then defend it against someone trying to break it.',
+        'By day 30 you will have shipped a real application, tested it, deployed it and defended it in public. The first cohort is forming now.'
+      ], mail: 'Academy residency' },
+      { kind: 'ladder', id: 'method', steps: [
         ['STUDY', 'Read a worked solution until you can explain every line.'],
-        ['TYPE', 'Type it out by hand. Your fingers learn what your eyes skimmed.'],
+        ['TYPE', 'Type it out by hand.'],
         ['ASSEMBLE', 'Rebuild it from the pieces without looking.'],
         ['GENERATE', 'Solve a new problem of the same shape from a blank page.'],
         ['EXTEND', 'Add something the original never did.'],
         ['DEFEND', 'Find how it breaks, then make it hold.']
       ] },
-      { kind: 'text', h: 'Earned standing', p: [
-        'In the Hall, rooms open when you demonstrate a skill, not when time passes. Standing is a record of what you can do. Play the first experiment: five turns to balance evaluation, oversight and capacity, with a decision log that explains every outcome.'
-      ], link: ['Play ASI Console', '/console.html'] },
-      { kind: 'resources', h: 'The free curriculum', keys: ['cs50', 'missing', 'nand', 'ostep', 'interp', 'ocw', 'euler', 'b3b1b', 'fastai'] },
-      { kind: 'text', h: 'Research questions', p: [
-        'How should a city’s public information be read when what matters is how it changed? What does it take to see what a network is doing as it happens? Where do distributed systems break, and how do they recover on their own? How can an AI answer be tied to its evidence? How do you prove the software running is the software that was built? These are the residency’s questions. Pick one. Live in it for a year.'
-      ] },
+      { kind: 'days', id: 'days' },
+      { kind: 'resources', id: 'curriculum', h: 'The reading', keys: ['cs50', 'missing', 'nand', 'ostep', 'interp', 'ocw', 'euler', 'b3b1b'] },
+      { kind: 'calls', id: 'programme', keys: ['residency', 'nand-group', 'math-group'] },
       { kind: 'refs', slugs: ['nand-to-os', 'katherine-johnson', 'dorothy-vaughan'] }
     ]
   },
   {
-    id: 'code-black', name: 'CODE BLACK', title: 'Understand the machine.', foundation: 'II',
+    id: 'code-black', name: 'CODE BLACK', foundation: 'II',
     motto: 'Understand the machine.',
-    lede: 'The hacker division. Not vandals: readers of systems. We take machines apart to learn how they think, and we put the knowledge to work defending the people who depend on them. Everything here is legal, authorised and meant to be tried.',
+    describe: 'A dark green platform. A hooded figure on a poster, a keyhole wired like a circuit, a terminal typing to itself, an old CRT advertising the underground.',
+    lede: 'Code Black is where we study security and systems: how machines run, how they fail and how to defend them. Everything here runs in your browser or on labs built to be broken.',
     blocks: [
-      { kind: 'text', h: 'A computer you can hold in your head', p: [
-        'Below is a complete machine: eight instructions, a stack and a program counter. It runs in your browser. Step through it and watch a program become arithmetic. Every computer you will ever use is this idea, made faster.'
+      { kind: 'text', id: 'practice', h: 'The practice', p: [
+        'Break only what you own or have written permission to test. Report what you find to the people who can fix it. Teach the defence with the attack.'
+      ] },
+      { kind: 'text', h: 'A whole computer in eight instructions', p: [
+        'This machine has a stack, a program counter and eight instructions. Step through it and watch a program turn into arithmetic.'
       ] },
       { kind: 'vm' },
-      { kind: 'code', h: 'Fragment 01: XOR is the whole trick', lang: 'js', src: `// The one-time pad, in four lines. XOR a message with a key of equal length.
-// XOR the result with the same key and the message comes back.
-const xor = (a, b) => a.map((x, i) => x ^ b[i]);
+      { kind: 'code', h: 'The one-time pad in four lines', src: `const xor = (a, b) => a.map((x, i) => x ^ b[i]);
 const msg = [...new TextEncoder().encode('ORIGIN')];
 const key = msg.map(() => crypto.getRandomValues(new Uint8Array(1))[0]);
-const sealed = xor(msg, key);            // unreadable without the key
-const opened = xor(sealed, key);         // ORIGIN again`, note: 'Perfect secrecy, proven by Claude Shannon in 1949, as long as the key is truly random, as long as the message, and never reused. Every rule after that is engineering.' },
-      { kind: 'code', h: 'Fragment 02: read before you trust', lang: 'sh', src: `# What is this machine actually talking to?
-ss -tunap            # every open connection and the process behind it
-lsof -i -P -n        # the same, from the file side
-journalctl -p warning --since today   # what went wrong while you weren't looking`, note: 'Defence starts with observation. Know what normal looks like on your own machine before you go looking for anything else.' },
-      { kind: 'text', h: 'The ethic', p: [
-        'Break only what you own or have written permission to test. Report what you find to the people who can fix it. Teach the defence alongside the attack. A skill that harms the community it came from is not mastery. It is betrayal with good tooling.'
-      ] },
-      { kind: 'resources', h: 'Authorised laboratories', keys: ['bandit', 'pico', 'cryptopals', 'owasp', 'lfs', 'eater'] },
+const sealed = xor(msg, key), opened = xor(sealed, key);   // ORIGIN again`, note: 'Provably unbreakable if the key is random, as long as the message, and never reused. Claude Shannon proved it in 1949.' },
+      { kind: 'transmissions', id: 'intercepts' },
+      { kind: 'resources', id: 'challenges', h: 'Labs built to be broken', keys: ['bandit', 'pico', 'cryptopals', 'owasp', 'lfs', 'eater'] },
+      { kind: 'calls', keys: ['lab-night'] },
       { kind: 'refs', slugs: ['one-time-pad', 'granville-woods', 'skip-ellis'] }
     ]
   },
   {
-    id: 'workshop', name: 'THE WORKSHOP', title: 'Make things with your own hands.', foundation: 'III',
-    motto: 'Make it. Understand it. Modify it. Invent it.',
-    lede: 'The physical side of the hacker philosophy. Here knowledge becomes objects: circuits, renderers, generators, interfaces. Touch the circuit. Run the generator. Every piece on this floor was made, not bought.',
+    id: 'hall', name: 'THE HALL', foundation: 'II',
+    motto: 'Think in systems.',
+    describe: 'A hall between two stone columns. A wide screen runs a simulation: cells living and dying by four rules. An atom drawn in light on the far wall.',
+    lede: 'The Hall is for intelligence, simulation and the long study of hard questions. Standing here is earned by what you can show, never by time served.',
     blocks: [
-      { kind: 'circuit' },
-      { kind: 'compose' },
-      { kind: 'exhibits', h: 'On the bench', items: [
-        ['A PS1 renderer in the browser', 'Vertex snapping, affine textures and dithering, written from scratch in WebGL2 to replay a real AI engineering run.', '/syntara.html'],
-        ['Cities generated from code', 'A build kit, a world atlas that reads real biomes, and an offline renderer that draws every site without starting the game.', '/work/petals-and-peril.html'],
-        ['A contour field drawn one glyph per cell', 'Gaussian wells and an interference pattern, sampled for gradient, drawn as text. The surface you came from.', '/index.html'],
-        ['This tunnel', 'Every cell casts a ray into a box: rails, sleepers, tiles, lamps. Pure functions, no images. The train you arrived on.', null]
+      { kind: 'text', id: 'simulation', h: 'Four rules', p: [
+        'The screen on the platform runs Conway’s Game of Life. A cell with two or three live neighbours survives. A dead cell with exactly three comes alive. Everything else dies. From that, gliders, oscillators and machines that compute.',
+        'The first Hall experiment is a console: five turns to balance evaluation, oversight and capacity in an AI programme, with a log that explains every outcome.'
+      ], link: ['Play ASI Console', '/console.html'] },
+      { kind: 'text', id: 'questions', h: 'Open questions', p: [
+        'How do you tie an AI answer to its evidence? How do you prove the software running is the software that was built? Where do distributed systems break, and how do they heal? How should a city’s public records be read when what matters is how they changed? Pick one and live in it.'
       ] },
-      { kind: 'resources', h: 'Build your own', keys: ['eater', 'nand', 'interp'] },
+      { kind: 'resources', id: 'reading', h: 'Reading room', keys: ['b3b1b', 'fastai', 'ocw', 'euler'] },
+      { kind: 'calls', id: 'seminars', keys: ['seminar'] }
+    ]
+  },
+  {
+    id: 'workshop', name: 'THE WORKSHOP', foundation: 'III',
+    motto: 'Make it. Understand it. Change it.',
+    describe: 'Two lit windows into workshops: one bench with a soldering iron and a lamp, one room crowded with circuit boards, a synthesiser, posters and an old monitor. A pegboard of tools on the far wall.',
+    lede: 'Hardware, electronics and software you can touch. Every piece on this floor was built here, and the journal says how.',
+    blocks: [
+      { kind: 'exhibits', id: 'journal', h: 'Build journal', items: [
+        ['The tunnel you rode in on', 'Every character on screen casts a ray into a box: rails, sleepers, tiles, lamps. No images, no 3D engine. Pure functions, about 80 lines.', null],
+        ['Stations from photographs', 'The scenes in this network are built from reference art cut into murals, posters and windows, converted to coloured blocks and characters, about 500 columns wide.', null],
+        ['A PS1 renderer in the browser', 'Vertex snapping, affine textures and dithering in WebGL2, written to replay a real AI engineering run.', '/syntara.html'],
+        ['Cities generated from code', 'A build kit, an atlas that reads real biomes, and a renderer that draws every site offline.', '/work/petals-and-peril.html']
+      ] },
+      { kind: 'code', h: 'From the tunnel: one ray per character', src: `const tWall  = ((sx > 0 ? 1 : -1) - ex) / sx;      // distance to the side wall
+const tFloor = sy < 0 ? (FLOOR - ey) / sy : Infinity;
+const tCeil  = sy > 0 ? (CEIL - ey) / sy : Infinity;
+const d = Math.min(tWall, tFloor, tCeil);          // the first surface the ray meets
+const wz = z + d;                                   // how far down the tunnel it is`, note: 'The full source is in js/tb/subway.mjs. Read it, change the constants, ride a different tunnel.' },
+      { kind: 'circuit', id: 'bench' },
+      { kind: 'resources', id: 'tools', h: 'Build your own', keys: ['eater', 'nand', 'interp'] },
+      { kind: 'calls', id: 'bring', keys: ['build-night'] },
       { kind: 'refs', slugs: ['jerry-lawson', 'lewis-latimer', 'garrett-morgan'] }
     ]
   },
   {
-    id: 'archive', name: 'THE ARCHIVE', title: 'Memory is infrastructure.', foundation: 'I',
+    id: 'archive', name: 'THE ARCHIVE', foundation: 'I',
     motto: 'Memory is infrastructure.',
-    lede: 'An interconnected library. Every entry points to others. Pull any thread and follow it: from a notched bone to the orbital mechanics of a spaceflight, from a railway telegraph to the network you are reading this on.',
+    describe: 'Shelves of old books, a bound volume marked THE ARCHIVE, a tree with circuit roots and a winged ankh drawn in light. Dust drifts in the lamp beams.',
+    lede: 'A library where every entry points to others. Pull a thread: from a notched bone to a spaceflight trajectory, from a railway telegraph to the network you are reading this on.',
     blocks: [
-      { kind: 'graph' },
-      { kind: 'refs', slugs: 'all' },
+      { kind: 'graph', id: 'graph' },
+      { kind: 'refs', id: 'entries', slugs: 'all' },
+      { kind: 'text', id: 'record', h: 'Add to the record', p: ['Send an entry with sources. It goes up with your name once the sources check out.'], mail: 'Archive entry' },
       { kind: 'resources', h: 'Go deeper', keys: ['schomburg'] }
     ]
   },
   {
-    id: 'renaissance', name: 'THE RENAISSANCE', title: 'Culture is something we create.', foundation: 'I III',
+    id: 'renaissance', name: 'THE RENAISSANCE', foundation: 'I III',
     motto: 'Culture is something we create.',
-    lede: 'A salon, not a museum. The Harlem Renaissance did not ask permission to exist; it published, performed and argued itself into history. This station is a living journal for the same impulse, in the Information Age: mathematics next to music, code next to cinema.',
+    describe: 'A saxophonist on a poster, a magazine cover, and a bookshop with a warm window and the name AUDREY over the door.',
+    lede: 'Literature, philosophy, art and music. The Harlem Renaissance built its own magazines, venues and audiences. This platform is a journal in the same spirit, and the bookshop on it is where AUDREY lives.',
     blocks: [
-      { kind: 'text', h: 'Essay: The first data structure', p: [
-        'Somewhere near the source of the Nile, around twenty thousand years ago, someone cut grouped notches into a baboon’s fibula. Some scholars read arithmetic in those groups. Others read a lunar calendar. Either way, someone decided that a quantity was worth recording outside their own memory.',
-        'That decision is the whole of computing in miniature: take something from the mind, encode it in matter, and let it outlast the moment. Every database is a descendant of that bone. We are not latecomers to information. We were there when it was first written down.'
+      { kind: 'venues', id: 'venue', ids: ['audrey'] },
+      { kind: 'text', id: 'essays', h: 'The first data structure', p: [
+        'Around twenty thousand years ago, near the source of the Nile, someone cut grouped notches into a baboon’s fibula. Some read arithmetic in the groups, others a lunar calendar. Either way, someone decided a quantity was worth keeping outside their own head.',
+        'Take something from the mind, put it into matter, let it outlast the moment. Every database descends from that bone.'
       ], refs: ['ishango-bone'] },
-      { kind: 'text', h: 'Essay: Du Bois drew dashboards before there were screens', p: [
-        'In 1900, for the Paris Exposition, W. E. B. Du Bois and his students at Atlanta University produced hand-drawn charts of Black life in America: land owned, literacy, occupations, income. They are spirals and bars in bold colour, designed to be understood at a glance by people who had never met their subjects.',
-        'They are data visualisation as argument. A century before the dashboard, they made the case that the numbers could be made to speak, and that the people being counted should be the ones drawing the chart.'
+      { kind: 'text', h: 'Du Bois drew dashboards', p: [
+        'For the Paris Exposition of 1900, W. E. B. Du Bois and his students at Atlanta University hand-drew charts of Black life in America: land owned, literacy, work, income. Spirals and bars in bold colour, built to be read at a glance.',
+        'They were arguments made out of data, drawn by the people being counted.'
       ], refs: ['du-bois-data'] },
-      { kind: 'text', h: 'Essay: The spaceship is a studio', p: [
-        'Sun Ra told anyone who would listen that he came from Saturn. Strip away the costume and the claim is precise: the future is a place you design, and art is the vehicle. The Arkestra was a band, a commune and a research programme in sound, decades before anyone called it Afrofuturism.',
-        'The lesson for an engineer is direct. Imagination is not decoration on top of technology. It is the specification. Someone has to dream the machine before anyone can build it.'
+      { kind: 'text', h: 'The spaceship is a studio', p: [
+        'Sun Ra said he came from Saturn. Take the costume off and the claim is precise: the future is somewhere you design, and art is how you get there. Someone has to imagine the machine before anyone can build it.'
       ], refs: ['sun-ra', 'afrofuturism'] },
-      { kind: 'compose' }
+      { kind: 'calls', id: 'salons', keys: ['salon'] },
+      { kind: 'compose', id: 'reading' }
     ]
   },
   {
-    id: 'exchange', name: 'THE EXCHANGE', title: 'Ownership. Production. Enterprise.', foundation: 'III',
-    motto: 'Ownership. Production. Enterprise.',
-    lede: 'Employment is a fair trade. Ownership is a different game. The Exchange studies how things that make money are actually built: products, licences, platforms, companies. These are real exhibits, each a lesson in turning skill into something that lasts.',
+    id: 'frequency', name: 'BLACK FREQUENCY', foundation: 'I III',
+    motto: 'Independent radio from underground.',
+    describe: 'A radio tower against a city sky, an ON AIR booth with a microphone, a dish antenna and two speaker stacks. Waves ripple out from the tower.',
+    lede: 'Music, radio and independent broadcasting. The station is on air whenever you turn it on: a broadcast generated live in your browser.',
     blocks: [
-      { kind: 'exhibits', h: 'Exhibits', items: [
-        ['Software people paid for, every month', 'Secretariat: trading automation sold by subscription to hundreds of customers. Lesson: a product is a promise renewed every billing cycle. Licensing, distribution and support are engineering too.', '/index.html#secretariat'],
-        ['The platform a business runs on', 'ClaimetApp: six years inside one firm’s operations, turning field evidence into insurance documents. Lesson: the deepest moat is understanding someone’s work better than any generic tool can.', '/work/claimetapp.html'],
-        ['Infrastructure, not a wrapper', 'Syntara: an environment where AI does real engineering on real repositories. Lesson: own the layer underneath and you are not at the mercy of the layer on top.', '/work/syntara.html'],
-        ['A vision made shippable', 'Selah: a founder’s eight-week discipleship journey, turned into an App Store product with a voice agent at its centre. Lesson: a founder’s vision becomes a company when someone can turn it into software.', '/work/selah.html'],
-        ['Reusable economic infrastructure', 'Memberships, subscriptions and referral rewards as one on-chain system any product can plug in. Lesson: build the rails once, sell the journeys many times.', '/index.html#web3-membership'],
-        ['Your own problem, solved', 'Courier Radar: a positioning model for delivery couriers, built from lived experience of idle time. Lesson: the market you know best is the one you stand in.', '/work/courier-radar.html']
+      { kind: 'broadcast', id: 'broadcast' },
+      { kind: 'text', id: 'programmes', h: 'Programmes', p: [
+        'BUILD LOG: people describing what they made this week and what broke. SIGNAL: new music from the network. ARCHIVE HOUR: readings from the Archive with sources. Each programme starts when its first contributor writes in.'
       ] },
-      { kind: 'text', h: 'Builders before us', p: [
-        'Emmit McHenry co-founded Network Solutions, the company that ran the registration of .com domains as the commercial internet took off. John Henry Thompson invented Lingo, the scripting language behind Macromedia Director and a generation of interactive media. Ownership of infrastructure is not new to us. It is ours to continue.'
+      { kind: 'text', id: 'send', h: 'Send a track', p: ['Original music only, with the rights to share it. Tell us what you made it with.'], mail: 'Black Frequency submission' }
+    ]
+  },
+  {
+    id: 'exchange', name: 'THE EXCHANGE', foundation: 'III',
+    motto: 'Build it. Own it. Sell it.',
+    describe: 'A mural of a city and a modern building at sunset, a ticker scrolling real products, and the AGENCY storefront: black glass, a pink sign, yellow racing stripes, three mannequins.',
+    lede: 'Black enterprise, ownership and entrepreneurship. These are real products that real people paid for or ran their business on, with what each one taught.',
+    blocks: [
+      { kind: 'venues', id: 'venue', ids: ['agency'] },
+      { kind: 'exhibits', id: 'owned', h: 'On the floor', items: [
+        ['Sold by subscription, every month', 'Secretariat: trading automation sold to hundreds of customers. A product is a promise you renew every billing cycle.', '/index.html#secretariat'],
+        ['The platform a business runs on', 'ClaimetApp: six years inside one firm’s operations, turning field evidence into insurance documents.', '/work/claimetapp.html'],
+        ['Infrastructure underneath', 'Syntara: an environment where AI does real engineering on real repositories.', '/work/syntara.html'],
+        ['A market you stand in', 'Courier Radar: a positioning model for delivery couriers, built from lived idle time.', '/work/courier-radar.html'],
+        ['Rails you build once', 'Memberships, subscriptions and referrals as one on-chain system any product can plug into.', '/index.html#web3-membership']
+      ] },
+      { kind: 'text', id: 'ledger', h: 'Builders before us', p: [
+        'Emmit McHenry co-founded Network Solutions, which ran .com registration as the commercial internet grew. John Henry Thompson invented Lingo, the scripting language behind a generation of interactive media.'
       ], refs: ['emmit-mchenry', 'john-henry-thompson'] }
     ]
   },
   {
-    id: 'depot', name: 'THE DEPOT', title: 'Artifacts to carry out.', foundation: 'III',
-    motto: 'Take something with you.',
-    lede: 'The insignia, its fourteen treatments, twelve posters and wallpapers made for your phone. Everything here is generated live from the same identity rules and free to download, wear and share.',
-    blocks: [{ kind: 'insignia' }, { kind: 'posters' }, { kind: 'wallpapers' }]
+    id: 'guild', name: 'THE GUILD', foundation: 'I II III',
+    motto: 'Excellence in every discipline.',
+    describe: 'Seven banners hang along the platform: engineering, medicine, law, science, architecture, business and the arts, each with its own emblem.',
+    lede: 'The Guild is for Black professionals who hold themselves to a high standard in any field. It runs on mentorship, study and honest feedback.',
+    blocks: [
+      { kind: 'disciplines', id: 'disciplines' },
+      { kind: 'text', id: 'standard', h: 'The standard', p: [
+        'Know your field’s fundamentals cold. Keep a record of your work. Teach one person a year. Tell the truth about what you can do. Help the next person in.'
+      ] },
+      { kind: 'calls', id: 'call', keys: ['guild-circle'] },
+      { kind: 'resources', h: 'Organisations doing this work', keys: ['nsbe', 'devcolor', 'bgc'] }
+    ]
   },
   {
-    id: 'arcade', name: 'ARCADE BLACK', title: 'Reality is a medium.', foundation: 'II III',
-    motto: 'Reality is a medium.',
-    lede: 'Games are simulations with a sense of humour. Every system here is real and playable, or opens onto one that is.',
+    id: 'network', name: 'THE NETWORK', foundation: 'I II III',
+    motto: 'The next station is yours.',
+    describe: 'A globe drawn in light, a dish antenna and a big map of all five lines with signals moving along them.',
+    lede: 'The network grows by contribution. Nobody is listed here yet because nobody has been asked yet. Pick the path that fits what you make.',
     blocks: [
-      { kind: 'exhibits', h: 'Cabinets', items: [
-        ['ASI CONSOLE', 'Five turns. Evaluation, oversight, capacity. A deterministic simulation from the Hall with a decision log you can audit.', '/console.html'],
-        ['THE GLYPH LANGUAGE', 'Steamweaver teaches a small symbolic language by making you use it. Transmission 06, below, is written in a cipher of the same family.', null],
+      { kind: 'signal', id: 'signal' },
+      { kind: 'paths', id: 'paths', items: [
+        ['ENGINEERS', 'A repository, a tool or a fix. Open source welcome.', 'Engineering contribution'],
+        ['HACKERS', 'A write-up of an authorised lab, a defence you built, or a disclosure you handled properly.', 'Code Black write-up'],
+        ['RESEARCHERS', 'A question for the Hall, with the reading that led you to it.', 'Research question'],
+        ['ARTISTS & DESIGNERS', 'A treatment of the insignia or a poster for the Depot.', 'Artifact submission'],
+        ['FILMMAKERS & MUSICIANS', 'Score a station. Cut a teaser. Send a track.', 'Sound or film'],
+        ['FOUNDERS', 'A product you own, or a problem you want to own the answer to.', 'Enterprise exhibit'],
+        ['PROFESSIONALS', 'Join a Guild circle in your discipline.', 'Guild circle'],
+        ['WRITERS', 'An Archive entry with sources, or an essay for the Renaissance.', 'Archive entry']
+      ] },
+      { kind: 'pass', id: 'pass' }
+    ]
+  },
+  {
+    id: 'depot', name: 'THE DEPOT', foundation: 'III',
+    motto: 'Take something with you.',
+    describe: 'A wall of the insignia in a dozen treatments, a symbol sheet, a battered case stencilled TRANSMISSION_001, a mural of the mark on a corridor wall and a large poster.',
+    lede: 'The insignia, fourteen treatments, twelve posters and wallpapers. All drawn live from the same rules, all free to download, wear and share.',
+    blocks: [{ kind: 'insignia', id: 'insignia' }, { kind: 'posters', id: 'posters' }, { kind: 'wallpapers', id: 'wallpapers' }, { kind: 'compose', id: 'generator' }]
+  },
+  {
+    id: 'studio', name: 'THE STUDIO', foundation: 'III',
+    motto: 'Independent film, animation and original worlds.',
+    describe: 'A picture house with chasing bulbs and LUCID in lights. Beside it, a screening room behind a wall of televisions full of static, WILTED over the door. A clapperboard on the end wall.',
+    lede: 'The Studio makes films, animation and original intellectual property. Two of its worlds have rooms on this platform. Walk in.',
+    blocks: [
+      { kind: 'venues', id: 'venues', ids: ['lucid', 'wilted'] },
+      { kind: 'text', id: 'slate', h: 'On the slate', p: [
+        'Every venue in the network has its own title sequence, poster and sound, made here. Animators, editors, composers and sound designers: the Studio is taking collaborators.'
+      ], mail: 'Studio collaboration' }
+    ]
+  },
+  {
+    id: 'arcade', name: 'ARCADE BLACK', foundation: 'II III',
+    motto: 'Reality is a medium.',
+    describe: 'Rows of arcade cabinets with games running on their screens. Between them, a dark alcove where a crystal on a plinth throws colours across the floor. CRYSTAL is written above it.',
+    lede: 'Games are simulations you can play. Every cabinet here runs, and one of them is yours to play right now.',
+    blocks: [
+      { kind: 'venues', id: 'venue', ids: ['crystal'] },
+      { kind: 'game', id: 'play' },
+      { kind: 'exhibits', id: 'machines', h: 'The machines', items: [
+        ['ASI CONSOLE', 'Five turns to balance evaluation, oversight and capacity, with a decision log you can audit.', '/console.html'],
         ['PROCEDURAL CITIES', 'Walled cities, villages and estates assembled by code and placed by an atlas that reads the land.', '/work/petals-and-peril.html'],
-        ['THE TERMINAL', 'Type `help`. The network is a filesystem, and the transmissions can be decoded from the command line.', null]
+        ['THE TERMINAL', 'Press ` anywhere down here. The network is a filesystem, and the transmissions decode from the command line.', null]
       ] },
       { kind: 'refs', slugs: ['jerry-lawson'] }
     ]
   },
   {
-    id: 'horizon', name: 'HORIZON', title: 'What comes after dependence?', foundation: 'I II III',
-    motto: 'What comes after dependence?',
-    lede: 'A speculative station. Not a blueprint: a direction. Most communities live on technology they do not own. What would it take to change that, not for one app, but for the whole foundation a community stands on?',
+    id: 'district', name: 'THE DISTRICT', foundation: 'III',
+    motto: 'Interactive worlds.',
+    describe: 'An arched gate hung with lanterns, PETALS & PERIL across the top and petals drifting through. Game stalls glowing in a row. A brass booth with turning gears, STEAMWEAVER over a board of symbols.',
+    lede: 'The gaming district. Petals & Peril and Steamweaver have their gates here. Game nights start when enough people write in.',
     blocks: [
-      { kind: 'theses', items: [
-        ['Sovereignty is a stack.', 'Communications, computing, money, identity, memory and governance are layers. Independence at one layer is borrowed from whoever controls the layer beneath it.'],
-        ['Education is the first infrastructure.', 'No system outlasts the people who understand it. Every serious plan for technological independence begins as a curriculum.'],
-        ['Intelligent systems should answer to communities.', 'Models trained on a people’s knowledge should serve that people, and be inspectable by them.'],
-        ['Independent media is an engineering problem.', 'Distribution, discovery and payment decide whose stories survive. Those are systems, and systems can be built.'],
-        ['Economic participation needs rails, not charity.', 'Ownership compounds when the rails for trade, payment and investment are held in common.'],
-        ['Build for the long horizon.', 'Infrastructure is what remains after the founders are gone. Design it to be maintained, governed and improved by people not yet born.']
-      ] },
-      { kind: 'text', h: 'The research', p: [
-        'There is a long-horizon engineering programme behind this station. Its details stay below ground. What is shared here is the question, and the conviction that it can be answered.'
-      ] }
+      { kind: 'venues', id: 'venues', ids: ['petals', 'steamweaver'] },
+      { kind: 'calls', id: 'nights', keys: ['game-night', 'jam'] }
     ]
   },
   {
-    id: 'network', name: 'THE NETWORK', title: 'The next station is yours.', foundation: 'I II III',
-    motto: 'The next station is yours.',
-    lede: 'This network grows by contribution. There are no members listed here, no chapters and no testimonials, because none have been earned yet. The first ones will be. Pick the path that matches what you make.',
+    id: 'horizon', name: 'HORIZON', foundation: 'I II III',
+    motto: 'What comes after dependence?',
+    describe: 'A red sun behind a black skyline. A figure in a visor looking up. A poster of a future city. A stepped pyramid drawn in light.',
+    lede: 'Most communities run on technology they do not own. Horizon is a long-term engineering programme about changing that. Its details stay below ground. The question is public.',
     blocks: [
-      { kind: 'paths', items: [
-        ['ENGINEERS', 'Send a repository, a tool or a fix. Open source welcome.', 'Engineering contribution'],
-        ['HACKERS', 'Share a write-up of an authorised lab, a defence you built or a vulnerability you responsibly disclosed.', 'Code Black write-up'],
-        ['RESEARCHERS', 'Propose a question for the Academy, with the reading that led you to it.', 'Research question'],
-        ['ARTISTS & DESIGNERS', 'Make a treatment of the insignia or a poster for the Depot.', 'Artifact submission'],
-        ['FILMMAKERS & MUSICIANS', 'Score a station. Shoot a transmission. Send a link to the work.', 'Sound or film'],
-        ['ENTREPRENEURS', 'Bring a product you own, or a problem you want to own the solution to.', 'Enterprise exhibit'],
-        ['INDEPENDENT THINKERS', 'Write an entry for the Archive, with sources.', 'Archive entry']
+      { kind: 'text', id: 'question', h: 'The question', p: [
+        'What would it take for a community to own every layer it depends on: communication, computing, money, identity, memory and governance?'
       ] },
-      { kind: 'pass' }
+      { kind: 'theses', id: 'study', items: [
+        ['Sovereignty is a stack.', 'Independence at one layer is borrowed from whoever controls the layer underneath.'],
+        ['Education is the first infrastructure.', 'No system outlasts the people who understand it.'],
+        ['Intelligent systems should answer to the people they serve.', 'Models built on a community’s knowledge should be inspectable by that community.'],
+        ['Distribution is engineering.', 'Discovery and payment decide whose work survives. Those are systems, and systems can be built.'],
+        ['Build for the long horizon.', 'Infrastructure is what remains after its founders are gone.']
+      ] },
+      { kind: 'text', id: 'long', h: 'The long build', p: ['This programme reports here when there is something real to show.'] }
     ]
   }
+];
+
+// Programming that runs through the network. Each one starts when people write in.
+// Status is stated plainly: nothing here has happened until it has.
+export const CALLS = {
+  residency: { h: '30-DAY RESIDENCY · COHORT 01', p: 'Full time, free, one month. Forming now.', at: 'academy' },
+  'nand-group': { h: 'STUDY GROUP · NAND TO TETRIS', p: 'Build a computer from one gate, together, one chapter a week.', at: 'academy' },
+  'math-group': { h: 'STUDY GROUP · MATHEMATICS', p: 'Proofs, linear algebra and probability, worked on paper.', at: 'academy' },
+  'lab-night': { h: 'LAB NIGHT · CODE BLACK', p: 'OverTheWire and picoCTF, side by side, with write-ups after.', at: 'code-black' },
+  seminar: { h: 'SEMINAR · THE HALL', p: 'One open question, one reading, one evening of argument.', at: 'hall' },
+  'build-night': { h: 'BUILD NIGHT · THE WORKSHOP', p: 'Bring a build. Show it working or show where it broke.', at: 'workshop' },
+  salon: { h: 'SALON · THE RENAISSANCE', p: 'Readings, music and argument. Bring something you made.', at: 'renaissance' },
+  'guild-circle': { h: 'GUILD CIRCLE', p: 'Small groups by discipline: mentorship, study and honest review.', at: 'guild' },
+  'game-night': { h: 'GAME NIGHT · THE DISTRICT', p: 'Play, then take the game apart and talk about how it works.', at: 'district' },
+  jam: { h: 'GAME JAM', p: 'A weekend, a theme, a finished game.', at: 'district' },
+  hackathon: { h: 'HACKATHON', p: 'Teams across disciplines building for a real problem.', at: 'network' }
+};
+
+// ── TEASERS ─────────────────────────────────────────────────────────────────────
+// The creative universes, as places in the network. Public teaser material only:
+// a title, an atmosphere, broad themes, one question, a status. Do not add characters,
+// plot, mechanics, cosmology, maps or manuscript text here or anywhere in this repository.
+export const VENUES = [
+  {
+    id: 'lucid', name: 'LUCID', at: 'studio', place: 'The cinema',
+    color: '#d6e6ff', sound: 'lucid',
+    atmosphere: 'Silver light on a black screen. A projector beam full of dust. The quiet before the picture starts.',
+    themes: ['Perception', 'Waking', 'Clarity'],
+    question: 'How do you know you are awake?',
+    status: 'IN DEVELOPMENT',
+    describe: 'Inside the LUCID cinema: a wide screen between red curtains, a projector beam crossing the dark, three rows of empty seats.'
+  },
+  {
+    id: 'wilted', name: 'WILTED', at: 'studio', place: 'The screening room',
+    color: '#a6ffb2', sound: 'wilted',
+    atmosphere: 'A room of televisions, every one tuned slightly wrong. Tape hiss. One chair facing all of them.',
+    themes: ['Memory', 'Distortion', 'Return'],
+    question: 'Have you seen this before?',
+    status: 'IN DEVELOPMENT',
+    describe: 'Inside the WILTED screening room: a wall of thirty-six televisions showing static, rolling bars of interference, a single chair facing them.'
+  },
+  {
+    id: 'audrey', name: 'AUDREY', at: 'renaissance', place: 'The bookshop',
+    color: '#ffcf8a', sound: 'audrey',
+    atmosphere: 'Rain on the window. Shelves to the ceiling. One lamp lit over one book on the table.',
+    themes: ['Interior lives', 'Language', 'Time'],
+    question: 'Who is Audrey?',
+    status: 'IN DEVELOPMENT',
+    describe: 'Inside the AUDREY bookshop: shelves from floor to ceiling, rain on the window, a reading lamp over a single book on the table, an empty armchair.'
+  },
+  {
+    id: 'crystal', name: 'CRYSTAL', at: 'arcade', place: 'The installation',
+    color: '#bff6ff', sound: 'crystal',
+    atmosphere: 'A dark room. One crystal on a plinth, turning light into colour across the floor.',
+    themes: ['Light', 'Structure', 'Reflection'],
+    question: 'What does it show you?',
+    status: 'IN DEVELOPMENT',
+    describe: 'Inside the CRYSTAL installation: a faceted crystal on a plinth in a dark room, spectra thrown across the floor, two visitors looking up at it.'
+  },
+  {
+    id: 'petals', name: 'PETALS & PERIL', at: 'district', place: 'The district gate',
+    color: '#ff7a8a', sound: 'petals',
+    atmosphere: 'Lanterns over a street of stalls. Petals in the air. Something waiting past the last light.',
+    themes: ['Company', 'Courage', 'Craft'],
+    question: 'Who will you bring?',
+    status: 'IN DEVELOPMENT',
+    describe: 'Inside the Petals & Peril district: a street of lantern-lit stalls with games glowing in them, petals drifting down.'
+  },
+  {
+    id: 'steamweaver', name: 'STEAMWEAVER', at: 'district', place: 'The brass booth',
+    color: '#d8a54a', sound: 'steamweaver',
+    atmosphere: 'Brass, steam and turning gears. A board of symbols that light up one at a time.',
+    themes: ['Language', 'Learning', 'Machines'],
+    question: 'Can you read it yet?',
+    status: 'IN DEVELOPMENT',
+    describe: 'Inside the Steamweaver booth: brass pipes, turning gears and a board of symbols lighting up one by one.'
+  },
+  {
+    id: 'agency', name: 'AGENCY', at: 'exchange', place: 'The store',
+    color: '#ff2e88', sound: 'agency',
+    atmosphere: 'Black on black. Neon pink. Yellow stripes cut for speed. Engines somewhere close.',
+    themes: ['Motorsport', 'Streetwear', 'Control'],
+    question: 'Who is driving?',
+    status: 'FIRST DROP IN DEVELOPMENT',
+    describe: 'Inside the AGENCY store: a pink neon sign, yellow racing stripes, mannequins in black jackets and a rail of clothes over a chequered floor.'
+  }
+];
+
+// ── THE SIGNAL ──────────────────────────────────────────────────────────────────
+// What came out of the network, newest first. Every dated entry happened and links to the
+// thing itself. Open calls are listed separately (CALLS) and carry no dates.
+export const SIGNAL = [
+  { date: '2026-12-14', kind: 'BUILD', title: 'TRIPLE BLACK System 01 opens', body: 'Seventeen stations, seven venues, five lines. Every platform drawn in ASCII from reference art, every ride a ray-cast tunnel.', href: '/3blak/' },
+  { date: '2026-12-14', kind: 'DROP', title: 'Seven title sequences', body: 'LUCID, WILTED, AUDREY, CRYSTAL, Petals & Peril, Steamweaver and AGENCY each get a sequence, a poster and a sound.', href: '/3blak/studio.html#venues' },
+  { date: '2026-12-14', kind: 'PUBLICATION', title: 'The Manifesto: twelve commitments', body: 'Short enough to check us against.', href: '/3blak/manifesto.html#theses' },
+  { date: '2026-12-14', kind: 'BUILD', title: 'Platforms you can walk', body: 'Drag, swipe or use the arrow keys. Boards flip, terminals type, people walk the platforms.', href: '/3blak/workshop.html#journal' },
+  { date: '2026-12-14', kind: 'CHALLENGE', title: 'Six intercepted transmissions', body: 'Base64, binary, ROT13, Morse, hex and a shift cipher, spread across six stations. Decode all six.', href: '/3blak/code-black.html#intercepts' },
+  { date: '2026-12-14', kind: 'DROP', title: 'Twelve posters, fourteen treatments', body: 'The insignia system, free at phone and desktop sizes.', href: '/3blak/depot.html#posters' },
+  { date: '2026-12-14', kind: 'BUILD', title: 'A ray-cast subway tunnel in 80 lines', body: 'One ray per character. Rails, sleepers, tiles, lamps.', href: '/3blak/workshop.html#journal' },
+  { date: '2026-12-14', kind: 'PUBLICATION', title: 'Three essays in the Renaissance', body: 'The first data structure. Du Bois drew dashboards. The spaceship is a studio.', href: '/3blak/renaissance.html#essays' },
+  { date: '2026-12-13', kind: 'PUBLICATION', title: 'Four case studies with measured results', body: 'Syntara, ClaimetApp, Courier Radar and BlueWayve, with screenshots.', href: '/index.html#work' },
+  { date: '2026-12-13', kind: 'BUILD', title: 'An ASCII portal and warp', body: 'Syntara opens through a portal drawn in the same characters as everything else.', href: '/syntara.html' },
+  { date: '2026-12-11', kind: 'BUILD', title: 'Components drawn as what they do', body: 'Every part of Syntara’s architecture rendered as its function.', href: '/syntara.html' },
+  { date: '2026-12-10', kind: 'BUILD', title: 'A PS1-style replay of an AI engineering run', body: 'Run 8a737927, replayed in a renderer written from scratch.', href: '/syntara.html' },
+  { date: '2026-12-10', kind: 'BUILD', title: '3D ASCII terrain', body: 'The landscape on the surface, one glyph per cell.', href: '/index.html' },
+  { date: '2026-12-10', kind: 'RESEARCH', title: 'Open questions for the Hall', body: 'Evidence-tied AI answers, reproducible builds, self-healing distributed systems, change-aware public records.', href: '/3blak/hall.html#questions' }
+];
+
+// Announcements read out on the platforms. Plain facts about the network.
+export const ANNOUNCEMENTS = [
+  'The Academy residency is forming its first cohort. Write in from the Academy platform.',
+  'Six transmissions are loose in the network. Line 01 for Code Black.',
+  'Now showing at the Studio: LUCID and WILTED. Line 04.',
+  'The AUDREY bookshop is on the Renaissance platform. Line 02.',
+  'Mind the gap between what you know and what you can build.',
+  'Lab night at Code Black starts when the first five write in.',
+  'Black Frequency is on air when you turn it on. Line 02, last stop.',
+  'The Depot is giving away posters. Take one.',
+  'Line 05 to Horizon is uncharted. Ride at your own risk.'
 ];
 
 // The Archive: entries with cross-references. `refs` are other archive slugs or station ids.
@@ -293,7 +499,7 @@ export const ARCHIVE = [
 // in the browser, by the tap-to-decode control or by `decode <n>` in the terminal. The
 // last letter of each message, in order, spells the word that opens the sublevel.
 export const TRANSMISSIONS = [
-  { n: '01', at: 'central', scheme: 'base64', text: 'THERE IS ANOTHER SIDE TO THIS. KEY E' },
+  { n: '01', at: 'central', scheme: 'base64', text: 'YOU TOOK THE TRAIN DOWN. KEY E' },
   { n: '02', at: 'code-black', scheme: 'binary', text: 'READ THE MACHINE. KEY N' },
   { n: '03', at: 'archive', scheme: 'rot13', text: 'MEMORY IS INFRASTRUCTURE. KEY G' },
   { n: '04', at: 'workshop', scheme: 'morse', text: 'MAKE IT HOLD. KEY I' },

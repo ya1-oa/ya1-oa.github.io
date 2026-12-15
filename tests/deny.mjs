@@ -27,13 +27,19 @@ export const PATTERNS = [
 
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 16);
 
-export function findPrivate(text) {
+// Titles of the creative universes. They stay private on Meridian (the portfolio) but are
+// published by name, as teasers, inside TRIPLE BLACK. Only titles are released: everything
+// else about those works stays on the list above.
+const UNDERGROUND_PUBLIC = new Set(['948278737ada1997', '56f09d7fa9eb77b9', '6629277c73b64eb7']);
+
+export function findPrivate(text, { underground = false } = {}) {
   const words = String(text).toLowerCase().replace(/<[^>]+>/g, ' ').match(/[a-z0-9]+/g) ?? [];
   const hits = [];
   for (let i = 0; i < words.length; i++) {
     for (let n = 1; n <= 3 && i + n <= words.length; n++) {
       const phrase = words.slice(i, i + n).join(' ');
-      if (HASHES.has(hash(phrase))) hits.push(`hash:${hash(phrase)} near word ${i}`);
+      const h = hash(phrase);
+      if (HASHES.has(h) && !(underground && UNDERGROUND_PUBLIC.has(h))) hits.push(`hash:${h} near word ${i}`);
     }
   }
   for (const re of PATTERNS) if (re.test(text)) hits.push(`pattern:${re}`);

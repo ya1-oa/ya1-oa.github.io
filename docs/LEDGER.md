@@ -37,7 +37,11 @@ The homepage is read by ordinary scrolling: introduction, selected work, applica
 `npm test` (unit and privacy tests), `node tools/build.mjs --check`, and `tools/browser-check.py` for rendered desktop and phone layouts.
 
 ## TRIPLE BLACK
-- Twelve stations on five lines. Guild and Studio were left out on purpose: no invented members, and no creative IP.
+- Seventeen stations on five lines, plus seven venues for the creative universes.
+- The venues are teasers only: a title, a place, an atmosphere, broad themes, one question and a status. No characters, plots, mechanics, cosmology, maps or manuscript text, here or anywhere in the repository. A test enforces the allowed fields.
+- Universe titles are public inside /3blak/ only. The privacy tripwire still blocks them everywhere on Meridian.
+- The signal lists only things that happened, each linked to the thing itself. Open calls carry no dates, and none claims anything has happened yet.
+- Scenes come from reference art. Small faces on posters and the spines of one book stack are blurred before conversion.
 - The archive holds only documented history. Every entry links to an outside reference.
-- The network invites people by email and lists no members, chapters or testimonials.
-- Never disclosed or named here: the confidential infrastructure research, and the creative titles.
+- No members, chapters or testimonials are listed or invented.
+- The confidential infrastructure research appears only as Horizon, unnamed.

@@ -462,34 +462,15 @@ const initial = new URLSearchParams(location.search).get('run');
 if (initial) run(initial.slice(0, 200));
 
 // ── the door down: TRIPLE BLACK ──────────────────────────────────────────────
-// The glowing insignia (and the `descend` command) take the train: an ASCII subway tunnel
-// rushes past, the sign for Central appears, and the underground opens. Reduced motion
-// goes straight there.
+// The glowing insignia (and the `descend` command) take the train down: the screen falls
+// dark, an ASCII tunnel opens and accelerates, and the ride continues on the other side.
 async function descend(href = '/3blak/') {
-  if (reduce) { location.href = href; return; }
-  const { renderSubway } = await import('./tb/subway.mjs');
-  const o = document.createElement('div');
-  o.className = 'descend'; o.setAttribute('aria-hidden', 'true');
-  o.innerHTML = '<pre class="d-dim"></pre><pre class="d-lit"></pre><pre class="d-neon"></pre><p><span>NOW ARRIVING AT</span>CENTRAL</p>';
-  document.body.append(o);
-  requestAnimationFrame(() => o.classList.add('on'));
-  const [d, l, n] = o.querySelectorAll('pre');
-  const cols = Math.min(220, Math.ceil(innerWidth / 7.2)), rows = Math.min(90, Math.ceil(innerHeight / 12));
-  const t0 = performance.now(), ms = 2300;
-  try { sessionStorage.setItem('tb-arrive', '1'); } catch {}
-  const frame = now => {
-    const p = Math.min(1, (now - t0) / ms);
-    const z = 2 + 46 * p * p;                                  // accelerate into the dark
-    const f = renderSubway(cols, rows, z, { light: Math.max(0, p * 1.6 - 0.75), sway: Math.sin(now / 120) * 0.02 });
-    d.textContent = f.dim; l.textContent = f.lit; n.textContent = f.neon;
-    o.classList.toggle('sign', p > 0.6);
-    if (p < 1) requestAnimationFrame(frame); else location.href = href;
-  };
-  requestAnimationFrame(frame);
+  const { depart } = await import('./tb/transit.mjs');
+  depart(href, { name: 'CENTRAL', color: '#3dff9a' });
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-descend]');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   e.preventDefault(); descend(a.getAttribute('href'));
 });
-addEventListener('pageshow', e => { if (e.persisted) document.querySelectorAll('.descend').forEach(x => x.remove()); });
+addEventListener('pageshow', e => { if (e.persisted) { document.querySelectorAll('.tb-transit').forEach(x => x.remove()); document.documentElement.classList.remove('tb-leaving'); } });

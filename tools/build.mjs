@@ -17,8 +17,7 @@ import * as M from '../data/manifest.mjs';
 import * as A from '../data/articles.mjs';
 import { SYNTARA, RUN } from '../data/syntara.mjs';
 import { CASES } from '../data/cases.mjs';
-import { tbPages, TB_SITEMAP } from './tb-pages.mjs';
-import { asciiInsignia } from '../js/tb/insignia.mjs';
+import { tbPages, TB_SITEMAP, insigniaSvg } from './tb-pages.mjs';
 import { renderFrame } from '../js/art/field.mjs';
 import { renderTunnel } from '../js/art/tunnel.mjs';
 
@@ -245,9 +244,10 @@ function indexPage() {
   <p class="hero-lead">${esc(SITE.lead)}</p>
   <ul class="disciplines" aria-label="Disciplines">${DISCIPLINES.map(d => `<li><span>${esc(d.name)}</span> <em>${workLinks(d.work)}</em></li>`).join('')}</ul>
   <p class="actions"><a class="btn" href="#work">see the work</a><a class="btn" href="#contact">work with me</a><a class="btn" href="${SITE.resumePdf}">résumé.pdf</a></p>
-  <a class="tb-door" href="/3blak/" data-descend aria-label="TRIPLE BLACK. There is another side to this.">
-    <pre aria-hidden="true">${esc(asciiInsignia('s'))}</pre>
-    <span class="tb-door-t" aria-hidden="true">THERE IS ANOTHER SIDE TO THIS.</span>
+  <a class="tb-door" href="/3blak/" data-descend aria-label="TRIPLE BLACK: take the train down">
+    <span class="tb-door-mark" aria-hidden="true">${insigniaSvg('', '')}</span>
+    <span class="tb-door-n">TRIPLE BLACK <b>///</b></span>
+    <span class="tb-door-t">take the train down ↓</span>
   </a>
 </section>
 
@@ -310,7 +310,7 @@ ${FLAGSHIP.map(flagship).join('\n\n')}
     <li><a href="syntara.html"><strong>Syntara replay</strong><span>Fly through one real task in a PS1-style 3D scene, step by step.</span></a></li>
     <li><a href="console.html"><strong>ASI Console</strong><span>A deterministic five-turn simulation from The Hall.</span></a></li>
     <li><button type="button" class="cmd" data-cmd="help"><strong>The terminal</strong><span>The whole site as a filesystem. Try <code>ls</code>, <code>cd work</code>, <code>next</code>.</span></button></li>
-    <li><a href="/3blak/" data-descend><strong>TRIPLE BLACK ///</strong><span>An underground transmission. Origin, mind, body. Take the train.</span></a></li>
+    <li><a href="/3blak/" data-descend><strong>TRIPLE BLACK ///</strong><span>The network underneath: a residency, labs, a studio, an archive and the worlds I am building. Take the train down.</span></a></li>
     <li><button type="button" class="cmd" data-cmd="launch field"><strong>The field</strong><span>The contour field behind this page, drawn one glyph per cell.</span></button></li>
   </ul>
   <h3>Writing</h3>
