@@ -201,3 +201,64 @@ export async function enter(href, { scene = null, at = null } = {}) {
 export function entered() {
   try { const v = +sessionStorage.getItem('tb-enter'); sessionStorage.removeItem('tb-enter'); return !reduce() && Date.now() - v < 15000; } catch { return false; }
 }
+
+/**
+ * A ride inside one page: the console stays, the world changes. `swap()` loads the next
+ * place while the tunnel is on screen. `scene` needs `shift` (px) and `zoom`.
+ */
+export async function ride({ scene, name = '', color = '#ffb000', sound = {}, swap }) {
+  if (reduce()) { await swap(); return; }
+  const S = surface();
+  S.c.classList.add('clear');
+  sound.chime?.();
+  await anim(520, p => { S.x.clearRect(0, 0, S.w, S.h); doors(S, 1 - ease.io(p), { color }); });
+  sound.rumble?.(4.2);
+  let z = 0;
+  await anim(900, (p, now) => {
+    scene.shift = -ease.in(p) * S.w * 1.6;
+    S.x.clearRect(0, 0, S.w, S.h);
+    if (p > 0.55) tunnel(S, (z = 2 + 10 * ease.in(p)), { color, alpha: (p - 0.55) / 0.45 * 0.6, sway: Math.sin(now / 150) * 0.02 });
+    doors(S, 0, { color });
+  });
+  const loading = swap();
+  S.c.classList.remove('clear');
+  await anim(700, (p, now) => {
+    S.x.clearRect(0, 0, S.w, S.h);
+    tunnel(S, z + 4 + 30 * ease.in(p), { color, sway: Math.sin(now / 120) * 0.025 });
+    doors(S, 0, { color, alpha: 1 - p });
+    sign(S, 'NEXT STOP', name, color, p);
+  });
+  await loading;
+  z += 34;
+  await anim(1300, (p, now) => {
+    S.x.fillStyle = '#000'; S.x.fillRect(0, 0, S.w, S.h);
+    tunnel(S, z + 30 * ease.out(p), { color, light: Math.max(0, p * 1.3 - 0.4), sway: Math.sin(now / 130) * 0.02 * (1 - p) });
+    sign(S, 'NOW ARRIVING AT', name, color, 1);
+  });
+  scene.shift = S.w * 1.4;
+  S.c.classList.add('clear');
+  await anim(1000, (p) => {
+    scene.shift = (1 - ease.out(p)) * S.w * 1.4;
+    S.x.clearRect(0, 0, S.w, S.h);
+    if (p < 0.4) tunnel(S, z + 30 + p * 3, { color, light: 1, alpha: 1 - p / 0.4 });
+    doors(S, 0, { color, alpha: Math.min(1, p / 0.25) });
+    sign(S, 'NOW ARRIVING AT', name, color, 1 - p);
+  });
+  scene.shift = 0;
+  sound.chime?.();
+  await anim(160, p => { const j = Math.sin(p * Math.PI * 3) * 3 * (1 - p); S.x.clearRect(0, 0, S.w, S.h); S.x.save(); S.x.translate(j, 0); doors(S, 0, { color }); S.x.restore(); });
+  await wait(100);
+  await anim(700, p => { S.x.clearRect(0, 0, S.w, S.h); doors(S, ease.io(p), { color }); });
+  S.c.classList.remove('on', 'clear');
+}
+
+/** Walk through a door inside one page: push into the dark, swap, come up in the new room. */
+export async function walkIn({ scene, swap }) {
+  if (reduce()) { await swap(); return; }
+  const S = surface(); S.c.classList.add('clear');
+  await anim(650, p => { scene.zoom = 1 + p * 0.6; S.x.clearRect(0, 0, S.w, S.h); S.x.fillStyle = `rgba(0,0,0,${p})`; S.x.fillRect(0, 0, S.w, S.h); });
+  await swap();
+  scene.zoom = 1;
+  await anim(650, p => { S.x.clearRect(0, 0, S.w, S.h); S.x.fillStyle = `rgba(0,0,0,${1 - p})`; S.x.fillRect(0, 0, S.w, S.h); });
+  S.c.classList.remove('on', 'clear');
+}

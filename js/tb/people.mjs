@@ -87,3 +87,19 @@ export function figure(kind, rows, phase = 0, pose = 'walk') {
 }
 
 export const kinds = KINDS;
+
+// A figure as an alpha mask, for the 3D billboards: { w, h, a: Uint8Array }.
+const sprites = new Map();
+export function sprite(kind, phase = 0, pose = 'walk') {
+  const f = Math.round(phase * 8) % 8, key = `${kind}|${f}|${pose}`;
+  if (sprites.has(key)) return sprites.get(key);
+  const w = 48, h = 112;
+  const cv = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  paint(ctx, w, h, kind, f / 8, pose);
+  const d = ctx.getImageData(0, 0, w, h).data, a = new Uint8Array(w * h);
+  for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];
+  const out = { w, h, a };
+  sprites.set(key, out);
+  return out;
+}
