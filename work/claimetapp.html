@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ClaimetApp: engineering case study · Yakir Yaacov</title>
+<meta name="description" content="A multi-tenant platform for restoration contractors that turns field evidence into the documentation insurers require, with AI analysis, background processing and integrations that recover on their own.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07080c">
+<link rel="canonical" href="https://ya1-oa.github.io/work/claimetapp.html">
+<meta property="og:title" content="ClaimetApp: engineering case study · Yakir Yaacov">
+<meta property="og:description" content="A multi-tenant platform for restoration contractors that turns field evidence into the documentation insurers require, with AI analysis, background processing and integrations that recover on their own.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ya1-oa.github.io/work/claimetapp.html">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/meridian.css">
+</head>
+<body class="plain">
+<a class="skip" href="#main">Skip to content</a>
+<div class="field" aria-hidden="true"><pre class="field-l">                                                                       ||                                        |  .                          .  //    ... .
+                                                                       |                                         | .     .                   .   ||
+                                                        .              \|                                        ||              .        .      |            ./
+                                                    .                   \\                                        |                             ||    .    .  //
+                                       /------\\     .   .               \\                                       \|       ..           . .    ||             /
+                                    ////       \\           .             \\                                       \|     ..        .  ..      |   .      ...||
+                                   //           \\  .                      \\                      /--------\       \                    .    ||.       .   ||
+                                  //      ----   \|          ..             \                   ////        \\\     \|.  .  . .               |    .      . |
+                                 ||    ///-  \\\ .|                         \\                 //             \\\.   ||               .      ||            ||  .
+                                 |    //       |  |      /----\              \\               //    //-----\\   \\.   |   .          .       |   .    .    |  .
+                                 |    |         | |    ///    \\\\            \|             |/    //       \\\  \|.  |                     ||    ..       |
+                                 |    |        ||||   // ..    . \\            |             |    /           \   |   |          .          |     . .     ||
+                                 |    |       // /   // //---\\   \\           ||            |   ||    /-\    ||  |.  |        .            |        . .  |
+                                 ||    \\ . /// //  //.//  .  \\   |            ||           |   |     | |     |  |.  | .        . .     . ||  .     .    |
+                                  \\    \---/ ///  // /.       ||  ||            |           |   ||    \-/    ||  |.  |     .              |         .    |
+                                   \\\     .///   // //  .      |   |            ||          \\   \\        .//  /|  ||.  .     .         ||    .         |   ..
+                                     \-----//    // || .        |   |             \\          \\  .\\\   . ///  //  //. .                 |.              |
+                                          .      |  |          /|  ||              \\          \\\   \-----/  ///  //.                   .|        .      |
+                                     .        . ||  |\        //   /                \\\          \\\  .   . ///   //                     ||    ..  .      |
+                                          .      |   \\\   -///   //                  \\\\          --------/ . ///   ..                 |                |
+                                             ..  \\     ----    ///                      \\\\   .             ///                       || ..  .    ..    ||
+                                             .    \\\        ////                           \\\\\          ////   .         .   ...    //                  |
+                                                    \---------                                  \\--  .--///           ..             //  .                ||
+                                                                                                   \\-//  .                        ////  .                  \\
+                                                                                                 //----\\      .    .         ------      .   .              \\
+                                                                                               ///      \\\        ..     //---   ..  .  .                    \\
+                                                                                             ///          \\\ .    .   ////   .           .                    \
+                                                                                            //     ------   \\    .  .//    .  -          .
+                                                                                           |/    ///    \\\ .\|     .//  .//---------\\.
+                                                                                ..         |   //   ----  \\  |     |/  ///    .      \\\
+                                                                                ..         |   |  ///  \\\ \| |    || ///  /------\\    \\
+                                                                                           |  ||  |      || |.|    |  /  ///    .  \\    \\
+                                                                            .              |  ||  |   .  || | |.  .| || //   ---    \\    |
+                                                                       .                   ||  |  \\    // || |   || | ||   // -\\   ||   ||
+                                                                      .     .               \\ \\ .\\---/ // /|   | ||.|   ||.   |    |    |
+                                                                 .      . ..      .          \\  \\\    ///.//    | |  |   |\   //   ||   ||
+                                                                   .          . .          . .\\\  ------ ///    |. |  ||   \---/    /    |
+                                                            .  . .        .                 .   \\-------//      |  ||  \\         ///   //
+                                                                        .        .   .   .                    . /|   |   \\\    -///    //
+                                                           .  . .     .        .           . .                 // .  \\     -----     ///                   ----
+                                                                             .. .  .  .           ..   . . . .//      \\\           ///             /--------
+                                                                                  .    .             .    ..///         \\--    --///            ////
+                                                                .                  .   ..      .. .    ----//              ------              ///
+                                                      .      .         .         .    .  ...   ---------      . ..                           ///
+                                                         .     ..   .              .       ///--                                            //
+                                                         . .        .   .     . . .      ///..       .                                    ///
+                                                          .       ..  .                ///.   .                                          //
+                                                         . .         .    .  .     . ///                                                //
+                                                        .      ..   .       .      ///                                                  /
+                                                                  .       .   .  ///                . .  .                             ||
+                                                            .       .          ///  .          ..                                      |
+                                                         .          .         //       .    . .     .  .                              ||</pre><pre class="field-l field-i">                                                                                                                                    ||
+                                                                                                                                   ||
+                                                                                                                                   |
+                                                                                                                                  ||
+                                                                                                                                  |
+                                                                                                                                 ||
+                                                        /======\                                                                 |
+                                                      ///      \\\                                                              ||
+                                                     |/          \\\                                                            |
+\                                                    |             \\\                                                         ||
+\\\                                                 |/               \\                                                        |
+  \\\                                              ||                 \\                                                      ||
+    \\                                             /                   |                                                      |
+     \\\                                          //                   ||                                                    ||
+       \\                                        //                     |                                                    |
+        \\                                     ///                      |                                                   ||
+         \\                                   //                        |                                                  ||
+          \\                                 //                         |                                                  /
+           \                                //                          |                                                 //
+           ||                              ||                          |                                                 //
+            ||                             ||                         //                                               ///
+             |                              \                        //                                               //
+             |                              \\\                    ///                                              ///
+             ||                               \\\                ///                                               //
+              |                                 \\\==         =///                                                //
+              |                                     ===========                                                  ||
+              ||                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+              ||                                                                                                ||
+              |                                                                                                 |
+              |                                                                                                 |
+              |                                                                                                |
+             ||                                                                  /=====\\                     //
+             |                                                                ////      \\\\                ///
+            ||                                                              ///            \\\\\          ///
+            |                                                             ///                  ===========/
+           //                                                           ///
+          //                                                          ///
+        ///                                                          //
+       //                                                          ///
+    ////                                                         ///
+====/                                                           //
+                                                              ///
+                                                            ///
+                                                           //
+                                                         ///
+                                                        //                                                                                                   ///
+                                                      ///                                                                                                  ///</pre></div>
+<header class="bar"><a class="brand" href="/index.html">yakir yaacov</a><a class="bar-cv" href="/index.html">← back</a></header>
+<main id="main" class="article case-study">
+
+<p class="path">~/work/claimetapp/case-study</p>
+<p class="meta">Intelligent enterprise operations</p>
+<h1>ClaimetApp</h1>
+<p class="intro">A multi-tenant platform for restoration contractors that turns field evidence into the documentation insurers require, with AI analysis, background processing and integrations that recover on their own.</p>
+<dl class="cs-facts"><div><dt>History</dt><dd>2,370 commits on the current platform</dd></div><div><dt>Code</dt><dd>About 298,000 lines of Python, HTML and JavaScript</dd></div><div><dt>Schema</dt><dd>321 migrations</dd></div><div><dt>Tests</dt><dd>1,549 in the CI suite</dd></div></dl>
+<div class="cs-shots">
+<figure class="cs-shot">
+    <a href="/images/work/claimetapp/home.webp"><img src="/images/work/claimetapp/home.webp" width="1600" height="1000" alt="Operations launcher listing the workspace modules" decoding="async"></a>
+    <figcaption><span class="cs-n">01</span> The operations launcher.</figcaption>
+  </figure>
+<figure class="cs-shot">
+    <a href="/images/work/claimetapp/claims.webp"><img src="/images/work/claimetapp/claims.webp" width="1600" height="1000" alt="Claims Manager listing four sample claims with loss type, insurer and document tags" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">02</span> Claims Manager. The tags show which document sets each claim carries.</figcaption>
+  </figure>
+<figure class="cs-shot">
+    <a href="/images/work/claimetapp/customers.webp"><img src="/images/work/claimetapp/customers.webp" width="1600" height="1000" alt="Customer directory with sample customers and their properties" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">03</span> Customers, then properties, then claims: documents and finance hang off that hierarchy.</figcaption>
+  </figure>
+<figure class="cs-shot">
+    <a href="/images/work/claimetapp/box-calculator.webp"><img src="/images/work/claimetapp/box-calculator.webp" width="1600" height="1000" alt="Box count screen with its four-step guided tour" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">04</span> Pack-out box counts estimated from claim photos, with a guided first run.</figcaption>
+  </figure>
+</div>
+<p class="cs-capture">Screens show a local copy seeded with fictional claims.</p>
+<div class="cs-body">
+<section><h2>Architecture</h2><figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: Two paths keep OneDrive in sync: notifications for speed, scheduled reconciliation for correctness."><pre aria-hidden="true">  OneDrive ──webhook (late, duplicated, or missing)──┐
+      │                                              ▼
+      │                                     ┌──────────────────┐
+      └──── scheduled delta query ────────► │  sync worker     │──► claim record
+            (cursor persisted)               │  idempotent by   │      (canonical)
+                                             │  item + version  │         │
+                                             └──────────────────┘         ▼
+                                                               reports marked stale
+                                                               → regenerated</pre></div><figcaption>Two paths keep OneDrive in sync: notifications for speed, scheduled reconciliation for correctness.</figcaption></figure></section>
+<section><h2>One canonical record</h2><p>Every claim has one canonical record: customer, property, loss, rooms, readings, equipment and contents. Insurance reports, schedules of loss and spreadsheets are generated from it rather than edited separately, so they cannot disagree. When the record changes, dependent documents are marked stale and regenerated, and earlier versions are kept for corrections and audit.</p></section>
+<section><h2>Vision that can explain itself</h2><p>Contents inventories, equipment verification and pack-out estimates come from vision models reading field photographs. Room attribution is its own stage, because a correct detection assigned to the wrong room is still wrong. “Not detected” and “not evaluated” are different states, and every confirmed item links back to the photograph that supports it, which is what lets an estimator trust it and an insurer accept it.</p><p>Re-engineering that pipeline took one roughly 190-photo audit from about $9 to $1 in processing cost, by controlling what each model call sees and how much it is asked to produce.</p></section>
+<section><h2>Synchronisation that recovers</h2><p>Encircle and Microsoft OneDrive each hold part of a claim. Webhook notifications give speed but can be late, duplicated or lost, so a scheduled delta query with a persisted cursor runs alongside them. The sync worker is idempotent by item and version, so either path can deliver the same change without harm.</p></section>
+<section><h2>Many roles, one platform</h2><p>Field technicians, estimators, quality control and office staff work on the same claims from different views, with organisations separated at the database level. Celery and Redis run document generation, AI analysis and synchronisation in the background so the interface never waits on them. PATCH, the operations agent, works on top of the same task system.</p></section>
+
+<p class="cs-measured">Private repository at commit ce4a1ae; CI suite run on December 13, 2026.</p>
+<p class="links"><a href="/index.html#claimetapp">← ClaimetApp on the homepage</a><a href="/work/syntara.html">next: Syntara →</a></p>
+</div>
+</main>
+
+</body>
+</html>

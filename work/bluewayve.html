@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BlueWayve: engineering case study · Yakir Yaacov</title>
+<meta name="description" content="A native iOS social app with real-time duo chat, push notifications and admin campaigns timed to the election calendar.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07080c">
+<link rel="canonical" href="https://ya1-oa.github.io/work/bluewayve.html">
+<meta property="og:title" content="BlueWayve: engineering case study · Yakir Yaacov">
+<meta property="og:description" content="A native iOS social app with real-time duo chat, push notifications and admin campaigns timed to the election calendar.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ya1-oa.github.io/work/bluewayve.html">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/meridian.css">
+</head>
+<body class="plain">
+<a class="skip" href="#main">Skip to content</a>
+<div class="field" aria-hidden="true"><pre class="field-l">                                                                       ||                                        |  .                          .  //    ... .
+                                                                       |                                         | .     .                   .   ||
+                                                        .              \|                                        ||              .        .      |            ./
+                                                    .                   \\                                        |                             ||    .    .  //
+                                       /------\\     .   .               \\                                       \|       ..           . .    ||             /
+                                    ////       \\           .             \\                                       \|     ..        .  ..      |   .      ...||
+                                   //           \\  .                      \\                      /--------\       \                    .    ||.       .   ||
+                                  //      ----   \|          ..             \                   ////        \\\     \|.  .  . .               |    .      . |
+                                 ||    ///-  \\\ .|                         \\                 //             \\\.   ||               .      ||            ||  .
+                                 |    //       |  |      /----\              \\               //    //-----\\   \\.   |   .          .       |   .    .    |  .
+                                 |    |         | |    ///    \\\\            \|             |/    //       \\\  \|.  |                     ||    ..       |
+                                 |    |        ||||   // ..    . \\            |             |    /           \   |   |          .          |     . .     ||
+                                 |    |       // /   // //---\\   \\           ||            |   ||    /-\    ||  |.  |        .            |        . .  |
+                                 ||    \\ . /// //  //.//  .  \\   |            ||           |   |     | |     |  |.  | .        . .     . ||  .     .    |
+                                  \\    \---/ ///  // /.       ||  ||            |           |   ||    \-/    ||  |.  |     .              |         .    |
+                                   \\\     .///   // //  .      |   |            ||          \\   \\        .//  /|  ||.  .     .         ||    .         |   ..
+                                     \-----//    // || .        |   |             \\          \\  .\\\   . ///  //  //. .                 |.              |
+                                          .      |  |          /|  ||              \\          \\\   \-----/  ///  //.                   .|        .      |
+                                     .        . ||  |\        //   /                \\\          \\\  .   . ///   //                     ||    ..  .      |
+                                          .      |   \\\   -///   //                  \\\\          --------/ . ///   ..                 |                |
+                                             ..  \\     ----    ///                      \\\\   .             ///                       || ..  .    ..    ||
+                                             .    \\\        ////                           \\\\\          ////   .         .   ...    //                  |
+                                                    \---------                                  \\--  .--///           ..             //  .                ||
+                                                                                                   \\-//  .                        ////  .                  \\
+                                                                                                 //----\\      .    .         ------      .   .              \\
+                                                                                               ///      \\\        ..     //---   ..  .  .                    \\
+                                                                                             ///          \\\ .    .   ////   .           .                    \
+                                                                                            //     ------   \\    .  .//    .  -          .
+                                                                                           |/    ///    \\\ .\|     .//  .//---------\\.
+                                                                                ..         |   //   ----  \\  |     |/  ///    .      \\\
+                                                                                ..         |   |  ///  \\\ \| |    || ///  /------\\    \\
+                                                                                           |  ||  |      || |.|    |  /  ///    .  \\    \\
+                                                                            .              |  ||  |   .  || | |.  .| || //   ---    \\    |
+                                                                       .                   ||  |  \\    // || |   || | ||   // -\\   ||   ||
+                                                                      .     .               \\ \\ .\\---/ // /|   | ||.|   ||.   |    |    |
+                                                                 .      . ..      .          \\  \\\    ///.//    | |  |   |\   //   ||   ||
+                                                                   .          . .          . .\\\  ------ ///    |. |  ||   \---/    /    |
+                                                            .  . .        .                 .   \\-------//      |  ||  \\         ///   //
+                                                                        .        .   .   .                    . /|   |   \\\    -///    //
+                                                           .  . .     .        .           . .                 // .  \\     -----     ///                   ----
+                                                                             .. .  .  .           ..   . . . .//      \\\           ///             /--------
+                                                                                  .    .             .    ..///         \\--    --///            ////
+                                                                .                  .   ..      .. .    ----//              ------              ///
+                                                      .      .         .         .    .  ...   ---------      . ..                           ///
+                                                         .     ..   .              .       ///--                                            //
+                                                         . .        .   .     . . .      ///..       .                                    ///
+                                                          .       ..  .                ///.   .                                          //
+                                                         . .         .    .  .     . ///                                                //
+                                                        .      ..   .       .      ///                                                  /
+                                                                  .       .   .  ///                . .  .                             ||
+                                                            .       .          ///  .          ..                                      |
+                                                         .          .         //       .    . .     .  .                              ||</pre><pre class="field-l field-i">                                                                                                                                    ||
+                                                                                                                                   ||
+                                                                                                                                   |
+                                                                                                                                  ||
+                                                                                                                                  |
+                                                                                                                                 ||
+                                                        /======\                                                                 |
+                                                      ///      \\\                                                              ||
+                                                     |/          \\\                                                            |
+\                                                    |             \\\                                                         ||
+\\\                                                 |/               \\                                                        |
+  \\\                                              ||                 \\                                                      ||
+    \\                                             /                   |                                                      |
+     \\\                                          //                   ||                                                    ||
+       \\                                        //                     |                                                    |
+        \\                                     ///                      |                                                   ||
+         \\                                   //                        |                                                  ||
+          \\                                 //                         |                                                  /
+           \                                //                          |                                                 //
+           ||                              ||                          |                                                 //
+            ||                             ||                         //                                               ///
+             |                              \                        //                                               //
+             |                              \\\                    ///                                              ///
+             ||                               \\\                ///                                               //
+              |                                 \\\==         =///                                                //
+              |                                     ===========                                                  ||
+              ||                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+              ||                                                                                                ||
+              |                                                                                                 |
+              |                                                                                                 |
+              |                                                                                                |
+             ||                                                                  /=====\\                     //
+             |                                                                ////      \\\\                ///
+            ||                                                              ///            \\\\\          ///
+            |                                                             ///                  ===========/
+           //                                                           ///
+          //                                                          ///
+        ///                                                          //
+       //                                                          ///
+    ////                                                         ///
+====/                                                           //
+                                                              ///
+                                                            ///
+                                                           //
+                                                         ///
+                                                        //                                                                                                   ///
+                                                      ///                                                                                                  ///</pre></div>
+<header class="bar"><a class="brand" href="/index.html">yakir yaacov</a><a class="bar-cv" href="/index.html">← back</a></header>
+<main id="main" class="article case-study">
+
+<p class="path">~/work/bluewayve/case-study</p>
+<p class="meta">Native mobile social platform</p>
+<h1>BlueWayve</h1>
+<p class="intro">A native iOS social app with real-time duo chat, push notifications and admin campaigns timed to the election calendar.</p>
+<dl class="cs-facts"><div><dt>Code</dt><dd>29,962 lines of Swift in 85 files</dd></div><div><dt>Backend</dt><dd>Supabase: Realtime, PostgreSQL, 17 tables</dd></div><div><dt>Delivery</dt><dd>Client milestones, November 2025 to March 2026</dd></div><div><dt>Platform</dt><dd>SwiftUI, Swift Concurrency, APNs</dd></div></dl>
+<div class="cs-shots cs-phone">
+<figure class="cs-shot is-phone">
+    <a href="/images/work/bluewayve/welcome.webp"><img src="/images/work/bluewayve/welcome.webp" width="440" height="913" alt="BlueWayve welcome screen with the wave logo" decoding="async"></a>
+    <figcaption><span class="cs-n">01</span> First launch.</figcaption>
+  </figure>
+<figure class="cs-shot is-phone">
+    <a href="/images/work/bluewayve/onboarding.webp"><img src="/images/work/bluewayve/onboarding.webp" width="440" height="890" alt="Onboarding card titled Vote Together" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">02</span> Onboarding.</figcaption>
+  </figure>
+<figure class="cs-shot is-phone">
+    <a href="/images/work/bluewayve/duo-home.webp"><img src="/images/work/bluewayve/duo-home.webp" width="440" height="902" alt="Home screen showing an active duo, days to vote and campaign messages" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">03</span> An active duo: days to the election and the campaign messages it has received.</figcaption>
+  </figure>
+<figure class="cs-shot is-phone">
+    <a href="/images/work/bluewayve/campaigns.webp"><img src="/images/work/bluewayve/campaigns.webp" width="441" height="889" alt="Admin campaigns list with message sequences" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">04</span> Admin campaigns.</figcaption>
+  </figure>
+<figure class="cs-shot is-phone">
+    <a href="/images/work/bluewayve/schedule.webp"><img src="/images/work/bluewayve/schedule.webp" width="435" height="901" alt="Admin schedule settings with automation toggles and job status" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">05</span> Automated messages, quiet hours and job status.</figcaption>
+  </figure>
+<figure class="cs-shot is-phone">
+    <a href="/images/work/bluewayve/monitor.webp"><img src="/images/work/bluewayve/monitor.webp" width="434" height="907" alt="Admin monitor tab with live user, duo and capacity counts" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">06</span> Live counts straight from the database.</figcaption>
+  </figure>
+</div>
+<p class="cs-capture">Development screenshots with test accounts.</p>
+<div class="cs-body">
+<section><h2>Architecture</h2><figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: Three paths for one message. A message can succeed on one path and fail on another."><pre aria-hidden="true">  client ──insert──► messages ──► duo realtime channel ──► partner’s chat
+     │
+     ├──broadcast──► typing (throttled, 1 per 2 s) ──► partner’s indicator
+     │
+     └──trigger──► push queue ──► APNs ──► partner’s phone</pre></div><figcaption>Three paths for one message. A message can succeed on one path and fail on another.</figcaption></figure></section>
+<section><h2>Milestones</h2><p>Milestone three added the full duo system with invites, SMS and email verification, and user reports and bans. The final milestone added duo creation and campaign messages, with onboarding refined in between so new users see it and returning users go straight home.</p></section>
+<section><h2>Three paths for one message</h2><p>Each duo has its own Supabase Realtime channel. A message is a row; typing indicators are broadcast events on the same channel, throttled to one every two seconds; push notifications travel a separate path from database triggers through a push queue to APNs. A message can succeed on one path and fail on another, so each is built and debugged on its own.</p></section>
+<section><h2>Campaigns on the election calendar</h2><p>A scheduler counts the days from when a duo formed to the election, picks a mode from that, normal, condensed inside 30 days, then urgent and last-minute, and orders messages by how many days before the election each one is meant for. The admin console runs exact count queries that fetch headers only, so its numbers are live.</p></section>
+<section><h2>In the code</h2><figure class="cs-code">
+    <figcaption><a href="https://github.com/ya1-oa/BlueWayve/blob/30f4b5b/BlueWayve/Models/SupabaseManager.swift#L328-L353" rel="noopener">BlueWayve/Models/SupabaseManager.swift · lines 328–353<span aria-hidden="true"> ↗</span></a></figcaption>
+    <div class="cs-code-scroll" role="region" tabindex="0" aria-label="Code excerpt from BlueWayve/Models/SupabaseManager.swift"><pre><code>/// Send typing indicator to partner
+public func sendTypingIndicator() async {
+    guard let duoGroupID = duoGroup?.id,
+          let userID = currentUser?.id,
+          let channel = realtimeChannel else {
+        return
+    }
+
+    // Rate limit: only broadcast every 2 seconds
+    if let lastBroadcast = lastTypingBroadcast,
+       Date().timeIntervalSince(lastBroadcast) &lt; 2.0 {
+        return
+    }
+
+    lastTypingBroadcast = Date()
+
+    // ✅ NO TRY - broadcast() doesn&#39;t throw
+    await channel.broadcast(
+        event: &quot;typing&quot;,
+        message: [
+            &quot;user_id&quot;: AnyJSON.string(userID),
+            &quot;is_typing&quot;: AnyJSON.bool(true),
+            &quot;timestamp&quot;: AnyJSON.string(ISO8601DateFormatter().string(from: Date()))
+        ]
+    )
+}</code></pre></div>
+    <p>The typing indicator rides the duo’s Realtime channel as a broadcast, throttled to one event every two seconds.</p>
+  </figure></section>
+<p class="cs-measured">Repository at commit 30f4b5b.</p>
+<p class="links"><a href="/index.html#bluewayve">← BlueWayve on the homepage</a><a href="https://github.com/ya1-oa/BlueWayve" rel="noopener">source<span aria-hidden="true"> ↗</span></a><a href="/work/taskscribe.html">next: TaskScribe →</a></p>
+</div>
+</main>
+
+</body>
+</html>

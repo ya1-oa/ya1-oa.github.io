@@ -15,7 +15,7 @@ import { createShell } from './kernel/shell.mjs';
 const $ = id => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SAFE_HREF = /^(https?:\/\/|mailto:|[\w./#-]+$)/;
-const stops = [...document.querySelectorAll('.stop[id]')];
+const stops = [...document.querySelectorAll('.stop[id], .exhibit[id]')];
 if (!reduce) document.documentElement.classList.add('js-motion');
 
 // ── field ────────────────────────────────────────────────────────────────────
@@ -301,7 +301,7 @@ const io = new IntersectionObserver(entries => {
 stops.forEach(s => io.observe(s));
 
 // Reveal anything already on screen at load (and everything when motion is reduced).
-const reveal = new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: 0.08 });
+const reveal = new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: 0, rootMargin: '0px 0px -10% 0px' });
 stops.forEach(s => reveal.observe(s));
 
 // Lifecycle diagram: the state for the step in view lights up.

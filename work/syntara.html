@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Syntara: engineering case study · Yakir Yaacov</title>
+<meta name="description" content="Infrastructure for AI-assisted software creation: blueprints, model routing, agents with real tools, verification, evidence and rollback on real Git repositories.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07080c">
+<link rel="canonical" href="https://ya1-oa.github.io/work/syntara.html">
+<meta property="og:title" content="Syntara: engineering case study · Yakir Yaacov">
+<meta property="og:description" content="Infrastructure for AI-assisted software creation: blueprints, model routing, agents with real tools, verification, evidence and rollback on real Git repositories.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ya1-oa.github.io/work/syntara.html">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/meridian.css">
+</head>
+<body class="plain">
+<a class="skip" href="#main">Skip to content</a>
+<div class="field" aria-hidden="true"><pre class="field-l">                                                                       ||                                        |  .                          .  //    ... .
+                                                                       |                                         | .     .                   .   ||
+                                                        .              \|                                        ||              .        .      |            ./
+                                                    .                   \\                                        |                             ||    .    .  //
+                                       /------\\     .   .               \\                                       \|       ..           . .    ||             /
+                                    ////       \\           .             \\                                       \|     ..        .  ..      |   .      ...||
+                                   //           \\  .                      \\                      /--------\       \                    .    ||.       .   ||
+                                  //      ----   \|          ..             \                   ////        \\\     \|.  .  . .               |    .      . |
+                                 ||    ///-  \\\ .|                         \\                 //             \\\.   ||               .      ||            ||  .
+                                 |    //       |  |      /----\              \\               //    //-----\\   \\.   |   .          .       |   .    .    |  .
+                                 |    |         | |    ///    \\\\            \|             |/    //       \\\  \|.  |                     ||    ..       |
+                                 |    |        ||||   // ..    . \\            |             |    /           \   |   |          .          |     . .     ||
+                                 |    |       // /   // //---\\   \\           ||            |   ||    /-\    ||  |.  |        .            |        . .  |
+                                 ||    \\ . /// //  //.//  .  \\   |            ||           |   |     | |     |  |.  | .        . .     . ||  .     .    |
+                                  \\    \---/ ///  // /.       ||  ||            |           |   ||    \-/    ||  |.  |     .              |         .    |
+                                   \\\     .///   // //  .      |   |            ||          \\   \\        .//  /|  ||.  .     .         ||    .         |   ..
+                                     \-----//    // || .        |   |             \\          \\  .\\\   . ///  //  //. .                 |.              |
+                                          .      |  |          /|  ||              \\          \\\   \-----/  ///  //.                   .|        .      |
+                                     .        . ||  |\        //   /                \\\          \\\  .   . ///   //                     ||    ..  .      |
+                                          .      |   \\\   -///   //                  \\\\          --------/ . ///   ..                 |                |
+                                             ..  \\     ----    ///                      \\\\   .             ///                       || ..  .    ..    ||
+                                             .    \\\        ////                           \\\\\          ////   .         .   ...    //                  |
+                                                    \---------                                  \\--  .--///           ..             //  .                ||
+                                                                                                   \\-//  .                        ////  .                  \\
+                                                                                                 //----\\      .    .         ------      .   .              \\
+                                                                                               ///      \\\        ..     //---   ..  .  .                    \\
+                                                                                             ///          \\\ .    .   ////   .           .                    \
+                                                                                            //     ------   \\    .  .//    .  -          .
+                                                                                           |/    ///    \\\ .\|     .//  .//---------\\.
+                                                                                ..         |   //   ----  \\  |     |/  ///    .      \\\
+                                                                                ..         |   |  ///  \\\ \| |    || ///  /------\\    \\
+                                                                                           |  ||  |      || |.|    |  /  ///    .  \\    \\
+                                                                            .              |  ||  |   .  || | |.  .| || //   ---    \\    |
+                                                                       .                   ||  |  \\    // || |   || | ||   // -\\   ||   ||
+                                                                      .     .               \\ \\ .\\---/ // /|   | ||.|   ||.   |    |    |
+                                                                 .      . ..      .          \\  \\\    ///.//    | |  |   |\   //   ||   ||
+                                                                   .          . .          . .\\\  ------ ///    |. |  ||   \---/    /    |
+                                                            .  . .        .                 .   \\-------//      |  ||  \\         ///   //
+                                                                        .        .   .   .                    . /|   |   \\\    -///    //
+                                                           .  . .     .        .           . .                 // .  \\     -----     ///                   ----
+                                                                             .. .  .  .           ..   . . . .//      \\\           ///             /--------
+                                                                                  .    .             .    ..///         \\--    --///            ////
+                                                                .                  .   ..      .. .    ----//              ------              ///
+                                                      .      .         .         .    .  ...   ---------      . ..                           ///
+                                                         .     ..   .              .       ///--                                            //
+                                                         . .        .   .     . . .      ///..       .                                    ///
+                                                          .       ..  .                ///.   .                                          //
+                                                         . .         .    .  .     . ///                                                //
+                                                        .      ..   .       .      ///                                                  /
+                                                                  .       .   .  ///                . .  .                             ||
+                                                            .       .          ///  .          ..                                      |
+                                                         .          .         //       .    . .     .  .                              ||</pre><pre class="field-l field-i">                                                                                                                                    ||
+                                                                                                                                   ||
+                                                                                                                                   |
+                                                                                                                                  ||
+                                                                                                                                  |
+                                                                                                                                 ||
+                                                        /======\                                                                 |
+                                                      ///      \\\                                                              ||
+                                                     |/          \\\                                                            |
+\                                                    |             \\\                                                         ||
+\\\                                                 |/               \\                                                        |
+  \\\                                              ||                 \\                                                      ||
+    \\                                             /                   |                                                      |
+     \\\                                          //                   ||                                                    ||
+       \\                                        //                     |                                                    |
+        \\                                     ///                      |                                                   ||
+         \\                                   //                        |                                                  ||
+          \\                                 //                         |                                                  /
+           \                                //                          |                                                 //
+           ||                              ||                          |                                                 //
+            ||                             ||                         //                                               ///
+             |                              \                        //                                               //
+             |                              \\\                    ///                                              ///
+             ||                               \\\                ///                                               //
+              |                                 \\\==         =///                                                //
+              |                                     ===========                                                  ||
+              ||                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+              ||                                                                                                ||
+              |                                                                                                 |
+              |                                                                                                 |
+              |                                                                                                |
+             ||                                                                  /=====\\                     //
+             |                                                                ////      \\\\                ///
+            ||                                                              ///            \\\\\          ///
+            |                                                             ///                  ===========/
+           //                                                           ///
+          //                                                          ///
+        ///                                                          //
+       //                                                          ///
+    ////                                                         ///
+====/                                                           //
+                                                              ///
+                                                            ///
+                                                           //
+                                                         ///
+                                                        //                                                                                                   ///
+                                                      ///                                                                                                  ///</pre></div>
+<header class="bar"><a class="brand" href="/index.html">yakir yaacov</a><a class="bar-cv" href="/index.html">← back</a></header>
+<main id="main" class="article case-study">
+
+<p class="path">~/work/syntara/case-study</p>
+<p class="meta">An environment for building software with AI</p>
+<h1>Syntara</h1>
+<p class="intro">Infrastructure for AI-assisted software creation: blueprints, model routing, agents with real tools, verification, evidence and rollback on real Git repositories.</p>
+<dl class="cs-facts"><div><dt>History</dt><dd>310 commits</dd></div><div><dt>Code</dt><dd>57,266 lines of TypeScript and JavaScript in 326 files</dd></div><div><dt>Tests</dt><dd>838 in two suites</dd></div><div><dt>Skills</dt><dd>568 indexed: 15 built in, 553 from 15 repositories</dd></div></dl>
+<div class="cs-shots">
+<figure class="cs-shot">
+    <a href="/images/work/syntara/intelligence.webp"><img src="/images/work/syntara/intelligence.webp" width="1600" height="1000" alt="Execution console: a graph of the steps one task took, with counts for model calls, tokens, tool calls and checks" decoding="async"></a>
+    <figcaption><span class="cs-n">01</span> The execution console, drawn from a task’s recorded events: knowledge, structure, synthesis, two evidence passes, then the checkpoint.</figcaption>
+  </figure>
+<figure class="cs-shot">
+    <a href="/images/work/syntara/project.webp"><img src="/images/work/syntara/project.webp" width="1600" height="1000" alt="Project builder showing a completed task with its timeline, budget, checkpoint and verification summary" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">02</span> A finished task: 78 events, 6 model calls, checkpoint bd336a9f and its verification line.</figcaption>
+  </figure>
+<figure class="cs-shot">
+    <a href="/images/work/syntara/history.webp"><img src="/images/work/syntara/history.webp" width="1600" height="1000" alt="History tab listing the checkpoint commit on top of the project’s first commit" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">03</span> Restore never rewrites history: it creates a new commit with the chosen version’s files.</figcaption>
+  </figure>
+<figure class="cs-shot">
+    <a href="/images/work/syntara/models.webp"><img src="/images/work/syntara/models.webp" width="1600" height="1000" alt="Models screen listing configured providers and routing" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">04</span> Hosted and local providers behind one adapter layer, with per-step routing.</figcaption>
+  </figure>
+<figure class="cs-shot">
+    <a href="/images/work/syntara/signals.webp"><img src="/images/work/syntara/signals.webp" width="1600" height="1000" alt="Live signals log streaming task events" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">05</span> The live event stream, one line per event.</figcaption>
+  </figure>
+</div>
+<p class="cs-capture">Captured running a real task with the built-in test provider.</p>
+<div class="cs-body">
+<section><h2>Architecture</h2><figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: One change, end to end."><pre aria-hidden="true">  describe ──► plan ──► review plan ──► edit repo (policy-filtered tools)
+                                              │
+        rollback ◄── checkpoint ◄── verify (tests, typecheck) ◄─┘
+                         │
+                         └──► evidence ledger + preview</pre></div><figcaption>One change, end to end.</figcaption></figure></section>
+<section><h2>From idea to blueprint</h2><p>App Studio starts from a description and produces a structured blueprint: the product’s features, its architecture, its data and a design system. The build then proceeds one milestone at a time, and each milestone is a verified, checkpointed change, so the project is always in a known state.</p></section>
+<section><h2>Model-independent by construction</h2><p>Every model sits behind the same adapter: hosted APIs with the team’s own keys, or local runtimes such as Ollama, LM Studio and llama.cpp, which Syntara probes and reports on directly. A routing strategy assigns models per step, so planning, implementation, review and repair can each use the model that suits them.</p></section>
+<section><h2>Agents with real tools</h2><p>Work is divided among agents with distinct responsibilities: requirements, architecture, implementation, evidence and repair. They act on a real Git repository through policy-filtered tools and draw on an index of 568 engineering skills, from accessibility enforcement to secrets detection, selected per task.</p></section>
+<section><h2>Evidence, not claims</h2><p>Every task ends in verification and a checkpoint commit with an evidence record. Checks that cannot run in the current environment are reported as unsupported, never counted as passes. A test-hygiene suite fails the build on tests without assertions, on unconditional success and on unexplained skips, and test doubles are labelled in the data itself so nothing simulated can pass for real.</p></section>
+<section><h2>Research: many agents, one change</h2><p>The Confluence work explores coordinating several agents on a single change: how they divide a problem, share context and reconcile their edits.</p></section>
+
+<p class="cs-measured">Private repository at commit 83d0afe. Screens and test run on December 13, 2026, Node 24.</p>
+<p class="links"><a href="/index.html#syntara">← Syntara on the homepage</a><a href="/syntara.html">enter the run</a><a href="/work/petals-and-peril.html">next: Petals &amp; Peril →</a></p>
+</div>
+</main>
+
+</body>
+</html>

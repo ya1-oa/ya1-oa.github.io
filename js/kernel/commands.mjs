@@ -32,9 +32,8 @@ const narrow = ctx => (ctx.state.columns ?? 120) < 72;
 
 export function createCommands(m) {
   const { SITE, PROJECTS, EXPERIENCE, SERVICES } = m;
-  const ARCHIVE = m.ARCHIVE.filter(a => !a.hidden);
-  const featured = PROJECTS.filter(p => p.featured).sort((a, b) => a.featured - b.featured);
-  const others = PROJECTS.filter(p => !p.featured);
+  const work = PROJECTS.filter(p => p.tier !== 'research');
+  const research = PROJECTS.filter(p => p.tier === 'research');
 
   const commands = [
     {
@@ -59,7 +58,7 @@ export function createCommands(m) {
     },
     {
       name: 'ls', summary: 'list a directory', usage: 'ls [-l] [-a] [path…]',
-      detail: ['-l shows status.', '-a shows hidden entries.'],
+      detail: ['-l shows what each entry is.', '-a shows hidden entries.'],
       run(args, ctx) {
         const { flags, rest } = parseFlags(args);
         const targets = rest.length ? rest : ['.'];
@@ -135,20 +134,22 @@ export function createCommands(m) {
       }
     },
     {
-      name: 'projects', aliases: ['work'], summary: 'every project, with status', usage: 'projects',
+      name: 'projects', aliases: ['work'], summary: 'every project', usage: 'projects',
       run(_, ctx) {
         const row = (p, cmd) => narrow(ctx)
-          ? [[{ text: p.title, cmd, tone: 'accent' }], [{ text: `  ${p.status} · ${p.domain}`, tone: 'dim' }]]
-          : [[{ text: pad(p.title, 24), cmd, tone: 'accent' }, { text: pad(p.status, 20), tone: 'dim' }, p.domain]];
-        for (const p of featured) row(p, `cd ~/work/${p.slug}`).forEach(l => ctx.print(...l));
+          ? [[{ text: p.title, cmd, tone: 'accent' }], [{ text: `  ${p.domain}`, tone: 'dim' }]]
+          : [[{ text: pad(p.title, 30), cmd, tone: 'accent' }, p.domain]];
+        for (const p of work) row(p, `cd ~/work/${p.slug}`).forEach(l => ctx.print(...l));
         ctx.print('');
-        for (const p of others) row(p, `cat ~/lab/${p.slug}.md`).forEach(l => ctx.print(...l));
+        for (const p of research) row(p, `cat ~/research/${p.slug}.md`).forEach(l => ctx.print(...l));
       }
     },
     {
-      name: 'research', summary: 'games, fiction and research', usage: 'research',
+      name: 'research', summary: 'advanced systems and research', usage: 'research',
       run(_, ctx) {
-        for (const a of ARCHIVE) ctx.print({ text: pad(a.title, 14), cmd: `cat ~/.research/${a.slug}.md`, tone: 'accent' }, { text: pad(a.status, 13), tone: 'dim' }, a.domain);
+        ctx.print({ text: pad(m.FOUNDATIONS.title, 48), cmd: 'cat ~/research/foundations.md', tone: 'accent' });
+        for (const p of research) ctx.print({ text: pad(p.title, 48), cmd: `cat ~/research/${p.slug}.md`, tone: 'accent' }, { text: p.domain, tone: 'dim' });
+        ctx.print({ text: pad('Engineering residency', 48), cmd: 'cat ~/research/residency.md', tone: 'accent' });
       }
     },
     {

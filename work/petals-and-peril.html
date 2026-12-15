@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Petals &amp; Peril: engineering case study · Yakir Yaacov</title>
+<meta name="description" content="Game systems engineering on Minecraft and Forge: procedural architecture, biome-aware placement, a single damage pipeline, a quest compiler and an offline renderer.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07080c">
+<link rel="canonical" href="https://ya1-oa.github.io/work/petals-and-peril.html">
+<meta property="og:title" content="Petals &amp; Peril: engineering case study · Yakir Yaacov">
+<meta property="og:description" content="Game systems engineering on Minecraft and Forge: procedural architecture, biome-aware placement, a single damage pipeline, a quest compiler and an offline renderer.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ya1-oa.github.io/work/petals-and-peril.html">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/meridian.css">
+</head>
+<body class="plain">
+<a class="skip" href="#main">Skip to content</a>
+<div class="field" aria-hidden="true"><pre class="field-l">                                                                       ||                                        |  .                          .  //    ... .
+                                                                       |                                         | .     .                   .   ||
+                                                        .              \|                                        ||              .        .      |            ./
+                                                    .                   \\                                        |                             ||    .    .  //
+                                       /------\\     .   .               \\                                       \|       ..           . .    ||             /
+                                    ////       \\           .             \\                                       \|     ..        .  ..      |   .      ...||
+                                   //           \\  .                      \\                      /--------\       \                    .    ||.       .   ||
+                                  //      ----   \|          ..             \                   ////        \\\     \|.  .  . .               |    .      . |
+                                 ||    ///-  \\\ .|                         \\                 //             \\\.   ||               .      ||            ||  .
+                                 |    //       |  |      /----\              \\               //    //-----\\   \\.   |   .          .       |   .    .    |  .
+                                 |    |         | |    ///    \\\\            \|             |/    //       \\\  \|.  |                     ||    ..       |
+                                 |    |        ||||   // ..    . \\            |             |    /           \   |   |          .          |     . .     ||
+                                 |    |       // /   // //---\\   \\           ||            |   ||    /-\    ||  |.  |        .            |        . .  |
+                                 ||    \\ . /// //  //.//  .  \\   |            ||           |   |     | |     |  |.  | .        . .     . ||  .     .    |
+                                  \\    \---/ ///  // /.       ||  ||            |           |   ||    \-/    ||  |.  |     .              |         .    |
+                                   \\\     .///   // //  .      |   |            ||          \\   \\        .//  /|  ||.  .     .         ||    .         |   ..
+                                     \-----//    // || .        |   |             \\          \\  .\\\   . ///  //  //. .                 |.              |
+                                          .      |  |          /|  ||              \\          \\\   \-----/  ///  //.                   .|        .      |
+                                     .        . ||  |\        //   /                \\\          \\\  .   . ///   //                     ||    ..  .      |
+                                          .      |   \\\   -///   //                  \\\\          --------/ . ///   ..                 |                |
+                                             ..  \\     ----    ///                      \\\\   .             ///                       || ..  .    ..    ||
+                                             .    \\\        ////                           \\\\\          ////   .         .   ...    //                  |
+                                                    \---------                                  \\--  .--///           ..             //  .                ||
+                                                                                                   \\-//  .                        ////  .                  \\
+                                                                                                 //----\\      .    .         ------      .   .              \\
+                                                                                               ///      \\\        ..     //---   ..  .  .                    \\
+                                                                                             ///          \\\ .    .   ////   .           .                    \
+                                                                                            //     ------   \\    .  .//    .  -          .
+                                                                                           |/    ///    \\\ .\|     .//  .//---------\\.
+                                                                                ..         |   //   ----  \\  |     |/  ///    .      \\\
+                                                                                ..         |   |  ///  \\\ \| |    || ///  /------\\    \\
+                                                                                           |  ||  |      || |.|    |  /  ///    .  \\    \\
+                                                                            .              |  ||  |   .  || | |.  .| || //   ---    \\    |
+                                                                       .                   ||  |  \\    // || |   || | ||   // -\\   ||   ||
+                                                                      .     .               \\ \\ .\\---/ // /|   | ||.|   ||.   |    |    |
+                                                                 .      . ..      .          \\  \\\    ///.//    | |  |   |\   //   ||   ||
+                                                                   .          . .          . .\\\  ------ ///    |. |  ||   \---/    /    |
+                                                            .  . .        .                 .   \\-------//      |  ||  \\         ///   //
+                                                                        .        .   .   .                    . /|   |   \\\    -///    //
+                                                           .  . .     .        .           . .                 // .  \\     -----     ///                   ----
+                                                                             .. .  .  .           ..   . . . .//      \\\           ///             /--------
+                                                                                  .    .             .    ..///         \\--    --///            ////
+                                                                .                  .   ..      .. .    ----//              ------              ///
+                                                      .      .         .         .    .  ...   ---------      . ..                           ///
+                                                         .     ..   .              .       ///--                                            //
+                                                         . .        .   .     . . .      ///..       .                                    ///
+                                                          .       ..  .                ///.   .                                          //
+                                                         . .         .    .  .     . ///                                                //
+                                                        .      ..   .       .      ///                                                  /
+                                                                  .       .   .  ///                . .  .                             ||
+                                                            .       .          ///  .          ..                                      |
+                                                         .          .         //       .    . .     .  .                              ||</pre><pre class="field-l field-i">                                                                                                                                    ||
+                                                                                                                                   ||
+                                                                                                                                   |
+                                                                                                                                  ||
+                                                                                                                                  |
+                                                                                                                                 ||
+                                                        /======\                                                                 |
+                                                      ///      \\\                                                              ||
+                                                     |/          \\\                                                            |
+\                                                    |             \\\                                                         ||
+\\\                                                 |/               \\                                                        |
+  \\\                                              ||                 \\                                                      ||
+    \\                                             /                   |                                                      |
+     \\\                                          //                   ||                                                    ||
+       \\                                        //                     |                                                    |
+        \\                                     ///                      |                                                   ||
+         \\                                   //                        |                                                  ||
+          \\                                 //                         |                                                  /
+           \                                //                          |                                                 //
+           ||                              ||                          |                                                 //
+            ||                             ||                         //                                               ///
+             |                              \                        //                                               //
+             |                              \\\                    ///                                              ///
+             ||                               \\\                ///                                               //
+              |                                 \\\==         =///                                                //
+              |                                     ===========                                                  ||
+              ||                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+               |                                                                                                 |
+              ||                                                                                                ||
+              |                                                                                                 |
+              |                                                                                                 |
+              |                                                                                                |
+             ||                                                                  /=====\\                     //
+             |                                                                ////      \\\\                ///
+            ||                                                              ///            \\\\\          ///
+            |                                                             ///                  ===========/
+           //                                                           ///
+          //                                                          ///
+        ///                                                          //
+       //                                                          ///
+    ////                                                         ///
+====/                                                           //
+                                                              ///
+                                                            ///
+                                                           //
+                                                         ///
+                                                        //                                                                                                   ///
+                                                      ///                                                                                                  ///</pre></div>
+<header class="bar"><a class="brand" href="/index.html">yakir yaacov</a><a class="bar-cv" href="/index.html">← back</a></header>
+<main id="main" class="article case-study">
+
+<p class="path">~/work/petals-and-peril/case-study</p>
+<p class="meta">Procedural generation and game systems</p>
+<h1>Petals &amp; Peril</h1>
+<p class="intro">Game systems engineering on Minecraft and Forge: procedural architecture, biome-aware placement, a single damage pipeline, a quest compiler and an offline renderer.</p>
+<dl class="cs-facts"><div><dt>Scripts</dt><dd>158 server scripts, about 47,000 lines</dd></div><div><dt>Tests</dt><dd>98 test files</dd></div><div><dt>Renders</dt><dd>179 generated views of real builds</dd></div><div><dt>Platform</dt><dd>Minecraft 1.20.1, Forge, KubeJS</dd></div></dl>
+<div class="cs-shots">
+<figure class="cs-shot">
+    <a href="/images/work/petals-and-peril/city.webp"><img src="/images/work/petals-and-peril/city.webp" width="1247" height="998" alt="Isometric render of a walled city generated from code" decoding="async"></a>
+    <figcaption><span class="cs-n">01</span> A walled city generated from the build kit.</figcaption>
+  </figure>
+<figure class="cs-shot">
+    <a href="/images/work/petals-and-peril/city-plan.webp"><img src="/images/work/petals-and-peril/city-plan.webp" width="790" height="977" alt="Steep overhead render of the same city showing its ring streets" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">02</span> The same city from above.</figcaption>
+  </figure>
+<figure class="cs-shot">
+    <a href="/images/work/petals-and-peril/village.webp"><img src="/images/work/petals-and-peril/village.webp" width="1204" height="722" alt="Isometric render of a farming village beside a river" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">03</span> A farming village in lowland.</figcaption>
+  </figure>
+<figure class="cs-shot">
+    <a href="/images/work/petals-and-peril/estate.webp"><img src="/images/work/petals-and-peril/estate.webp" width="1400" height="869" alt="Isometric render of a walled desert estate" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">04</span> A desert estate.</figcaption>
+  </figure>
+<figure class="cs-shot">
+    <a href="/images/work/petals-and-peril/sanctuary.webp"><img src="/images/work/petals-and-peril/sanctuary.webp" width="1110" height="818" alt="Isometric render of a stone sanctuary among blossom trees" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">05</span> A sanctuary.</figcaption>
+  </figure>
+<figure class="cs-shot">
+    <a href="/images/work/petals-and-peril/kit-proof.webp"><img src="/images/work/petals-and-peril/kit-proof.webp" width="1247" height="943" alt="Isometric render of a dark stone gatehouse built from kit pieces" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">06</span> A proof build for new kit pieces.</figcaption>
+  </figure>
+</div>
+<p class="cs-capture">Renders use Minecraft and third-party mod textures. Minecraft is a trademark of Mojang Studios; the pack builds on the SUPERIOR RPG modpack.</p>
+<div class="cs-body">
+
+<section><h2>Architecture as code</h2><p>Every location is produced by a generator that assembles it from a shared kit of building pieces: walls, towers, roofs, streets, interiors. Because nothing is a pasted schematic, a build can be changed in one place and regenerated everywhere, and a test can assert things a schematic never could, such as a sealed room having no way in and a door having a way out.</p></section>
+<section><h2>Placement that reads the land</h2><p>World generation does not know the game’s geography, so the atlas never assumes a biome. Each site asks for a ranked list of biomes near its planned point and stands in the real biome the search finds; nothing repaints the terrain, no build is left unbuilt, and roads are laid from where each site actually stands. The atlas is unit tested against fake worlds across several seeds.</p></section>
+<section><h2>One damage pipeline</h2><p>Many mods deal damage in many ways. Every hit resolves through one path: the base amount including the single critical roll, plus additive terms, times every multiplier, clamped, then armour. Follow-up damage such as chains, splashes, bleeds and elemental reactions goes through one engine function that cannot trigger itself, and one shared test decides what counts as an enemy.</p></section>
+<section><h2>Tools that see the build</h2><p>An offline renderer exports a site’s real plan and draws it as isometric, top-down, silhouette and street-level views without starting the game, and an audit mode reports how every block would be drawn across all sites. Quests compile from source files into the game’s format with permanent keys, and a boot check loads the whole pack in a throwaway world before any deploy.</p></section>
+<section><h2>Rules written by bugs</h2><p>The project keeps binding engineering rules, each written after a real failure. Zero is a value: a door at x = 0 was once removed by a truthiness check. Commands can fail silently, so every command stays under its limit and is verified. Never read terrain from an unloaded chunk: it reports a false height, and everything built on it follows.</p></section>
+
+<p class="cs-measured">Private repository at commit c1c00311, read on December 14, 2026.</p>
+<p class="links"><a href="/index.html#petals-and-peril">← Petals &amp; Peril on the homepage</a><a href="/work/bluewayve.html">next: BlueWayve →</a></p>
+</div>
+</main>
+
+</body>
+</html>
