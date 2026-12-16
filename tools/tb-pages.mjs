@@ -83,7 +83,6 @@ function page(id) {
 <meta property="og:type" content="website">
 <meta property="og:image" content="${ORIGIN}/3blak/og.png">
 <link rel="icon" href="/3blak/insignia.svg" type="image/svg+xml">
-<script>try{if(matchMedia('(pointer: coarse)').matches||innerWidth<820)location.replace('/3blak/flat/${id}.html'+location.hash)}catch(e){}</script>
 <script>try{var r=JSON.parse(sessionStorage.getItem('tb-ride')||'null');if(r&&Date.now()-r.at<15000&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('tb-arriving')}catch(e){}</script>
 ${FONTS.map(f => `<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="modulepreload" href="/js/tb/app.mjs">
@@ -119,17 +118,15 @@ ${textVersion(id)}
 `;
 }
 
-// The places built as walkable 3D sets. Everything else, and every place on a phone, is a flat
-// page: the scene up top and the sections below it (tools/tb-flat.mjs).
-export const WALK = ['renaissance', 'studio', 'audrey', 'lucid', 'wilted'];
+// The places built as walkable 3D sets. Everything else is a flat page: the scene up top and
+// the sections below it (tools/tb-flat.mjs), until its set is built.
+export const WALK = ['central', 'renaissance', 'studio', 'audrey', 'lucid', 'wilted'];
 export function tbPages() {
   const out = new Map();
   for (const [path, html] of flatPages()) {
     const id = path === '3blak/index.html' ? 'central' : path.replace(/^3blak\/|\.html$/g, '');
-    if (WALK.includes(id)) {
-      out.set(`3blak/flat/${id}.html`, html.replace(`<link rel="canonical" href="${ORIGIN}/3blak/${id}.html">`, `<link rel="canonical" href="${ORIGIN}/3blak/${id}.html"><meta name="robots" content="noindex">`));
-      out.set(path, page(id));
-    } else if (path.endsWith('.html')) out.set(path, html);
+    if (WALK.includes(id)) out.set(path, page(id));
+    else if (path.endsWith('.html')) out.set(path, html);
   }
   out.set('3blak/insignia.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW.w} ${VIEW.h}"><style>path{fill:#050505}@media (prefers-color-scheme:dark){path{fill:#ffb000}}</style><path fill-rule="evenodd" d="${CORE}"/><path fill-rule="evenodd" d="${FRAME}"/></svg>\n`);
   return out;

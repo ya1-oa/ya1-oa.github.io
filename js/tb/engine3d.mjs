@@ -246,7 +246,7 @@ export class Engine {
     // people as billboards facing the camera
     this.P = (W.people || []).map(q => { const nx = cx - q.x, nz = cz - q.z, l = Math.hypot(nx, nz) || 1; return { ...q, nx: nx / l, nz: nz / l }; });
     const { cols, rows, C, Z, I } = this;
-    const aspect = (cols * this.cw) / (rows * this.ch), tf = Math.max(Math.tan(this.fov / 2), Math.tan(0.74) / aspect) / this.zoom;
+    const aspect = (cols * this.cw) / (rows * this.ch), tf = Math.max(Math.tan(this.fov / 2), Math.tan(aspect < 1 ? 0.5 : 0.74) / aspect) / this.zoom;
     const H = { t: 0, i: 0, axis: 0, p: -1 }, out = [0, 0, 0, 0, 0, 0, 0];
     this.low = this.scale > 1.15 || this.vw < 600;
     if (!this.hue || this.hue.length !== cols * rows) { this.hue = new Float32Array(cols * rows); this.flat = new Uint8Array(cols * rows); this.U = new Float32Array(cols * rows); this.V = new Float32Array(cols * rows); }
@@ -364,7 +364,7 @@ export class Engine {
     const s = Math.sin(c.yaw), co = Math.cos(c.yaw);
     const zf = dx * s + dz * co, xr = dx * co - dz * s;
     if (zf < 0.3) return null;
-    const aspect = (this.cols * this.cw) / (this.rows * this.ch), tf = Math.max(Math.tan(this.fov / 2), Math.tan(0.74) / aspect) / this.zoom;
+    const aspect = (this.cols * this.cw) / (this.rows * this.ch), tf = Math.max(Math.tan(this.fov / 2), Math.tan(aspect < 1 ? 0.5 : 0.74) / aspect) / this.zoom;
     const sx = xr / zf / (tf * aspect), sy = (dy - zf * Math.sin(c.pitch)) / zf / tf;
     return { x: (sx + 1) / 2 * this.cols * this.cw, y: (1 - sy) / 2 * this.rows * this.ch, d: zf };
   }

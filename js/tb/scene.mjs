@@ -199,6 +199,17 @@ export class Scene {
       s.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)${flip ? ' translateX(-100%)' : ''}`;
       s.classList.toggle('off', sx < -40 || sx > vw + 40 || this.shift !== 0);
     }
+    // labels that would land on top of each other: the later one keeps its dot, drops its words
+    const shown = [];
+    for (const s of this.spots) {
+      if (s.classList.contains('off')) { s.classList.remove('quiet'); continue; }
+      s._w ??= (s.querySelector('span')?.offsetWidth ?? 80) + 26;
+      const sx = (+s.dataset.x) * this.cw + this.ox, sy = (+s.dataset.y) * this.ch + this.oy, flip = s.classList.contains('flip');
+      const b = [flip ? sx - s._w : sx - 12, sy - 18, flip ? sx + 12 : sx + s._w, sy + 18];
+      const hit = shown.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) || b[0] < 4 || b[2] > vw - 4;
+      s.classList.toggle('quiet', hit);
+      if (!hit) shown.push(b);
+    }
     this.host.style.setProperty('--sc-p', this.maxPan ? (this.pan / this.maxPan).toFixed(3) : '0.5');
   }
 

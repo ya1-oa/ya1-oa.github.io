@@ -100,8 +100,11 @@ async function boot() {
   else if (here) setTimeout(() => chime(lineOf(here).n), 300);
   document.documentElement.classList.add('tb-arrived');
 }
+// Every ride in the network is the 3D car (js/tb/ride3d.mjs).
 function depart(href, name, color) {
-  leave(href, { scene: scene && sceneHost.getBoundingClientRect().bottom > innerHeight * 0.5 ? scene : null, name, color: color || colorOf(here), sound });
+  const u = new URL(href, location.href), to = u.pathname === '/3blak/' ? 'central' : u.pathname.replace(/^\/3blak\/|\.html$/g, '');
+  if (!u.pathname.startsWith('/3blak/') || to.startsWith('x/')) { leave(href, { scene: scene && sceneHost.getBoundingClientRect().bottom > innerHeight * 0.5 ? scene : null, name, color: color || colorOf(here), sound }); return; }
+  import('./ride3d.mjs').then(m => m.ride3d(href, { to, name, color: color || colorOf(here) })).catch(() => { location.href = href; });
 }
 document.addEventListener('click', e => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
