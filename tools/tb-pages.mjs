@@ -3,6 +3,7 @@
 // that place. Each page also carries a text version of the place, for screen readers,
 // search engines and anyone without JavaScript, behind the TEXT switch.
 
+import { ver } from './ver.mjs';
 import { TB, LINES, STATIONS, VENUES, ARCHIVE, TRANSMISSIONS, SUBLEVEL_KEY, CALLS, SIGNAL, RESOURCES, CONTACT } from '../data/tripleblack.mjs';
 import { PLACES, OBJECTS, THESES, ESSAYS } from '../data/tb-world.mjs';
 import { flatPages } from './tb-flat.mjs';
@@ -86,7 +87,7 @@ function page(id) {
 <script>try{var r=JSON.parse(sessionStorage.getItem('tb-ride')||'null');if(r&&Date.now()-r.at<15000&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('tb-arriving')}catch(e){}</script>
 ${FONTS.map(f => `<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="modulepreload" href="/js/tb/app.mjs">
-<link rel="stylesheet" href="/assets/tb.css">
+<link rel="stylesheet" href="${ver('/assets/tb.css')}">
 </head>
 <body class="tbc" data-place="${id}">
 <canvas class="tb-transit" aria-hidden="true"></canvas>
@@ -112,7 +113,7 @@ ${FONTS.map(f => `<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" 
   <footer class="con-pa" aria-hidden="true"><span>TBT</span><b data-pa></b></footer>
 </main>
 ${textVersion(id)}
-<script type="module" src="/js/tb/app.mjs"></script>
+<script type="module" src="${ver('/js/tb/app.mjs')}"></script>
 </body>
 </html>
 `;

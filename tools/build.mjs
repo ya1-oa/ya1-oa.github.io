@@ -10,6 +10,7 @@
 // Each project with a case study gets its own page under work/. The terminal and the field
 // are optional layers on top. Old URLs are kept as small redirect pages.
 
+import { ver } from './ver.mjs';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -73,7 +74,7 @@ function head({ path, title, description }) {
 <meta property="og:url" content="${esc(canonical)}">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/meridian.css">
+<link rel="stylesheet" href="${ver('/assets/meridian.css')}">
 </head>`;
 }
 
@@ -361,7 +362,7 @@ ${scene === 'psx' ? '<div class="psx-labels" id="psx-labels" aria-hidden="true">
   <div class="stage-bar"><p id="stage-title"></p><button type="button" id="stage-close" class="dock-btn">close · esc</button></div>
   <div class="stage-body" id="stage-body"></div>
 </div>
-<script type="module" src="/js/journey.mjs"></script>
+<script type="module" src="${ver('/js/journey.mjs')}"></script>
 </body>
 </html>
 `;
@@ -438,7 +439,7 @@ ${fieldBackdrop()}
 <main id="main" class="${mainClass}">
 ${html}
 </main>
-${scripts.map(s => `<script type="module" src="/${s}"></script>`).join('\n')}
+${scripts.map(s => `<script type="module" src="${ver('/' + s)}"></script>`).join('\n')}
 </body>
 </html>
 `;
