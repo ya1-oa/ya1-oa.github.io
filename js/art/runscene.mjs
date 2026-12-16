@@ -16,7 +16,20 @@
 
 import { createPSX, perspective, lookAt, mul, model, project, flatMesh, OCTA, CUBE } from './psx.mjs';
 
-export const STOPS = ['top', 'contract', 'dispatch', 'quill', 'axiom', 'weaver', 'verify', 'review', 'checkpoint', 'skills', 'skillvm', 'models', 'dch', 'decisions'];
+// The page's order. Each part of Syntara is explained just before the run first uses it: the
+// shape and the kernel first, skills before Quill compiles them, the model gateway before the
+// first model call. The scene keeps two clocks from one scroll position:
+//   run time  where the run is (1 contract … 8 checkpoint); explainer stops hold it still
+//   page time which stop the camera is at, for the camera path and the chapter stations
+export const STOPS = ['top', 'shape', 'confluence', 'contract', 'dispatch', 'skills', 'skillvm', 'quill', 'models', 'axiom', 'weaver', 'verify', 'review', 'checkpoint', 'dch', 'decisions'];
+const RUN_AT = { top: 0, shape: 0, confluence: 0.5, contract: 1, dispatch: 2, skills: 2, skillvm: 2, quill: 3, models: 3, axiom: 4, weaver: 5, verify: 6, review: 7, checkpoint: 8, dch: 8, decisions: 8 };
+const stopAt = id => STOPS.indexOf(id);
+
+/** Run time at page time p (pure): interpolated between the stops either side. */
+export function runAt(p) {
+  const n = STOPS.length - 1, c = Math.max(0, Math.min(n, p)), i = Math.min(n - 1, Math.floor(c)), f = c - i;
+  return RUN_AT[STOPS[i]] + (RUN_AT[STOPS[i + 1]] - RUN_AT[STOPS[i]]) * f;
+}
 const AT = { quill: 3, axiom: 4, weaver: 5, verify: 6, mend: 6, review: 7, checkpoint: 8 };
 
 // Verity is one faculty that ran twice in this run, so verify and review share one station.
@@ -63,16 +76,20 @@ function camAt(t, wide = true) {
   const focus = (p, off = [-2.5, 1.4, 9.5]) => k(add(p, off), add(p, [wide ? 1.2 : 0, 0, 0]));
   const aim = (p, d) => wide ? add(p, d) : p;
   const S = STATIONS;
-  const keys = [
-    k([-4, 5, 36], [2, 0, 0]),                                // top
-    focus(CONTRACT, [-2, 1.2, 8.5]),                          // contract
-    k([1, 7.4, 19], [1, 5.6, 0]),                             // dispatch: the topology arc
-    focus(LAYOUT.quill), focus(LAYOUT.axiom), focus(LAYOUT.weaver),
-    focus(VERITY), focus(VERITY, [1.5, 3.4, 8.5]),            // verify, then review from above
-    focus(LAYOUT.checkpoint),
-    k(add(S.skills, [-6, 2, 15]), aim(S.skills, [0.8, 0, 0])), k(add(S.skillvm, [-7, 3, 12]), add(S.skillvm, [0, 1, 0])),
-    k(add(S.models, [-6, 2, 14]), S.models), k(add(S.dch, wide ? [-6, 3, 11] : [-3, 3, 13]), aim(S.dch, [-2, 0, 0])), k(add(S.decisions, wide ? [-8, 4, 19] : [-2, 4, 19]), aim(S.decisions, [-1.6, 0.6, 0]).map((v, i) => i === 2 && !wide ? v - 1.5 : v))
-  ];
+  const KEY = {
+    top: k([-4, 5, 36], [2, 0, 0]),
+    shape: k([-1, 10, 46], [0, 1.5, 0]),                       // the whole map, from far out
+    confluence: k([-13, 6.5, 19], [-7, 4.2, 0]),               // the kernel: contract and topologies
+    contract: focus(CONTRACT, [-2, 1.2, 8.5]),
+    dispatch: k([1, 7.4, 19], [1, 5.6, 0]),                    // the topology arc
+    quill: focus(LAYOUT.quill), axiom: focus(LAYOUT.axiom), weaver: focus(LAYOUT.weaver),
+    verify: focus(VERITY), review: focus(VERITY, [1.5, 3.4, 8.5]),   // verify, then review from above
+    checkpoint: focus(LAYOUT.checkpoint),
+    skills: k(add(S.skills, [-6, 2, 15]), aim(S.skills, [0.8, 0, 0])), skillvm: k(add(S.skillvm, [-7, 3, 12]), add(S.skillvm, [0, 1, 0])),
+    models: k(add(S.models, [-6, 2, 14]), S.models), dch: k(add(S.dch, wide ? [-6, 3, 11] : [-3, 3, 13]), aim(S.dch, [-2, 0, 0])),
+    decisions: k(add(S.decisions, wide ? [-8, 4, 19] : [-2, 4, 19]), aim(S.decisions, [-1.6, 0.6, 0]).map((v, i) => i === 2 && !wide ? v - 1.5 : v))
+  };
+  const keys = STOPS.map(id => KEY[id]);
   const n = keys.length - 1, c = Math.max(0, Math.min(n, t)), i = Math.min(n - 1, Math.floor(c)), f = c - i, s = f * f * (3 - 2 * f);
   const lerp = (a, b) => a.map((v, j) => v + (b[j] - v) * s);
   return { eye: lerp(keys[i].eye, keys[i + 1].eye), target: lerp(keys[i].target, keys[i + 1].target) };
@@ -179,10 +196,10 @@ export function mountRun(canvas, { t: getT, labels, hud, reducedMotion = false, 
     const target = getT();
     if (reducedMotion) smooth = target; else { time += dt; smooth += (target - smooth) * Math.min(1, dt * 3); }
     look.x += (look.tx - look.x) * 0.06; look.y += (look.ty - look.y) * 0.06;
-    const t = smooth, T = reducedMotion ? 0 : time;
+    const p = smooth, t = runAt(p), T = reducedMotion ? 0 : time;   // page time, run time
     const W = canvas.clientWidth, H = canvas.clientHeight, aspect = W / H, narrow = aspect < 0.9;
     const wide = !narrow && W > 900;
-    const cam = camAt(t, wide);
+    const cam = camAt(p, wide);
     const eye = [cam.eye[0] + look.x * 0.8 + (narrow ? 2 : 0), cam.eye[1] - look.y * 0.5, cam.eye[2] + (narrow ? 10 : 0)];
     const view = lookAt(eye, cam.target);
     const proj = perspective(narrow ? 1.1 : 0.85, aspect, 0.1, 1200);
@@ -199,7 +216,7 @@ export function mountRun(canvas, { t: getT, labels, hud, reducedMotion = false, 
     const show = (key, text, cls, pos, on) => tag(key, text, cls, pos, on, vp, W, H);
     const st = id => nodeState(id, t);
     const lit = (id, c) => st(id) === 'planned' ? dim(P.grey, 0.7) : st(id) === 'skipped' ? dim(P.grey, 0.5) : c;
-    const runOn = t < 9.6;                                          // the run's labels give way to the chapters
+    const runOn = !(STOPS[Math.round(p)] in STATIONS);              // the run's labels give way to the chapters
 
     // Contract: the request, compiled before any model is called.
     const ct = [CONTRACT[0], CONTRACT[1] + Math.sin(T * 1.2) * 0.05, CONTRACT[2]];
@@ -320,8 +337,8 @@ export function mountRun(canvas, { t: getT, labels, hud, reducedMotion = false, 
 
     // Skills: the library by source. Syntara's own 15 at the centre, each repository around it.
     {
-      const on = cloud && near(t, 9, 0.7);
-      if (cloud && t > 8.4) psx.drawPoints(cloud);
+      const on = cloud && near(p, stopAt('skills'), 0.7);
+      if (cloud && p > stopAt('skills') - 0.6) psx.drawPoints(cloud);
       if (groups.length) {
         show('sk-builtin', `${sources.builtin.length} built-in`, 'lbl-small lbl-done', [groups[0].centre[0] - 0.6, groups[0].centre[1] + 1.1, groups[0].centre[2]], on);
         show('sk-imported', `${total - sources.builtin.length} imported from ${sources.upstream.length} repositories`, 'lbl-small', [sk[0] - 4.5, sk[1] - 4.2, sk[2]], on);
@@ -330,15 +347,15 @@ export function mountRun(canvas, { t: getT, labels, hud, reducedMotion = false, 
       }
       if (cloud && activatedIndex >= 0) {
         const a = Array.from(cp.subarray(activatedIndex * 3, activatedIndex * 3 + 3));
-        if (t > 8.4) psx.draw(cube(P.amber), { modelM: model(a, 0.09, T, 0.5), emit: 1 });
+        if (p > stopAt('skills') - 0.6) psx.draw(cube(P.amber), { modelM: model(a, 0.09, T, 0.5), emit: 1 });
         show('sk-activated', `${run.skills.activated} (used in this run)`, 'lbl-small lbl-done', [a[0] + 0.2, a[1] - 0.5, a[2]], on);
       }
     }
 
     // SkillVM: skills paged like memory. L3 archive at the bottom, L0 residency at the top.
     {
-      const v = STATIONS.skillvm, on = near(t, 10, 0.7);
-      if (t > 9.3) {
+      const v = STATIONS.skillvm, on = near(p, stopAt('skillvm'), 0.7);
+      if (p > stopAt('skillvm') - 0.7) {
         for (let i = 0; i < 4; i++) {
           const c = [P.grey, P.cyan, P.violet, P.green][i];
           psx.draw(plate(dim(c, 0.5)), { modelM: model([v[0], v[1] - 1.5 + i * 1.3, v[2]], 1, 0.15, 0), alpha: 0.35, emit: 0.3 });
@@ -350,13 +367,13 @@ export function mountRun(canvas, { t: getT, labels, hud, reducedMotion = false, 
       }
       for (let i = 0; i < 4; i++) show(`vm-${i}`, vmRows[i] ?? `L${3 - i}`, 'lbl-small', [v[0] - 3.4, v[1] - 1.25 + i * 1.3, v[2] + 2.2], on);
       const fault = ((T * 0.25) % 1) < 0.5;
-      if (t > 9.3) psx.draw(cube(fault ? P.red : P.green), { modelM: model([v[0] + 2.6, v[1] + 2.4, v[2]], 0.18, T, 0.4), emit: 0.8 });
+      if (p > stopAt('skillvm') - 0.7) psx.draw(cube(fault ? P.red : P.green), { modelM: model([v[0] + 2.6, v[1] + 2.4, v[2]], 0.18, T, 0.4), emit: 0.8 });
       show('vm-fault', fault ? 'SkillFault: page not resident' : 'resolved: page loaded', fault ? 'lbl-small lbl-running' : 'lbl-small lbl-done', [v[0] + 2.8, v[1] + 2.9, v[2]], on);
     }
 
     // Model gateway: one adapter interface, every provider kind. This run used the test provider.
     if (providers) {
-      const m = STATIONS.models, on = near(t, 11, 0.7), drawn = t > 10.3;
+      const m = STATIONS.models, on = near(p, stopAt('models'), 0.7), drawn = p > stopAt('models') - 0.7;
       if (drawn) psx.draw(cube(P.white), { modelM: model(m, 0.55, T * 0.3, 0.4), emit: 0.5 });
       show('gw', 'one adapter interface', 'lbl lbl-done', [m[0] - 1, m[1] + 0.9, m[2]], on);
       const all = [...providers.cloud.map(n => [n, 'cloud']), ...providers.local.map(n => [n, 'local']), [providers.custom, 'custom'], [providers.test, 'test']];
@@ -379,7 +396,7 @@ export function mountRun(canvas, { t: getT, labels, hud, reducedMotion = false, 
     // forge-dch: implemented is not verified. A requirement turns green only after a passing run,
     // and goes stale when its linked files change.
     {
-      const d = STATIONS.dch, on = near(t, 12, 0.7), drawn = t > 11.3;
+      const d = STATIONS.dch, on = near(p, stopAt('dch'), 0.7), drawn = p > stopAt('dch') - 0.7;
       const states = [['implemented', P.violet], ['verified', P.green], ['stale', dim(P.grey, 0.8)], ['re-verified', P.green]];
       states.forEach(([name, c], i) => {
         const p = [d[0] - 3.6 + i * 2.4, d[1], d[2]];
@@ -400,18 +417,18 @@ export function mountRun(canvas, { t: getT, labels, hud, reducedMotion = false, 
 
     // Decisions: six standing decisions.
     {
-      const dc = STATIONS.decisions, on = near(t, 13, 0.8);
+      const dc = STATIONS.decisions, on = near(p, stopAt('decisions'), 0.8);
       adrs.forEach((name, i) => {
         const a = Math.PI * (0.2 + 0.6 * i / Math.max(1, adrs.length - 1));
         const p = [dc[0] - Math.cos(a) * 6.5, dc[1], dc[2] - Math.sin(a) * 3.5];
-        if (t > 12.3) psx.draw(pillar(i % 2 ? dim(P.cyan, 0.7) : dim(P.violet, 0.8)), { modelM: model(p, 1, 0.2, 0), emit: 0.25 });
+        if (p > stopAt('decisions') - 0.7) psx.draw(pillar(i % 2 ? dim(P.cyan, 0.7) : dim(P.violet, 0.8)), { modelM: model(p, 1, 0.2, 0), emit: 0.25 });
         show(`adr-${i}`, name, 'lbl-small lbl-adr', [p[0] - 0.8, p[1] + 2.6 + (i % 3) * 0.55, p[2]], on);
       });
     }
 
     psx.draw(L, { mode: 'lines', emit: 1 });
     psx.end(T);
-    hud?.(totalsAt(t), t);
+    hud?.(totalsAt(t), p);
   }
 
   function loop(now) {

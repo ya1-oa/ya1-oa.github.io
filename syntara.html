@@ -126,7 +126,7 @@
   
   <a class="bar-cv" href="/Yakir-Yaacov-Resume.pdf">résumé.pdf</a>
 </header>
-<nav class="route" aria-label="Sections"><ol><li><a href="#syn-top" data-stop="syn-top"><span class="r-n">00</span> syntara</a></li><li><a href="#run-contract" data-stop="run-contract"><span class="r-n">01</span> contract</a></li><li><a href="#run-dispatch" data-stop="run-dispatch"><span class="r-n">02</span> dispatch</a></li><li><a href="#run-quill" data-stop="run-quill"><span class="r-n">03</span> quill</a></li><li><a href="#run-axiom" data-stop="run-axiom"><span class="r-n">04</span> axiom</a></li><li><a href="#run-weaver" data-stop="run-weaver"><span class="r-n">05</span> weaver</a></li><li><a href="#run-verify" data-stop="run-verify"><span class="r-n">06</span> verify</a></li><li><a href="#run-review" data-stop="run-review"><span class="r-n">07</span> review</a></li><li><a href="#run-checkpoint" data-stop="run-checkpoint"><span class="r-n">08</span> checkpoint</a></li><li><a href="#syn-skills" data-stop="syn-skills"><span class="r-n">09</span> skills</a></li><li><a href="#syn-skillvm" data-stop="syn-skillvm"><span class="r-n">10</span> skillvm</a></li><li><a href="#syn-models" data-stop="syn-models"><span class="r-n">11</span> models</a></li><li><a href="#syn-dch" data-stop="syn-dch"><span class="r-n">12</span> dch</a></li><li><a href="#syn-decisions" data-stop="syn-decisions"><span class="r-n">13</span> decisions</a></li></ol></nav>
+<nav class="route" aria-label="Sections"><ol><li><a href="#syn-top" data-stop="syn-top"><span class="r-n">00</span> syntara</a></li><li><a href="#syn-shape" data-stop="syn-shape"><span class="r-n">01</span> shape</a></li><li><a href="#syn-confluence" data-stop="syn-confluence"><span class="r-n">02</span> confluence</a></li><li><a href="#run-contract" data-stop="run-contract"><span class="r-n">03</span> contract</a></li><li><a href="#run-dispatch" data-stop="run-dispatch"><span class="r-n">04</span> dispatch</a></li><li><a href="#syn-skills" data-stop="syn-skills"><span class="r-n">05</span> skills</a></li><li><a href="#syn-skillvm" data-stop="syn-skillvm"><span class="r-n">06</span> skillvm</a></li><li><a href="#run-quill" data-stop="run-quill"><span class="r-n">07</span> quill</a></li><li><a href="#syn-models" data-stop="syn-models"><span class="r-n">08</span> models</a></li><li><a href="#run-axiom" data-stop="run-axiom"><span class="r-n">09</span> axiom</a></li><li><a href="#run-weaver" data-stop="run-weaver"><span class="r-n">10</span> weaver</a></li><li><a href="#run-verify" data-stop="run-verify"><span class="r-n">11</span> verify</a></li><li><a href="#run-review" data-stop="run-review"><span class="r-n">12</span> review</a></li><li><a href="#run-checkpoint" data-stop="run-checkpoint"><span class="r-n">13</span> checkpoint</a></li><li><a href="#syn-dch" data-stop="syn-dch"><span class="r-n">14</span> dch</a></li><li><a href="#syn-decisions" data-stop="syn-decisions"><span class="r-n">15</span> decisions</a></li></ol></nav>
 <div class="psx-labels" id="psx-labels" aria-hidden="true"></div><p class="hud" id="hud" aria-hidden="true"></p>
 <div class="crt" aria-hidden="true"></div>
 <main id="main">
@@ -138,9 +138,36 @@
   <dl class="facts"><div><dt>runtime</dt><dd>One Node 24 process, TypeScript by type stripping</dd></div><div><dt>dependencies</dt><dd>0 at runtime</dd></div><div><dt>storage</dt><dd>SQLite (WAL) + a Git repository per project</dd></div><div><dt>skills</dt><dd>15 built-in · 553 imported from 15 repositories</dd></div></dl>
   <p class="replay-tag">▸ replay · run 8a737927 · Corner Bakery site · test model (forge-test-script)</p>
   <p class="actions"><a class="btn" href="/index.html#syntara">← back</a><button type="button" class="btn cmd-btn" data-cmd="cat ~/work/syntara/architecture/run-8a737927.log">cat run log</button></p>
-  <p class="hint">Scroll to step through the run. Every number below is from Syntara’s own log of it.</p>
+  <p class="hint">Scroll to step through the run. Each part of Syntara is explained just before the run first uses it, and every number is from Syntara’s own log.</p>
 </section>
-<section class="stop run-stop" id="run-contract" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="1" aria-labelledby="run-contract-h">
+<section class="stop run-stop arch-stop" id="syn-shape" data-path="~/work/syntara/architecture/shape.md" data-chapter="1" aria-labelledby="syn-shape-h">
+  <div class="tty">
+    <p class="tty-bar"><p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/shape.md" title="cat ~/work/syntara/architecture/shape.md">~/work/syntara/architecture/shape.md</button></p></p>
+    <h2 id="syn-shape-h">One process</h2>
+    <p>The platform API and UI run on :3000. Every running app gets its own port in :4100–4119 and local hosting runs on :3100, so generated JavaScript never shares an origin with platform sessions.</p>
+    <figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: One process"><pre aria-hidden="true">browser ──HTTP/SSE──▶ :3000  platform API + UI
+                        ├─ auth · workspaces · projects
+                        ├─ model gateway ──────▶ provider APIs
+                        ├─ task engine ─ skills · context · agent loop · verify · policy
+                        ├─ Confluence kernel ─ contract · topology · execution graph
+                        ├─ runtime supervisor ─▶ :4100–4119
+                        └─ deploy service ─────▶ :3100
+data/  forge.db (SQLite, WAL) · projects/&lt;id&gt;/repo (git) · deployments/</pre></div></figure>
+    
+  </div>
+</section>
+<section class="stop run-stop arch-stop" id="syn-confluence" data-path="~/work/syntara/architecture/confluence.md" data-chapter="2" aria-labelledby="syn-confluence-h">
+  <div class="tty">
+    <p class="tty-bar"><p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/confluence.md" title="cat ~/work/syntara/architecture/confluence.md">~/work/syntara/architecture/confluence.md</button></p></p>
+    <h2 id="syn-confluence-h">Confluence</h2>
+    <p>The dispatch kernel. Trusted, deterministic code compiles intent into a versioned TaskContract, picks the simplest sufficient topology from eight, then builds and validates an execution graph whose nodes move through compare-and-swap state transitions, so a crash leaves an honest record.</p>
+    <p>Ten faculties are versioned, model-independent kinds of reasoning with strict signatures: tools, permissions and write scope are declared, never self-granted. Five run in every model task: Quill, Axiom, Weaver, Verity and Mend.</p>
+    <p>Two read-only specialists analyse the same contract in separate contexts. Reconciliation is deterministic: the contract outranks every specialist, mandatory beats optional, and two conflicting mandatory positions block until a person decides.</p>
+    
+    
+  </div>
+</section>
+<section class="stop run-stop" id="run-contract" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="3" aria-labelledby="run-contract-h">
   <div class="tty">
     <p class="tty-bar"><span>run 8a737927</span><span>01/08</span></p>
     <h2 id="run-contract-h">Contract</h2>
@@ -149,7 +176,7 @@
     <p class="note">Confluence compiles the request into a versioned TaskContract before any model is called.</p>
   </div>
 </section>
-<section class="stop run-stop" id="run-dispatch" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="2" aria-labelledby="run-dispatch-h">
+<section class="stop run-stop" id="run-dispatch" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="4" aria-labelledby="run-dispatch-h">
   <div class="tty">
     <p class="tty-bar"><span>run 8a737927</span><span>02/08</span></p>
     <h2 id="run-dispatch-h">Dispatch</h2>
@@ -158,61 +185,7 @@
     <p class="note">Eight topologies are checked for eligibility and ranked by an explicit rule table. Two compose this run.</p>
   </div>
 </section>
-<section class="stop run-stop" id="run-quill" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="3" aria-labelledby="run-quill-h">
-  <div class="tty">
-    <p class="tty-bar"><span>run 8a737927</span><span>03/08</span></p>
-    <h2 id="run-quill-h">Quill</h2>
-    <ol class="log"><li><time>—</time><code>graph</code><span>Quill succeeded</span></li></ol>
-    
-    <p class="note">Knowledge: locate and compile the skills and project files the task needs. No model call.</p>
-  </div>
-</section>
-<section class="stop run-stop" id="run-axiom" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="4" aria-labelledby="run-axiom-h">
-  <div class="tty">
-    <p class="tty-bar"><span>run 8a737927</span><span>04/08</span></p>
-    <h2 id="run-axiom-h">Axiom</h2>
-    <ol class="log"><li><time>—</time><code>graph</code><span>Axiom succeeded · 1 call</span></li></ol>
-    
-    <p class="note">Structure: what must change, in which files, in what order.</p>
-  </div>
-</section>
-<section class="stop run-stop" id="run-weaver" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="5" aria-labelledby="run-weaver-h">
-  <div class="tty">
-    <p class="tty-bar"><span>run 8a737927</span><span>05/08</span></p>
-    <h2 id="run-weaver-h">Weaver</h2>
-    <ol class="log"><li><time>—</time><code>graph</code><span>Weaver succeeded · 4 calls</span></li></ol>
-    
-    <p class="note">The only writer. It turns the plan into a scoped patch through policy-filtered tools.</p>
-  </div>
-</section>
-<section class="stop run-stop" id="run-verify" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="6" aria-labelledby="run-verify-h">
-  <div class="tty">
-    <p class="tty-bar"><span>run 8a737927</span><span>06/08</span></p>
-    <h2 id="run-verify-h">Verity, pass 1: verify</h2>
-    <ol class="log"><li><time>03:01:45 PM</time><code>verification.completed</code><span>Verification passed (6 passed, 0 failed, 0 skipped, 1 unsupported, 5 not applicable)</span></li><li><time>03:01:45 PM</time><code>obligation.updated</code><span>Obligations updated: 4 satisfied</span></li><li><time>03:01:45 PM</time><code>decision.recorded</code><span>Policy decision: complete — All executed checks passed</span></li><li><time>03:01:45 PM</time><code>node.transition</code><span>Verity / verify / 8a73 — verify succeeded</span></li><li><time>03:01:45 PM</time><code>node.transition</code><span>Mend — repair skipped</span></li></ol>
-    
-    <p class="note">Verity is the evidence faculty. Its first pass runs real checks, not a model’s opinion. Nothing failed, so Mend, the repair branch, never ran.</p>
-  </div>
-</section>
-<section class="stop run-stop" id="run-review" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="7" aria-labelledby="run-review-h">
-  <div class="tty">
-    <p class="tty-bar"><span>run 8a737927</span><span>07/08</span></p>
-    <h2 id="run-review-h">Verity, pass 2: review</h2>
-    <ol class="log"><li><time>03:01:45 PM</time><code>skill.considered</code><span>158 skills considered for review</span></li><li><time>03:01:45 PM</time><code>skill.activated</code><span>1 skill activated for review: independent-implementation-review (130 of 4,000 tokens)</span></li><li><time>03:01:45 PM</time><code>obligation.updated</code><span>1 obligation recorded from review’s skills (7 blocking of 15)</span></li><li><time>03:01:45 PM</time><code>skill.mode</code><span>Execution modes for review: independent-implementation-review native full</span></li><li><time>03:01:45 PM</time><code>page.loaded</code><span>1 page resident (+173 tokens)</span></li><li><time>03:01:45 PM</time><code>model.request</code><span>review request to test / forge-test-script: 609 in, 35 out, 2 ms (test mode)</span></li><li><time>03:01:45 PM</time><code>review.completed</code><span>Independent review: approve</span></li></ol>
-    
-    <p class="note">The same faculty runs a second, independent pass that sees only the spec, the diff and the evidence. 158 skills were considered and one was loaded, one page of it.</p>
-  </div>
-</section>
-<section class="stop run-stop" id="run-checkpoint" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="8" aria-labelledby="run-checkpoint-h">
-  <div class="tty">
-    <p class="tty-bar"><span>run 8a737927</span><span>08/08</span></p>
-    <h2 id="run-checkpoint-h">Checkpoint</h2>
-    <ol class="log"><li><time>03:01:46 PM</time><code>artifact.produced</code><span>Checkpoint commit 1d25210971</span></li><li><time>03:01:46 PM</time><code>execution.completed</code><span>Run completed</span></li><li><time>03:01:46 PM</time><code>node.transition</code><span>Checkpoint — checkpoint succeeded</span></li></ol>
-    <dl class="kv totals"><div><dt>elapsed</dt><dd>695 ms</dd></div><div><dt>model calls</dt><dd>6</dd></div><div><dt>tokens in / out</dt><dd>7,018 / 376</dd></div><div><dt>tool calls</dt><dd>4</dd></div><div><dt>checks</dt><dd>12 pass · 0 fail</dd></div><div><dt>cost</dt><dd>unpriced</dd></div></dl>
-    <p class="note">A commit with its verification attached, and a rollback point.</p>
-  </div>
-</section>
-<section class="stop run-stop arch-stop" id="syn-skills" data-path="~/work/syntara/architecture/skills.md" data-chapter="9" aria-labelledby="syn-skills-h">
+<section class="stop run-stop arch-stop" id="syn-skills" data-path="~/work/syntara/architecture/skills.md" data-chapter="5" aria-labelledby="syn-skills-h">
   <div class="tty">
     <p class="tty-bar"><p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/skills.md" title="cat ~/work/syntara/architecture/skills.md">~/work/syntara/architecture/skills.md</button></p></p>
     <h2 id="syn-skills-h">Multi-skill selection</h2>
@@ -223,7 +196,7 @@
     <p class="chips" aria-label="Built-in skills"><span>accessibility-enforcement</span><span>anti-slop-design-review</span><span>architecture-planning</span><span>auth-audit</span><span>data-modeling</span><span>deployment-readiness-audit</span><span>independent-implementation-review</span><span>regression-prevention</span><span>repository-analysis</span><span>requirements-compiler</span><span>root-cause-investigation</span><span>secrets-detection</span><span>surgical-code-editing</span><span>syntara-brand</span><span>test-driven-implementation</span></p>
   </div>
 </section>
-<section class="stop run-stop arch-stop" id="syn-skillvm" data-path="~/work/syntara/architecture/skillvm.md" data-chapter="10" aria-labelledby="syn-skillvm-h">
+<section class="stop run-stop arch-stop" id="syn-skillvm" data-path="~/work/syntara/architecture/skillvm.md" data-chapter="6" aria-labelledby="syn-skillvm-h">
   <div class="tty">
     <p class="tty-bar"><p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/skillvm.md" title="cat ~/work/syntara/architecture/skillvm.md">~/work/syntara/architecture/skillvm.md</button></p></p>
     <h2 id="syn-skillvm-h">SkillVM</h2>
@@ -239,7 +212,16 @@ fault ─▶ classify ─▶ resolve | refused-loop | refused-budget</pre></div>
     
   </div>
 </section>
-<section class="stop run-stop arch-stop" id="syn-models" data-path="~/work/syntara/architecture/models.md" data-chapter="11" aria-labelledby="syn-models-h">
+<section class="stop run-stop" id="run-quill" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="7" aria-labelledby="run-quill-h">
+  <div class="tty">
+    <p class="tty-bar"><span>run 8a737927</span><span>03/08</span></p>
+    <h2 id="run-quill-h">Quill</h2>
+    <ol class="log"><li><time>—</time><code>graph</code><span>Quill succeeded</span></li></ol>
+    
+    <p class="note">Knowledge: locate and compile the skills and project files the task needs. No model call.</p>
+  </div>
+</section>
+<section class="stop run-stop arch-stop" id="syn-models" data-path="~/work/syntara/architecture/models.md" data-chapter="8" aria-labelledby="syn-models-h">
   <div class="tty">
     <p class="tty-bar"><p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/models.md" title="cat ~/work/syntara/architecture/models.md">~/work/syntara/architecture/models.md</button></p></p>
     <h2 id="syn-models-h">Model gateway</h2>
@@ -249,7 +231,52 @@ fault ─▶ classify ─▶ resolve | refused-loop | refused-budget</pre></div>
     
   </div>
 </section>
-<section class="stop run-stop arch-stop" id="syn-dch" data-path="~/work/syntara/architecture/dch.md" data-chapter="12" aria-labelledby="syn-dch-h">
+<section class="stop run-stop" id="run-axiom" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="9" aria-labelledby="run-axiom-h">
+  <div class="tty">
+    <p class="tty-bar"><span>run 8a737927</span><span>04/08</span></p>
+    <h2 id="run-axiom-h">Axiom</h2>
+    <ol class="log"><li><time>—</time><code>graph</code><span>Axiom succeeded · 1 call</span></li></ol>
+    
+    <p class="note">Structure: what must change, in which files, in what order.</p>
+  </div>
+</section>
+<section class="stop run-stop" id="run-weaver" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="10" aria-labelledby="run-weaver-h">
+  <div class="tty">
+    <p class="tty-bar"><span>run 8a737927</span><span>05/08</span></p>
+    <h2 id="run-weaver-h">Weaver</h2>
+    <ol class="log"><li><time>—</time><code>graph</code><span>Weaver succeeded · 4 calls</span></li></ol>
+    
+    <p class="note">The only writer. It turns the plan into a scoped patch through policy-filtered tools.</p>
+  </div>
+</section>
+<section class="stop run-stop" id="run-verify" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="11" aria-labelledby="run-verify-h">
+  <div class="tty">
+    <p class="tty-bar"><span>run 8a737927</span><span>06/08</span></p>
+    <h2 id="run-verify-h">Verity, pass 1: verify</h2>
+    <ol class="log"><li><time>03:01:45 PM</time><code>verification.completed</code><span>Verification passed (6 passed, 0 failed, 0 skipped, 1 unsupported, 5 not applicable)</span></li><li><time>03:01:45 PM</time><code>obligation.updated</code><span>Obligations updated: 4 satisfied</span></li><li><time>03:01:45 PM</time><code>decision.recorded</code><span>Policy decision: complete — All executed checks passed</span></li><li><time>03:01:45 PM</time><code>node.transition</code><span>Verity / verify / 8a73 — verify succeeded</span></li><li><time>03:01:45 PM</time><code>node.transition</code><span>Mend — repair skipped</span></li></ol>
+    
+    <p class="note">Verity is the evidence faculty. Its first pass runs real checks, not a model’s opinion. Nothing failed, so Mend, the repair branch, never ran.</p>
+  </div>
+</section>
+<section class="stop run-stop" id="run-review" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="12" aria-labelledby="run-review-h">
+  <div class="tty">
+    <p class="tty-bar"><span>run 8a737927</span><span>07/08</span></p>
+    <h2 id="run-review-h">Verity, pass 2: review</h2>
+    <ol class="log"><li><time>03:01:45 PM</time><code>skill.considered</code><span>158 skills considered for review</span></li><li><time>03:01:45 PM</time><code>skill.activated</code><span>1 skill activated for review: independent-implementation-review (130 of 4,000 tokens)</span></li><li><time>03:01:45 PM</time><code>obligation.updated</code><span>1 obligation recorded from review’s skills (7 blocking of 15)</span></li><li><time>03:01:45 PM</time><code>skill.mode</code><span>Execution modes for review: independent-implementation-review native full</span></li><li><time>03:01:45 PM</time><code>page.loaded</code><span>1 page resident (+173 tokens)</span></li><li><time>03:01:45 PM</time><code>model.request</code><span>review request to test / forge-test-script: 609 in, 35 out, 2 ms (test mode)</span></li><li><time>03:01:45 PM</time><code>review.completed</code><span>Independent review: approve</span></li></ol>
+    
+    <p class="note">The same faculty runs a second, independent pass that sees only the spec, the diff and the evidence. 158 skills were considered and one was loaded, one page of it.</p>
+  </div>
+</section>
+<section class="stop run-stop" id="run-checkpoint" data-path="~/work/syntara/architecture/run-8a737927.log" data-chapter="13" aria-labelledby="run-checkpoint-h">
+  <div class="tty">
+    <p class="tty-bar"><span>run 8a737927</span><span>08/08</span></p>
+    <h2 id="run-checkpoint-h">Checkpoint</h2>
+    <ol class="log"><li><time>03:01:46 PM</time><code>artifact.produced</code><span>Checkpoint commit 1d25210971</span></li><li><time>03:01:46 PM</time><code>execution.completed</code><span>Run completed</span></li><li><time>03:01:46 PM</time><code>node.transition</code><span>Checkpoint — checkpoint succeeded</span></li></ol>
+    <dl class="kv totals"><div><dt>elapsed</dt><dd>695 ms</dd></div><div><dt>model calls</dt><dd>6</dd></div><div><dt>tokens in / out</dt><dd>7,018 / 376</dd></div><div><dt>tool calls</dt><dd>4</dd></div><div><dt>checks</dt><dd>12 pass · 0 fail</dd></div><div><dt>cost</dt><dd>unpriced</dd></div></dl>
+    <p class="note">A commit with its verification attached, and a rollback point.</p>
+  </div>
+</section>
+<section class="stop run-stop arch-stop" id="syn-dch" data-path="~/work/syntara/architecture/dch.md" data-chapter="14" aria-labelledby="syn-dch-h">
   <div class="tty">
     <p class="tty-bar"><p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/dch.md" title="cat ~/work/syntara/architecture/dch.md">~/work/syntara/architecture/dch.md</button></p></p>
     <h2 id="syn-dch-h">forge-dch</h2>
@@ -259,7 +286,7 @@ fault ─▶ classify ─▶ resolve | refused-loop | refused-budget</pre></div>
     
   </div>
 </section>
-<section class="stop run-stop arch-stop" id="syn-decisions" data-path="~/work/syntara/architecture/decisions.md" data-chapter="13" aria-labelledby="syn-decisions-h">
+<section class="stop run-stop arch-stop" id="syn-decisions" data-path="~/work/syntara/architecture/decisions.md" data-chapter="15" aria-labelledby="syn-decisions-h">
   <div class="tty">
     <p class="tty-bar"><p class="path"><button type="button" class="cmd" data-cmd="cat ~/work/syntara/architecture/decisions.md" title="cat ~/work/syntara/architecture/decisions.md">~/work/syntara/architecture/decisions.md</button></p></p>
     <h2 id="syn-decisions-h">Decisions</h2>
