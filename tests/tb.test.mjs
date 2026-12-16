@@ -35,8 +35,8 @@ test('the built places are 3D; every other place is a flat page', () => {
       assert.ok(PLACES[id]?.look, `${id}: look`);
       assert.match(placesSrc, new RegExp(`(^|\\s)'?${id}'?(\\(E|: \\(E)`, 'm'), `${id}: a 3D build`);
     } else {
-      assert.match(h, /<link rel="stylesheet" href="\/assets\/tb-flat\.css">/, `${id}: flat styles`);
-      assert.match(h, /<script type="module" src="\/js\/tb\/world\.mjs">/, `${id}: flat runtime`);
+      assert.match(h, /<link rel="stylesheet" href="\/assets\/tb-flat\.css(\?v=[0-9a-f]+)?">/, `${id}: flat styles`);
+      assert.match(h, /<script type="module" src="\/js\/tb\/world\.mjs(\?v=[0-9a-f]+)?">/, `${id}: flat runtime`);
       assert.match(h, /<main id="main">/, `${id}: main`);
       assert.match(h, /id="here"/, `${id}: content`);
       assert.doesNotMatch(h, /con-canvas/, `${id}: not a console`);

@@ -2,6 +2,7 @@
 // every place that isn't built as a walkable 3D set, and for every place on phones. Every page opens on its scene (a full-screen ASCII platform you
 // can walk along) and continues as readable HTML that works without JavaScript.
 
+import { ver } from './ver.mjs';
 import { TB, LINES, STATIONS, VENUES, SIGNAL, CALLS, ANNOUNCEMENTS, ARCHIVE, TRANSMISSIONS, SUBLEVEL_KEY, POSTERS, TREATMENTS, RESOURCES, CONTACT } from '../data/tripleblack.mjs';
 import { VIEW, CORE, FRAME } from '../js/tb/insignia.mjs';
 import { encode } from '../js/tb/cipher.mjs';
@@ -218,7 +219,7 @@ function page({ path, title, description, id, body, color, extraClass = '' }) {
 <script>try{var r=JSON.parse(sessionStorage.getItem('tb-ride')||'null');if(r&&Date.now()-r.at<15000&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('tb-arriving')}catch(e){}</script>
 ${FONTS.map(f => `<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
 ${sc ? `<link rel="modulepreload" href="/js/tb/scenes/${id}.mjs">` : ''}
-<link rel="stylesheet" href="/assets/tb-flat.css">
+<link rel="stylesheet" href="${ver('/assets/tb-flat.css')}">
 </head>
 <body class="tb${extraClass ? ` ${extraClass}` : ''}"${id ? ` data-station="${id}"` : ''}${V[id] ? ' data-venue' : ''} style="--line:${color}">
 <canvas class="tb-transit" aria-hidden="true"></canvas>
@@ -241,7 +242,7 @@ ${body}
   <div class="t-body" id="tb-term-body"><div class="t-log" role="log" aria-live="polite"><div class="dim">3BLAK TERMINAL · type help</div></div>
   <form autocomplete="off"><label for="tb-cmd" class="t-ps">3blak:${id || 'x'}$</label><input id="tb-cmd" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></form></div>
 </section>
-<script type="module" src="/js/tb/world.mjs"></script>
+<script type="module" src="${ver('/js/tb/world.mjs')}"></script>
 </body>
 </html>
 `;
