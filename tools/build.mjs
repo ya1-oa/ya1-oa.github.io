@@ -17,6 +17,7 @@ import * as M from '../data/manifest.mjs';
 import * as A from '../data/articles.mjs';
 import { SYNTARA, RUN } from '../data/syntara.mjs';
 import { CASES } from '../data/cases.mjs';
+import { DESIGNS } from '../data/designs.mjs';
 import { tbPages, TB_SITEMAP, insigniaSvg } from './tb-pages.mjs';
 import { renderFrame } from '../js/art/field.mjs';
 import { renderTunnel } from '../js/art/tunnel.mjs';
@@ -261,7 +262,7 @@ ${FLAGSHIP.map(flagship).join('\n\n')}
 <section class="stop sect" id="products" data-path="~/work" aria-labelledby="products-h">
   ${pathLabel('~/work', 'ls ~/work')}
   <h2 id="products-h">Applications &amp; commercial products</h2>
-  <p class="sect-lede">Mobile apps, AI tools, commerce, web3 and education: products built for clients, for customers and for problems I wanted solved.</p>
+  <p class="sect-lede">Mobile apps, AI tools, commerce, web3 and education: products built for clients, for customers and for problems I wanted solved. <a href="/designs.html">See the web designs →</a></p>
   ${groups.map(g => `<div class="pr-group"><h3 class="pr-group-h">${esc(g)}</h3>${PRODUCTS.filter(p => p.group === g).map(product).join('\n')}</div>`).join('\n')}
 </section>
 
@@ -445,6 +446,27 @@ ${scripts.map(s => `<script type="module" src="/${s}"></script>`).join('\n')}
 
 // One technical case study per major system: what it is, the screens, the numbers, the
 // architecture, and for open-source work a short verbatim excerpt.
+// Web designs: one clean column, one section per site, screenshots in order. A row of jump
+// links at the top so nothing is more than one tap away.
+function designsPage() {
+  const sec = d => {
+    const wide = d.shots.filter(s => !s.phone), phones = d.shots.filter(s => s.phone);
+    const fig = s => `<figure class="dz-shot${s.phone ? ' phone' : ''}">${shotImg('', s)}<figcaption>${esc(s.caption)}</figcaption></figure>`;
+    return `<section class="dz-site" id="${esc(d.id)}" aria-labelledby="${esc(d.id)}-h">
+  <header class="dz-head"><p class="meta">${esc(d.kind)}</p><h2 id="${esc(d.id)}-h">${esc(d.name)}</h2><p class="dz-line">${esc(d.line)}</p>${d.href ? `<p class="dz-link">${link(d.href, d.label)}</p>` : ''}</header>
+  ${wide.map(fig).join('\n  ')}
+  ${phones.length ? `<div class="dz-phones">${phones.map(fig).join('')}</div>` : ''}
+</section>`;
+  };
+  const html = `<p class="meta">$ ls ~/web</p>
+<h1>Web designs</h1>
+<p class="intro">Sites and web experiences I’ve designed and built. Scroll through, or jump to one.</p>
+<nav class="dz-index" aria-label="Sites">${DESIGNS.map(d => `<a href="#${esc(d.id)}">${esc(d.name)}</a>`).join('')}</nav>
+${DESIGNS.map(sec).join('\n')}
+<p class="dz-end"><a href="/index.html#work">All work →</a></p>`;
+  return simplePage({ path: 'designs.html', title: `Web designs · ${SITE.name}`, description: 'Sites and web experiences designed and built by Yakir Yaacov.', html, mainClass: 'article designs' });
+}
+
 function casePage(p, i) {
   const c = CASES[p.slug];
   const next = CASE_PROJECTS[(i + 1) % CASE_PROJECTS.length];
@@ -513,6 +535,7 @@ export function generate() {
   const out = new Map();
   out.set('index.html', indexPage());
   out.set('syntara.html', synPage());
+  out.set('designs.html', designsPage());
   out.set('journal.html', simplePage({ path: 'journal.html', title: `Engineering journal · ${SITE.name}`, description: 'Start with a simulation you can replay.', html: A.journal }));
   out.set('courier-evidence.html', simplePage({ path: 'courier-evidence.html', title: `An absent offer is not a decline · ${SITE.name}`, description: 'Courier Radar engineering note.', html: A.courierNote }));
   out.set('console.html', simplePage({ path: 'console.html', title: `ASI Console · ${SITE.name}`, description: 'A playable, deterministic five-turn simulation from The Hall.', html: A.asiConsole, scripts: ['console.mjs'] }));
@@ -522,7 +545,7 @@ export function generate() {
   for (const [p, t, title] of REDIRECTS) out.set(p, redirect(t, title));
   out.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['', 'syntara.html', ...CASE_PROJECTS.map(p => casePath(p.slug)), ...TB_SITEMAP, 'journal.html', 'courier-evidence.html', 'console.html', 'writing/index.html', ...WRITING.filter(w => w.href.startsWith('writing/')).map(w => w.href)].map(p => `  <url><loc>${SITE.origin}/${p}</loc></url>`).join('\n')}
+${['', 'designs.html', 'syntara.html', ...CASE_PROJECTS.map(p => casePath(p.slug)), ...TB_SITEMAP, 'journal.html', 'courier-evidence.html', 'console.html', 'writing/index.html', ...WRITING.filter(w => w.href.startsWith('writing/')).map(w => w.href)].map(p => `  <url><loc>${SITE.origin}/${p}</loc></url>`).join('\n')}
 </urlset>
 `);
   out.set('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE.origin}/sitemap.xml\n`);
