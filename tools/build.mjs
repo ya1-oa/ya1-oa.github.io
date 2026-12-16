@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import * as M from '../data/manifest.mjs';
 import * as A from '../data/articles.mjs';
 import { SYNTARA, RUN } from '../data/syntara.mjs';
+import { STOPS as RUN_STOPS } from '../js/art/runscene.mjs';
 import { CASES } from '../data/cases.mjs';
 import { DESIGNS } from '../data/designs.mjs';
 import { tbPages, TB_SITEMAP, insigniaSvg } from './tb-pages.mjs';
@@ -368,12 +369,16 @@ ${scene === 'psx' ? '<div class="psx-labels" id="psx-labels" aria-hidden="true">
 `;
 }
 
-// ── Syntara: a replay of one real run, then the architecture ────────────────
-const SYN_KEEP = ['skills', 'skillvm', 'models', 'dch', 'decisions'];
+// ── Syntara: one real run, with each part explained just before the run uses it ──
+// The order lives in js/art/runscene.mjs (STOPS): the scene and the page must agree.
+const isPhase = id => RUN.phases.some(ph => ph.id === id);
+const SYN_ORDER = RUN_STOPS.filter(id => id !== 'top');
+const SYN_KEEP = SYN_ORDER.filter(id => !isPhase(id));
 export const SYN_STOPS = [
   { id: 'syn-top', path: '~/work/syntara/architecture', label: 'syntara' },
-  ...RUN.phases.map(ph => ({ id: `run-${ph.id}`, path: `~/work/syntara/architecture/run-${RUN.id}.log`, label: ph.id })),
-  ...SYNTARA.chapters.filter(c => SYN_KEEP.includes(c.id)).map(c => ({ id: `syn-${c.id}`, path: `~/work/syntara/architecture/${c.id}.md`, label: c.id }))
+  ...SYN_ORDER.map(id => isPhase(id)
+    ? { id: `run-${id}`, path: `~/work/syntara/architecture/run-${RUN.id}.log`, label: id }
+    : { id: `syn-${id}`, path: `~/work/syntara/architecture/${id}.md`, label: id })
 ];
 
 function synPage() {
@@ -385,7 +390,7 @@ function synPage() {
     if (ph.id === 'contract') extra = `<dl class="kv"><div><dt>project</dt><dd>${esc(R.project)}</dd></div><div><dt>objective</dt><dd>${esc(R.objective)}</dd></div><div><dt>model</dt><dd class="warn">${esc(R.mode)}</dd></div></dl>`;
     if (ph.id === 'dispatch') extra = `<p class="chips">${R.topologies.map(t => `<span${R.chosen.includes(t) ? ' class="on"' : ''}>${esc(t)}</span>`).join('')}</p>`;
     if (ph.id === 'checkpoint') extra = `<dl class="kv totals">${R.totals.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
-    return `<section class="stop run-stop" id="run-${ph.id}" data-path="~/work/syntara/architecture/run-${R.id}.log" data-chapter="${i + 1}" aria-labelledby="run-${ph.id}-h">
+    return `<section class="stop run-stop" id="run-${ph.id}" data-path="~/work/syntara/architecture/run-${R.id}.log" data-chapter="${SYN_ORDER.indexOf(ph.id) + 1}" aria-labelledby="run-${ph.id}-h">
   <div class="tty">
     <p class="tty-bar"><span>run ${R.id}</span><span>${String(i + 1).padStart(2, '0')}/${String(total).padStart(2, '0')}</span></p>
     <h2 id="run-${ph.id}-h">${esc(ph.title)}</h2>
@@ -395,14 +400,13 @@ function synPage() {
   </div>
 </section>`;
   };
-  const kept = X.chapters.filter(c => SYN_KEEP.includes(c.id));
   const chapter = (c, i) => {
     const path = `~/work/syntara/architecture/${c.id}.md`;
     let extra = '';
     if (c.builtin) extra += `<p class="chips" aria-label="Built-in skills">${c.builtin.map(t => `<span>${esc(t)}</span>`).join('')}</p>`;
     if (c.adrs) extra += `<ol class="adrs">${c.adrs.map(([d, w]) => `<li><strong>${esc(d)}</strong><span>${esc(w)}</span></li>`).join('')}</ol>`;
     const diagram = c.diagram ? `<figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: ${esc(c.title)}"><pre aria-hidden="true">${esc(c.diagram.join('\n'))}</pre></div></figure>` : '';
-    return `<section class="stop run-stop arch-stop" id="syn-${c.id}" data-path="${path}" data-chapter="${total + 1 + i}" aria-labelledby="syn-${c.id}-h">
+    return `<section class="stop run-stop arch-stop" id="syn-${c.id}" data-path="${path}" data-chapter="${SYN_ORDER.indexOf(c.id) + 1}" aria-labelledby="syn-${c.id}-h">
   <div class="tty">
     <p class="tty-bar">${pathLabel(path, `cat ${path}`)}</p>
     <h2 id="syn-${c.id}-h">${esc(c.title)}</h2>
@@ -421,10 +425,9 @@ function synPage() {
   <dl class="facts">${X.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
   <p class="replay-tag">▸ replay · run ${R.id} · ${esc(R.project)} · ${esc(R.mode)}</p>
   <p class="actions"><a class="btn" href="/index.html#syntara">← back</a><button type="button" class="btn cmd-btn" data-cmd="cat ~/work/syntara/architecture/run-${R.id}.log">cat run log</button></p>
-  <p class="hint">Scroll to step through the run. Every number below is from Syntara’s own log of it.</p>
+  <p class="hint">Scroll to step through the run. Each part of Syntara is explained just before the run first uses it, and every number is from Syntara’s own log.</p>
 </section>
-${R.phases.map(phase).join('\n')}
-${kept.map(chapter).join('\n')}
+${SYN_ORDER.map(id => isPhase(id) ? phase(R.phases.find(ph => ph.id === id), R.phases.findIndex(ph => ph.id === id)) : chapter(X.chapters.find(c => c.id === id))).join('\n')}
 `;
   return journeyPage({ path: 'syntara.html', title: `Syntara · replay of a run · ${SITE.name}`, description: X.pitch, stops: SYN_STOPS, main, theme: 2, brandHref: '/index.html', scene: 'psx' });
 }
