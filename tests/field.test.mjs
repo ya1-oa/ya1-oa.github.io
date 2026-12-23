@@ -74,44 +74,6 @@ test('terrain camera path and palette are deterministic and well-formed', async 
   assert.ok(cameraAt(1).eye[2] < cameraAt(0).eye[2], 'scrolling moves the camera forward');
 });
 
-test('replay: run data is self-consistent and the scene follows it', async () => {
-  const { RUN } = await import('../data/syntara.mjs');
-  const { nodeState, totalsAt, weaverCall, runAt, LAYOUT, EDGES, STOPS } = await import('../js/art/runscene.mjs');
-  const { SKILL_SOURCES, PROVIDERS } = await import('../data/syntara.mjs');
-  assert.equal(LAYOUT.verify, LAYOUT.review, 'Verity is one station: its two passes share it');
-  assert.equal(SKILL_SOURCES.builtin.length + SKILL_SOURCES.upstream.reduce((s, [, n]) => s + n, 0), RUN.skills.total, 'sources add up to 568');
-  assert.ok(SKILL_SOURCES.builtin.includes(RUN.skills.activated), 'the activated skill is a built-in one');
-  assert.equal(PROVIDERS.cloud.length + PROVIDERS.local.length + 1, 9, 'nine provider kinds');
-  assert.deepEqual([4.4, 4.55, 4.7, 4.85, 5.0, 5.2].map(weaverCall), [-1, 0, 1, 2, 3, -1], "Weaver's 4 calls in order");
-  const c = RUN.checks;
-  assert.equal(c.passed + c.failed + c.skipped + c.unsupported + c.notApplicable, 12, '12 checks');
-  for (const ph of RUN.phases) assert.ok(STOPS.includes(ph.id), `${ph.id} is a stop`);
-  assert.deepEqual(STOPS.filter(id => RUN.phases.some(ph => ph.id === id)), RUN.phases.map(ph => ph.id), 'the run reads in order');
-  // Each part is explained before the run uses it, and explaining it never moves the run.
-  for (const [part, user] of [['confluence', 'contract'], ['skills', 'quill'], ['skillvm', 'quill'], ['models', 'axiom']]) assert.ok(STOPS.indexOf(part) < STOPS.indexOf(user), `${part} before ${user}`);
-  assert.equal(runAt(STOPS.indexOf('skills')), runAt(STOPS.indexOf('dispatch')), 'the run holds while skills are explained');
-  assert.equal(runAt(STOPS.indexOf('models')), runAt(STOPS.indexOf('quill')), 'the run holds while the gateway is explained');
-  assert.equal(runAt(STOPS.indexOf('checkpoint')), 8);
-  for (let p = 0; p < STOPS.length - 1; p += 0.25) assert.ok(runAt(p + 0.25) >= runAt(p), 'the run never goes backwards');
-  for (const n of RUN.nodes) assert.ok(LAYOUT[n.id], n.id);
-  for (const [a, b] of EDGES) assert.ok(LAYOUT[a] && LAYOUT[b]);
-  // Calls in the graph captions add up to the run's total of 6.
-  const calls = RUN.nodes.reduce((s, n) => s + Number((n.result.match(/(\d+) call/) || [0, 0])[1]), 0);
-  assert.equal(calls, 6);
-  const end = totalsAt(99);
-  assert.deepEqual(end, { modelCalls: 6, toolCalls: 4, checks: 12, done: true });
-  assert.deepEqual(totalsAt(0), { modelCalls: 0, toolCalls: 0, checks: 0, done: false });
-  assert.equal(nodeState('mend', 99), 'skipped');
-  assert.equal(nodeState('mend', 0), 'planned');
-  assert.equal(nodeState('weaver', 4.7), 'running');
-  assert.equal(nodeState('weaver', 5), 'done');
-  assert.equal(totalsAt(5).modelCalls, 5, 'at the Weaver stop, Axiom 1 + Weaver 4');
-  assert.equal(totalsAt(6).checks, 12, 'at the Verify stop, all 12 checks are in');
-  assert.equal(nodeState('quill', 5), 'done');
-  // Every timestamped row is inside the run's one second of logging.
-  for (const ph of RUN.phases) for (const [t] of ph.log) if (t) assert.match(t, /^03:01:4[56] PM$/);
-});
-
 test('portal tunnel is deterministic, uses the terrain ramp, and floods when warping', async () => {
   const { renderTunnel, RAMP } = await import('../js/art/tunnel.mjs');
   const a = renderTunnel(80, 24, 1.5), b = renderTunnel(80, 24, 1.5);

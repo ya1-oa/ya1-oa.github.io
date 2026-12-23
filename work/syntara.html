@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Syntara: engineering case study · Yakir Yaacov</title>
-<meta name="description" content="Infrastructure for AI-assisted software creation: blueprints, model routing, agents with real tools, verification, evidence and rollback on real Git repositories.">
+<meta name="description" content="The platform I built for AI coding agents, and DCH, the harness I build it with. This page shows what they do. How they work inside is private.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07080c">
 <link rel="canonical" href="https://ya1-oa.github.io/work/syntara.html">
 <meta property="og:title" content="Syntara: engineering case study · Yakir Yaacov">
-<meta property="og:description" content="Infrastructure for AI-assisted software creation: blueprints, model routing, agents with real tools, verification, evidence and rollback on real Git repositories.">
+<meta property="og:description" content="The platform I built for AI coding agents, and DCH, the harness I build it with. This page shows what they do. How they work inside is private.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ya1-oa.github.io/work/syntara.html">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/meridian.css?v=9008e9b1">
+<link rel="stylesheet" href="/assets/meridian.css?v=d9bbba4e">
 </head>
 <body class="plain">
 <a class="skip" href="#main">Skip to content</a>
@@ -125,47 +125,38 @@
 <main id="main" class="article case-study">
 
 <p class="path">~/work/syntara/case-study</p>
-<p class="meta">An environment for building software with AI</p>
+<p class="meta">My own tools for building with AI</p>
 <h1>Syntara</h1>
-<p class="intro">Infrastructure for AI-assisted software creation: blueprints, model routing, agents with real tools, verification, evidence and rollback on real Git repositories.</p>
-<dl class="cs-facts"><div><dt>History</dt><dd>310 commits</dd></div><div><dt>Code</dt><dd>57,266 lines of TypeScript and JavaScript in 326 files</dd></div><div><dt>Tests</dt><dd>838 in two suites</dd></div><div><dt>Skills</dt><dd>568 indexed: 15 built in, 553 from 15 repositories</dd></div></dl>
+<p class="intro">The platform I built for AI coding agents, and DCH, the harness I build it with. This page shows what they do. How they work inside is private.</p>
+<dl class="cs-facts"><div><dt>Code</dt><dd>About 57,000 lines</dd></div><div><dt>Tests</dt><dd>838 in Syntara</dd></div><div><dt>DCH</dt><dd>104 of 104 tests passing</dd></div><div><dt>Installs</dt><dd>DCH ran cleanly in 3 of 3 test projects</dd></div></dl>
 <div class="cs-shots">
 <figure class="cs-shot">
-    <a href="/images/work/syntara/intelligence.webp"><img src="/images/work/syntara/intelligence.webp" width="1600" height="1000" alt="Execution console: a graph of the steps one task took, with counts for model calls, tokens, tool calls and checks" decoding="async"></a>
-    <figcaption><span class="cs-n">01</span> The execution console, drawn from a task’s recorded events: knowledge, structure, synthesis, two evidence passes, then the checkpoint.</figcaption>
+    <a href="/images/work/syntara/atlas.webp"><img src="/images/work/syntara/atlas.webp" width="1440" height="900" alt="Syntara home: projects shown as points around a planet, with a create button" decoding="async"></a>
+    <figcaption><span class="cs-n">01</span> Every project lives in one universe.</figcaption>
   </figure>
 <figure class="cs-shot">
-    <a href="/images/work/syntara/project.webp"><img src="/images/work/syntara/project.webp" width="1600" height="1000" alt="Project builder showing a completed task with its timeline, budget, checkpoint and verification summary" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">02</span> A finished task: 78 events, 6 model calls, checkpoint bd336a9f and its verification line.</figcaption>
+    <a href="/images/work/syntara/signin.webp"><img src="/images/work/syntara/signin.webp" width="1440" height="900" alt="Syntara sign-in screen with the headline “A universe within reach” above a planet" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">02</span> Sign in.</figcaption>
   </figure>
 <figure class="cs-shot">
-    <a href="/images/work/syntara/history.webp"><img src="/images/work/syntara/history.webp" width="1600" height="1000" alt="History tab listing the checkpoint commit on top of the project’s first commit" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">03</span> Restore never rewrites history: it creates a new commit with the chosen version’s files.</figcaption>
+    <a href="/images/work/syntara/studio.webp"><img src="/images/work/syntara/studio.webp" width="1440" height="900" alt="Syntara studio listing two sample projects" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">03</span> The studio, with sample projects.</figcaption>
   </figure>
 <figure class="cs-shot">
-    <a href="/images/work/syntara/models.webp"><img src="/images/work/syntara/models.webp" width="1600" height="1000" alt="Models screen listing configured providers and routing" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">04</span> Hosted and local providers behind one adapter layer, with per-step routing.</figcaption>
-  </figure>
-<figure class="cs-shot">
-    <a href="/images/work/syntara/signals.webp"><img src="/images/work/syntara/signals.webp" width="1600" height="1000" alt="Live signals log streaming task events" loading="lazy" decoding="async"></a>
-    <figcaption><span class="cs-n">05</span> The live event stream, one line per event.</figcaption>
+    <a href="/images/work/syntara/built.webp"><img src="/images/work/syntara/built.webp" width="1280" height="900" alt="A project gallery filtered to three residential buildings, on a site Syntara built" loading="lazy" decoding="async"></a>
+    <figcaption><span class="cs-n">04</span> Part of a site Syntara built from a description. The pictures are placeholders.</figcaption>
   </figure>
 </div>
-<p class="cs-capture">Captured running a real task with the built-in test provider.</p>
+<p class="cs-capture">Screens use sample projects.</p>
 <div class="cs-body">
-<section><h2>Architecture</h2><figure class="diagram"><div class="diagram-scroll" role="region" tabindex="0" aria-label="Diagram: One change, end to end."><pre aria-hidden="true">  describe ──► plan ──► review plan ──► edit repo (policy-filtered tools)
-                                              │
-        rollback ◄── checkpoint ◄── verify (tests, typecheck) ◄─┘
-                         │
-                         └──► evidence ledger + preview</pre></div><figcaption>One change, end to end.</figcaption></figure></section>
-<section><h2>From idea to blueprint</h2><p>App Studio starts from a description and produces a structured blueprint: the product’s features, its architecture, its data and a design system. The build then proceeds one milestone at a time, and each milestone is a verified, checkpointed change, so the project is always in a known state.</p></section>
-<section><h2>Model-independent by construction</h2><p>Every model sits behind the same adapter: hosted APIs with the team’s own keys, or local runtimes such as Ollama, LM Studio and llama.cpp, which Syntara probes and reports on directly. A routing strategy assigns models per step, so planning, implementation, review and repair can each use the model that suits them.</p></section>
-<section><h2>Agents with real tools</h2><p>Work is divided among agents with distinct responsibilities: requirements, architecture, implementation, evidence and repair. They act on a real Git repository through policy-filtered tools and draw on an index of 568 engineering skills, from accessibility enforcement to secrets detection, selected per task.</p></section>
-<section><h2>Evidence, not claims</h2><p>Every task ends in verification and a checkpoint commit with an evidence record. Checks that cannot run in the current environment are reported as unsupported, never counted as passes. A test-hygiene suite fails the build on tests without assertions, on unconditional success and on unexplained skips, and test doubles are labelled in the data itself so nothing simulated can pass for real.</p></section>
-<section><h2>Research: many agents, one change</h2><p>The Confluence work explores coordinating several agents on a single change: how they divide a problem, share context and reconcile their edits.</p></section>
 
-<p class="cs-measured">Private repository at commit 83d0afe. Screens and test run on December 13, 2026, Node 24.</p>
-<p class="links"><a href="/index.html#syntara">← Syntara on the homepage</a><a href="/syntara.html">enter the run</a><a href="/work/petals-and-peril.html">next: Petals &amp; Peril →</a></p>
+<section><h2>The problem</h2><p>Coding agents lose their place between sessions, and they say work is finished when it is not. Both cost more time than the agent saved.</p></section>
+<section><h2>What Syntara does</h2><p>You describe a change. Agents plan it, make it in a real repository, run the checks and leave an ordinary Git commit that you can roll back. In one full run it built a small business site in six milestones, with working filters and a contact form that validates and stores each message.</p></section>
+<section><h2>What DCH does</h2><p>DCH lets any agent or person pick up exactly where work stopped. A task only counts as done after a passing run, and that rule applies to me as well.</p></section>
+<section><h2>Why it matters for your project</h2><p>I use what I learned here on client work: shorter sessions, fewer repeated mistakes, and proof behind the word “done”.</p></section>
+
+<p class="cs-measured">Syntara tests counted on December 13, 2026. DCH tests rerun on December 23, 2026.</p>
+<p class="links"><a href="/index.html#syntara">← Syntara on the homepage</a><a href="/work/petals-and-peril.html">next: Petals &amp; Peril →</a></p>
 </div>
 </main>
 

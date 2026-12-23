@@ -68,42 +68,7 @@ function tick(now) {
 
 // Prefer the 3D terrain; keep the text field when WebGL2 is unavailable.
 let terrain = null;
-let replay = null;
-if (field && document.body.dataset.scene === 'psx') {
-  const canvas = document.createElement('canvas');
-  canvas.className = 'terrain psx';
-  canvas.setAttribute('aria-hidden', 'true');
-  document.body.prepend(canvas);
-  const secs = [...document.querySelectorAll('[data-chapter]')];
-  const hud = document.getElementById('hud');
-  // Continuous position from scroll, measured between section centres: a stop's index is
-  // reached exactly when its panel sits in the middle of the screen.
-  // On phones, where a stop counts from is its top meeting the window's lower edge.
-  const replayT = () => {
-    const phone = matchMedia('(max-width: 640px)').matches;
-    const mid = phone ? canvas.getBoundingClientRect().bottom + 24 : innerHeight * 0.5;
-    const centres = secs.map(el => { const r = el.getBoundingClientRect(); return phone ? r.top + (el.id === 'syn-top' ? r.height / 2 : 0) : r.top + r.height / 2; });
-    if (!centres.length || mid <= centres[0]) return 0;
-    for (let i = 0; i < centres.length - 1; i++) {
-      if (mid <= centres[i + 1]) return i + (mid - centres[i]) / Math.max(1, centres[i + 1] - centres[i]);
-    }
-    return centres.length - 1;
-  };
-  try {
-    const [{ mountRun, STOPS: RS }, { RUN, SYNTARA, SKILL_SOURCES, PROVIDERS }, { STARS, CONSTELLATIONS }] = await Promise.all([import('./art/runscene.mjs'), import('../data/syntara.mjs'), import('../data/stars.mjs')]);
-    let lastHud = '';
-    const setHud = (tot, t) => {
-      if (!hud) return;
-      const i = Math.max(0, Math.min(RS.length - 1, Math.round(t)));
-      const txt = `run ${RUN.id} ▸ ${RS[i]}   calls ${tot.modelCalls}/6   tools ${tot.toolCalls}/4   checks ${tot.checks}/12${tot.done ? '   ✓ completed' : ''}   [test model]`;
-      if (txt !== lastHud) { hud.textContent = txt; lastHud = txt; }
-    };
-    replay = mountRun(canvas, { t: replayT, labels: document.getElementById('psx-labels'), hud: setHud, reducedMotion: reduce, stars: STARS, constellations: CONSTELLATIONS, run: RUN, chapters: SYNTARA.chapters, sources: SKILL_SOURCES, providers: PROVIDERS });
-  } catch (err) { console.warn('[meridian] replay failed', err); }
-  if (replay) { field.hidden = true; document.body.classList.add('has-terrain', 'has-psx'); }
-  else canvas.remove();
-}
-if (field && !replay && document.body.dataset.scene !== 'psx') {
+if (field) {
   const canvas = document.createElement('canvas');
   canvas.className = 'terrain';
   canvas.setAttribute('aria-hidden', 'true');
@@ -119,7 +84,7 @@ if (field && !replay && document.body.dataset.scene !== 'psx') {
   else canvas.remove();
 }
 
-if (field && !terrain && !replay) {
+if (field && !terrain) {
   measure();
   draw();
   addEventListener('resize', () => { measure(); if (reduce) draw(); });
@@ -318,73 +283,6 @@ if (steps.length) {
     }
   }, { rootMargin: '-45% 0px -45% 0px' });
   steps.forEach(s => so.observe(s));
-}
-
-// ── portal ───────────────────────────────────────────────────────────────────
-// The portal is an ASCII tunnel in the field's own characters. It runs while on screen and
-// speeds up as it reaches the middle. Tapping it floods the whole screen with the tunnel,
-// then the browser cross-fades into the run.
-const portal = document.querySelector('[data-portal]');
-if (portal) {
-  const { renderTunnel } = await import('./art/tunnel.mjs');
-  const [pDim, pLit] = portal.querySelectorAll('.tl');
-  let pt = 0, pLast = 0, pOn = false, pRaf = 0, approach = 0;
-  const grid = (el, w, h) => {
-    const probe = document.createElement('span');
-    probe.textContent = 'M'.repeat(40);
-    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
-    el.append(probe);
-    const r = probe.getBoundingClientRect();
-    probe.remove();
-    return { cols: Math.min(260, Math.ceil(w / (r.width / 40 || 6.6)) + 1), rows: Math.min(110, Math.ceil(h / (r.height || 13.2)) + 1) };
-  };
-  let pg = grid(pDim, portal.clientWidth, portal.clientHeight);
-  const paint = (a, b, g, t, o) => { const f = renderTunnel(g.cols, g.rows, t, o); a.textContent = f.dim; b.textContent = f.lit; };
-  const loop = now => {
-    if (!pOn) return;
-    pRaf = requestAnimationFrame(loop);
-    if (now - pLast < 50) return;
-    const dt = pLast ? Math.min(0.1, (now - pLast) / 1000) : 0;
-    pLast = now;
-    pt += dt * (0.35 + approach * 0.65);
-    paint(pDim, pLit, pg, pt);
-  };
-  addEventListener('resize', () => { pg = grid(pDim, portal.clientWidth, portal.clientHeight); if (reduce) paint(pDim, pLit, pg, 0); });
-  if (reduce) paint(pDim, pLit, pg, 0);
-  else new IntersectionObserver(es => es.forEach(e => {
-    approach = e.intersectionRatio;
-    portal.style.setProperty('--approach', approach.toFixed(3));
-    const on = e.isIntersecting;
-    if (on && !pOn) { pOn = true; pLast = 0; pRaf = requestAnimationFrame(loop); }
-    else if (!on && pOn) { pOn = false; cancelAnimationFrame(pRaf); }
-  }), { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(portal);
-
-  portal.addEventListener('click', e => {
-    if (reduce || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
-    e.preventDefault();
-    pOn = false; cancelAnimationFrame(pRaf);
-    const veil = document.createElement('div');
-    veil.className = 'warp-veil';
-    veil.setAttribute('aria-hidden', 'true');
-    const a = document.createElement('pre'); a.className = 'tl';
-    const b = document.createElement('pre'); b.className = 'tl tl-lit';
-    veil.append(a, b);
-    document.body.append(veil);
-    const g = grid(a, innerWidth, innerHeight), t0 = performance.now(), base = pt, D = 650;
-    const step = now => {
-      const k = Math.min(1, (now - t0) / D);
-      paint(a, b, g, base + k * k * 5, { speed: 1 + k * 3, fill: Math.max(0, (k - 0.3) / 0.7) });
-      veil.style.setProperty('--fade', String(1 - Math.max(0, (k - 0.82) / 0.18)));
-      if (k < 1) requestAnimationFrame(step);
-      else location.href = portal.href;
-    };
-    requestAnimationFrame(step);
-  });
-  // Coming back with the browser's back button restores this page from cache: clear the warp.
-  addEventListener('pageshow', e => {
-    if (!e.persisted) return;
-    document.querySelectorAll('.warp-veil').forEach(v => v.remove());
-  });
 }
 
 // ── launch stage ─────────────────────────────────────────────────────────────

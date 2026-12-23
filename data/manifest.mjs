@@ -11,15 +11,15 @@
 
 export const SITE = {
   name: 'Yakir Yaacov',
-  role: 'Senior Software Engineer & Creative Technologist',
+  role: 'AI and app developer',
   location: 'Los Angeles',
   origin: 'https://ya1-oa.github.io',
   email: 'galaxielsaga@gmail.com',
   github: 'https://github.com/ya1-oa',
   resumePdf: 'Yakir-Yaacov-Resume.pdf',
   version: '2.0.0',
-  intro: 'I engineer intelligent systems, ambitious products and new digital experiences.',
-  lead: 'My work spans artificial intelligence, enterprise automation, mobile applications, distributed systems and computational research. I bring engineering and design together to turn complex ideas into technology people use.',
+  intro: 'I build AI products that run in production.',
+  lead: 'I cut one insurance platform’s AI photo audit from about $9 to $1, shipped a native iOS app to the App Store, and build my own tools for AI coding agents.',
   since: 'Shipping production software since 2016.',
   updated: 'December 2026'
 };
@@ -113,11 +113,10 @@ export const CAPABILITIES = [
   { title: 'Systems and infrastructure', body: 'C++ and Rust systems code, distributed networks, cryptography, and the deployment and monitoring that keep production running.' }
 ];
 
-export const SERVICES = [
-  { slug: 'product', title: 'Build a product with you', body: 'From the first conversation to a working release: product definition, design, architecture, engineering and launch, for web, mobile or both.' },
-  { slug: 'ai', title: 'Put AI to work in your product', body: 'Agents, assistants, vision and document pipelines that connect to your data and your workflows, with cost and review designed in.' },
-  { slug: 'integration', title: 'Connect and automate your operations', body: 'Integrations, background workflows and reporting that remove repeated manual work and keep every system in agreement.' }
-];
+// The services themselves live in services.mjs, one page each.
+export { SERVICE_PAGES, STEPS } from './services.mjs';
+import { SERVICE_PAGES as SP } from './services.mjs';
+export const SERVICES = SP.map(x => ({ slug: x.slug, title: x.name, body: x.card }));
 
 export const WRITING = [
   { title: 'Building Vision Audits That Can Explain Their Work', href: 'writing/reliable-vision-audits.html', topic: 'AI systems', date: '2026-08' },
@@ -197,47 +196,6 @@ export const FOUNDATIONS = {
 export const PROJECTS = [
   // ── Selected work ────────────────────────────────────────────────────────
   {
-    slug: 'selah',
-    title: 'Selah',
-    tier: 'flagship',
-    theme: 'consumer',
-    domain: 'Intelligent spiritual companionship',
-    headline: 'A companion you can talk to, inside a daily practice you keep.',
-    lede: 'Selah is an eight-week discipleship app for men and women: daily scripture and devotionals, prayer, concrete daily tasks and a small accountability circle walking the same week. At its centre is Hey Selah, a voice agent you speak to naturally, that understands where you are in your program and can act on the app for you.',
-    points: [
-      { h: 'Hey Selah', p: 'Speak naturally and the agent answers in a streamed reply, finds the passage you mean with its citation, opens the right screen or starts a guided practice. A hybrid design handles common commands on the device and sends open questions to a model, so navigation feels instant and conversation feels considered.' },
-      { h: 'A program, not a library', p: 'Adaptive onboarding assigns a track and a circle. Each day combines a reading, prayer and a task, and progress shows as streaks, milestones and a growth score built on consistency.' },
-      { h: 'Community that holds you to it', p: 'Brotherhood and Sisterhood circles share a feed and a rhythm, so the people doing the same week can see each other and keep going.' },
-      { h: 'Trust by design', p: 'Prayer requests and check-ins are private by default, separated per account at the database level. A crisis path routes people toward real help first, and anyone can delete their account and data from inside the app.' }
-    ],
-    engineering: 'Under the experience: React Native and Expo on the device, Supabase for data, authentication and row-level access control, a voice pipeline from speech to intent to app action, streaming model responses, scripture retrieval with citations, subscription infrastructure, journaling and reading views, animation and audio work, and native integration for microphone and notifications.',
-    role: 'Mobile and AI engineer with the founder: the Hey Selah agent, product features, and the public site and App Store pages.',
-    period: '2026–',
-    stack: ['React Native', 'Expo Router', 'TypeScript', 'Supabase', 'Speech and LLM pipeline', 'Jest'],
-    media: [
-      { src: 'landing', alt: 'Selah landing page: the app mark above the headline “A quiet place to grow in faith.”', caption: 'The public site I built for the App Store launch.' },
-      { src: 'program', alt: 'The program section listing scripture, prayer, daily tasks, circles, progress and Hey Selah', caption: 'One eight-week journey, two tracks, six parts of a daily rhythm.', span: 4 },
-      { src: 'phone', alt: 'Selah landing page on a phone', caption: 'On a phone, where Selah lives.', phone: true }
-    ],
-    links: [{ label: 'theselahbibleapp.com', href: 'https://theselahbibleapp.com/' }],
-    case: true,
-    diagram: {
-      label: 'Hey Selah: one sentence, two paths, one action.',
-      text: [
-        '  "open today’s reading and pray with me"',
-        '           │',
-        '      speech → text',
-        '           │',
-        '     intent router ──── known command ────► local action (navigate, start practice)',
-        '           │',
-        '           └── open question ──► model + scripture retrieval ──► streamed answer',
-        '                                         │                       with citations',
-        '                                         └──► app action, if the answer asks for one'
-      ]
-    },
-    provenance: 'Product owner’s scope and the user’s brief; public facts from the selah_web repository (landing, privacy, deletion pages). The app repository was not opened for this site.'
-  },
-  {
     slug: 'claimetapp',
     title: 'ClaimetApp',
     tier: 'flagship',
@@ -257,9 +215,9 @@ export const PROJECTS = [
     period: '2020–',
     stack: ['Django', 'PostgreSQL', 'Celery', 'Redis', 'Claude Vision', 'Encircle', 'Microsoft Graph'],
     media: [
-      { src: 'claims', alt: 'Claims Manager listing four sample claims with loss type, insurer and document tags', caption: 'Claims Manager, shown with sample data.' },
-      { src: 'home', alt: 'Operations launcher listing the workspace modules', caption: 'The operations launcher: audits, box counts, claims, customers, scope checklists, leases and more.' },
-      { src: 'box-calculator', alt: 'Box count screen with its four-step guided tour', caption: 'Pack-out box counts estimated from claim photos.' }
+      { src: 'audit', alt: 'Photo audit of a sample claim: four photos reviewed, two passed, two need a retake', caption: 'A photo audit, shown with sample data and drawn photos.' },
+      { src: 'today', alt: 'Today screen listing sample claims that are ready to send and waiting for payment', caption: 'What is ready to send, and what is waiting to be paid.' },
+      { src: 'claims', alt: 'Claims Manager listing seven sample claims with loss type, insurer and progress', caption: 'Claims Manager, shown with sample data.' }
     ],
     links: [
       { label: 'The Python behind the $9 to $1 audit', href: 'https://www.linkedin.com/pulse/i-cut-my-ai-photo-audit-cost-889-heres-python-behind-yakir-yaacov-8e22c/' },
@@ -284,42 +242,58 @@ export const PROJECTS = [
     provenance: 'Private client repository at ce4a1ae; README, module structure and CI suite (run 2026-12-13). Screens from a local copy with fictional claims.'
   },
   {
+    slug: 'selah',
+    title: 'Selah',
+    tier: 'flagship',
+    theme: 'consumer',
+    domain: 'Intelligent spiritual companionship',
+    headline: 'A companion you can talk to, inside a daily practice you keep.',
+    lede: 'Selah is an eight-week discipleship app for men and women: daily scripture and devotionals, prayer, concrete daily tasks and a small accountability circle walking the same week. At its centre is Hey Selah, a voice agent you speak to naturally, that understands where you are in your program and can act on the app for you.',
+    points: [
+      { h: 'Hey Selah', p: 'Speak naturally and the agent answers in a streamed reply, finds the passage you mean with its citation, opens the right screen or starts a guided practice.' },
+      { h: 'A program, not a library', p: 'Adaptive onboarding assigns a track and a circle. Each day combines a reading, prayer and a task, and progress shows as streaks, milestones and a growth score built on consistency.' },
+      { h: 'Community that holds you to it', p: 'Brotherhood and Sisterhood circles share a feed and a rhythm, so the people doing the same week can see each other and keep going.' },
+      { h: 'Trust by design', p: 'Prayer requests and check-ins are private by default, separated per account at the database level. A crisis path routes people toward real help first, and anyone can delete their account and data from inside the app.' }
+    ],
+    engineering: 'React Native and Expo on the device, with Supabase for data, sign-in and access control. How the voice agent works inside is private.',
+    role: 'Mobile and AI engineer with the founder: the Hey Selah agent, product features, and the public site and App Store pages.',
+    period: '2026–',
+    stack: ['React Native', 'Expo', 'TypeScript', 'Supabase'],
+    media: [
+      { src: 'landing', alt: 'Selah landing page: the app mark above the headline “A quiet place to grow in faith.”', caption: 'The public site I built for the App Store launch.' },
+      { src: 'program', alt: 'The program section listing scripture, prayer, daily tasks, circles, progress and Hey Selah', caption: 'One eight-week journey, two tracks, six parts of a daily rhythm.', span: 4 },
+      { src: 'phone', alt: 'Selah landing page on a phone', caption: 'On a phone, where Selah lives.', phone: true }
+    ],
+    links: [{ label: 'theselahbibleapp.com', href: 'https://theselahbibleapp.com/' }],
+    case: true,
+    provenance: 'Product owner’s scope and the user’s brief; public facts from the selah_web repository (landing, privacy, deletion pages). The app repository was not opened for this site.'
+  },
+  {
     slug: 'syntara',
     title: 'Syntara',
     tier: 'flagship',
     theme: 'platform',
-    domain: 'An environment for building software with AI',
-    headline: 'Describe the software. Watch it get planned, built, verified and checkpointed.',
-    lede: 'Syntara is a software engineering platform where AI does real engineering work on real repositories. A person describes an idea; App Studio turns it into a product blueprint with an architecture and a design system; agents plan each change, edit the code through controlled tools, run the checks and record a Git checkpoint you can roll back to. It is the infrastructure underneath AI-assisted software, not a chat window on top of it.',
+    domain: 'My own tools for building with AI',
+    headline: 'Describe a change. Get back a checked, reversible commit.',
+    lede: 'Syntara is the platform I built for AI coding agents. They work on a real code repository, run the checks, and leave a commit you can roll back. I build it with DCH, my own harness for keeping agents honest: work only counts as done after a passing run.',
     points: [
-      { h: 'Idea to blueprint', p: 'App Studio turns a description into a structured blueprint: features, architecture, data and a chosen design system, then builds it one verified milestone at a time.' },
-      { h: 'Any model, routed per step', p: 'Hosted APIs or local models through Ollama, LM Studio and llama.cpp, behind one adapter layer. Routing can give planning, implementation and review different models.' },
-      { h: 'Agents with real tools', p: 'A coordinated set of agents handles requirements, architecture, implementation, verification and repair, using policy-filtered tools on a real Git repository and a library of 568 engineering skills.' },
-      { h: 'Evidence and rollback', p: 'Every task ends in verification and a checkpoint commit. Checks it cannot run are reported as unsupported, never counted as passes, and restore always creates a new commit instead of rewriting history.' }
+      { h: 'From idea to working software', p: 'In one full run it built a small business site in six milestones, with a contact form that validates and stores what people send.' },
+      { h: 'Any model', p: 'Use a hosted model or one running on your own machine.' },
+      { h: 'Nothing passes on trust', p: 'A check that could not run is reported as not run. It is never counted as a pass.' },
+      { h: 'Always reversible', p: 'Every finished change is an ordinary Git commit, so you can go back at any time.' }
     ],
-    engineering: 'TypeScript across a server, a web studio and the agent runtime: 57,000 lines in 326 files, 838 tests in two suites, a skill index built from 15 repositories, a live event stream, preview and deployment, and research into coordinating many agents on one change.',
-    role: 'Creator: product, architecture and implementation.',
+    engineering: 'About 57,000 lines of TypeScript with 838 automated tests. All 104 of DCH’s own tests pass, and it installed cleanly in three separate projects. How they work inside is private.',
+    role: 'Creator: product, design and engineering.',
     period: '2026–',
-    stack: ['TypeScript', 'Node.js', 'React', 'Git', 'Ollama / LM Studio / hosted APIs'],
+    stack: ['TypeScript', 'Node.js', 'React', 'Git'],
     media: [
-      { src: 'intelligence', alt: 'Execution console: a graph of the steps one task took, with counts for model calls, tokens, tool calls and checks', caption: 'The execution console, drawn from one task’s recorded events.' },
-      { src: 'project', alt: 'Project builder showing a completed task with its timeline, budget, checkpoint and verification summary', caption: 'A finished task: plan, model calls, checkpoint and verification.' },
-      { src: 'history', alt: 'History tab listing the checkpoint commit on top of the project’s first commit', caption: 'Checkpoints are ordinary Git commits.' }
+      { src: 'atlas', alt: 'Syntara home: projects shown as points around a planet, with a create button', caption: 'Every project lives in one universe.' },
+      { src: 'signin', alt: 'Syntara sign-in screen with the headline “A universe within reach” above a planet', caption: 'Sign in.' },
+      { src: 'studio', alt: 'Syntara studio listing two sample projects', caption: 'The studio.' }
     ],
     links: [],
-    deep: 'syntara.html',
     case: true,
-    diagram: {
-      label: 'One change, end to end.',
-      text: [
-        '  describe ──► plan ──► review plan ──► edit repo (policy-filtered tools)',
-        '                                              │',
-        '        rollback ◄── checkpoint ◄── verify (tests, typecheck) ◄─┘',
-        '                         │',
-        '                         └──► evidence ledger + preview'
-      ]
-    },
-    provenance: 'Private repository at 83d0afe; README, SECURITY.md, TESTING.md; full suite and a test-mode task run on 2026-12-13.'
+    provenance: 'Private repository. Screens from its own design records; test counts from runs on 2026-12-13 and 2026-12-23.'
   },
   {
     slug: 'patch',

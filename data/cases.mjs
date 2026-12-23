@@ -49,10 +49,12 @@ export const CASES = {
       ['Tests', '1,549 in the CI suite']
     ],
     shots: [
+      { src: 'audit', alt: 'Photo audit of a sample claim: four photos reviewed, two passed, two need a retake', caption: 'A photo audit. The claim is invented and the photos are drawings.' },
+      { src: 'claims', alt: 'Claims Manager listing seven sample claims with loss type, insurer and progress', caption: 'Claims Manager.' },
       { src: 'home', alt: 'Operations launcher listing the workspace modules', caption: 'The operations launcher.' },
-      { src: 'claims', alt: 'Claims Manager listing four sample claims with loss type, insurer and document tags', caption: 'Claims Manager. The tags show which document sets each claim carries.' },
       { src: 'customers', alt: 'Customer directory with sample customers and their properties', caption: 'Customers, then properties, then claims: documents and finance hang off that hierarchy.' },
-      { src: 'box-calculator', alt: 'Box count screen with its four-step guided tour', caption: 'Pack-out box counts estimated from claim photos, with a guided first run.' }
+      { src: 'leases', alt: 'Lease manager listing five sample temporary-housing leases and their status', caption: 'Temporary housing leases, from draft to payment.' },
+      { src: 'tasks', alt: 'Task board with sample tasks to do, in progress and in review', caption: 'The team’s task board.' }
     ],
     capture: 'Screens show a local copy seeded with fictional claims.',
     sections: [
@@ -76,40 +78,27 @@ export const CASES = {
   },
 
   syntara: {
-    lede: 'Infrastructure for AI-assisted software creation: blueprints, model routing, agents with real tools, verification, evidence and rollback on real Git repositories.',
+    lede: 'The platform I built for AI coding agents, and DCH, the harness I build it with. This page shows what they do. How they work inside is private.',
     facts: [
-      ['History', '310 commits'],
-      ['Code', '57,266 lines of TypeScript and JavaScript in 326 files'],
-      ['Tests', '838 in two suites'],
-      ['Skills', '568 indexed: 15 built in, 553 from 15 repositories']
+      ['Code', 'About 57,000 lines'],
+      ['Tests', '838 in Syntara'],
+      ['DCH', '104 of 104 tests passing'],
+      ['Installs', 'DCH ran cleanly in 3 of 3 test projects']
     ],
     shots: [
-      { src: 'intelligence', alt: 'Execution console: a graph of the steps one task took, with counts for model calls, tokens, tool calls and checks', caption: 'The execution console, drawn from a task’s recorded events: knowledge, structure, synthesis, two evidence passes, then the checkpoint.' },
-      { src: 'project', alt: 'Project builder showing a completed task with its timeline, budget, checkpoint and verification summary', caption: 'A finished task: 78 events, 6 model calls, checkpoint bd336a9f and its verification line.' },
-      { src: 'history', alt: 'History tab listing the checkpoint commit on top of the project’s first commit', caption: 'Restore never rewrites history: it creates a new commit with the chosen version’s files.' },
-      { src: 'models', alt: 'Models screen listing configured providers and routing', caption: 'Hosted and local providers behind one adapter layer, with per-step routing.' },
-      { src: 'signals', alt: 'Live signals log streaming task events', caption: 'The live event stream, one line per event.' }
+      { src: 'atlas', alt: 'Syntara home: projects shown as points around a planet, with a create button', caption: 'Every project lives in one universe.' },
+      { src: 'signin', alt: 'Syntara sign-in screen with the headline “A universe within reach” above a planet', caption: 'Sign in.' },
+      { src: 'studio', alt: 'Syntara studio listing two sample projects', caption: 'The studio, with sample projects.' },
+      { src: 'built', alt: 'A project gallery filtered to three residential buildings, on a site Syntara built', caption: 'Part of a site Syntara built from a description. The pictures are placeholders.' }
     ],
-    capture: 'Captured running a real task with the built-in test provider.',
+    capture: 'Screens use sample projects.',
     sections: [
-      { h: 'From idea to blueprint', p: [
-        'App Studio starts from a description and produces a structured blueprint: the product’s features, its architecture, its data and a design system. The build then proceeds one milestone at a time, and each milestone is a verified, checkpointed change, so the project is always in a known state.'
-      ] },
-      { h: 'Model-independent by construction', p: [
-        'Every model sits behind the same adapter: hosted APIs with the team’s own keys, or local runtimes such as Ollama, LM Studio and llama.cpp, which Syntara probes and reports on directly. A routing strategy assigns models per step, so planning, implementation, review and repair can each use the model that suits them.'
-      ] },
-      { h: 'Agents with real tools', p: [
-        'Work is divided among agents with distinct responsibilities: requirements, architecture, implementation, evidence and repair. They act on a real Git repository through policy-filtered tools and draw on an index of 568 engineering skills, from accessibility enforcement to secrets detection, selected per task.'
-      ] },
-      { h: 'Evidence, not claims', p: [
-        'Every task ends in verification and a checkpoint commit with an evidence record. Checks that cannot run in the current environment are reported as unsupported, never counted as passes. A test-hygiene suite fails the build on tests without assertions, on unconditional success and on unexplained skips, and test doubles are labelled in the data itself so nothing simulated can pass for real.'
-      ] },
-      { h: 'Research: many agents, one change', p: [
-        'The Confluence work explores coordinating several agents on a single change: how they divide a problem, share context and reconcile their edits.'
-      ] }
+      { h: 'The problem', p: ['Coding agents lose their place between sessions, and they say work is finished when it is not. Both cost more time than the agent saved.'] },
+      { h: 'What Syntara does', p: ['You describe a change. Agents plan it, make it in a real repository, run the checks and leave an ordinary Git commit that you can roll back. In one full run it built a small business site in six milestones, with working filters and a contact form that validates and stores each message.'] },
+      { h: 'What DCH does', p: ['DCH lets any agent or person pick up exactly where work stopped. A task only counts as done after a passing run, and that rule applies to me as well.'] },
+      { h: 'Why it matters for your project', p: ['I use what I learned here on client work: shorter sessions, fewer repeated mistakes, and proof behind the word “done”.'] }
     ],
-    diagram: 'syntara',
-    measured: 'Private repository at commit 83d0afe. Screens and test run on December 13, 2026, Node 24.',
+    measured: 'Syntara tests counted on December 13, 2026. DCH tests rerun on December 23, 2026.',
     private: true
   },
 

@@ -97,31 +97,25 @@ test('preserved files still exist', () => {
 test('privacy tripwire: generated pages, docs and source contain no private planning details', () => {
   for (const [rel, h] of out) assert.deepEqual(findPrivate(h, { underground: rel.startsWith('3blak/') || rel === 'sitemap.xml' }), [], rel);
   const files = ['README.md', ...readdirSync(join(ROOT, 'docs')).filter(f => f.endsWith('.md')).map(f => `docs/${f}`),
-    'data/manifest.mjs', 'data/syntara.mjs', 'data/cases.mjs', 'js/art/runscene.mjs', 'js/journey.mjs', ...readdirSync(join(ROOT, 'js/kernel')).map(f => `js/kernel/${f}`)];
+    'data/manifest.mjs', 'data/services.mjs', 'data/cases.mjs', 'js/journey.mjs', ...readdirSync(join(ROOT, 'js/kernel')).map(f => `js/kernel/${f}`)];
   for (const f of files) assert.deepEqual(findPrivate(readFileSync(join(ROOT, f), 'utf8')), [], f);
 });
 
-test('the Syntara page: every chapter is a stop in order and the home page links to it', async () => {
-  const { SYN_STOPS } = await import('../tools/build.mjs');
-  const syn = out.get('syntara.html');
-  let last = -1;
-  for (const s of SYN_STOPS) {
-    const at = syn.indexOf(`id="${s.id}" data-path="${s.path}"`);
-    assert.ok(at > last, `${s.id} missing or out of order`);
-    last = at;
-  }
-  assert.match(index, /href="syntara\.html"/);
-  assert.match(syn, /test model/, 'the replay says it ran against the test model');
-  assert.match(syn, /Checkpoint commit 1d25210971/);
+test('Syntara is shown by results: its old replay address forwards to the case study', () => {
+  assert.match(out.get('syntara.html'), /url=work\/syntara\.html/);
+  for (const f of ['data/syntara.mjs', 'js/art/runscene.mjs']) assert.ok(!existsSync(join(ROOT, f)), f);
 });
 
-test('a project with its own world opens through a portal, not a footnote link', () => {
-  const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(home, /<a class="portal" href="syntara\.html" data-portal aria-label="Enter Syntara[^"]*">/);
-  assert.doesNotMatch(home, /read the architecture/);
-  const css = readFileSync(new URL('../assets/meridian.css', import.meta.url), 'utf8');
-  assert.match(css, /@view-transition \{ navigation: auto; \}/);
-  assert.match(css, /#syntara-h, #syn-top-h \{ view-transition-name: syntara-title; \}/);
+test('every service has a page, a homepage link, a sitemap entry and a way to get in touch', () => {
+  for (const x of M.SERVICE_PAGES) {
+    const path = `services/${x.slug}.html`, h = out.get(path);
+    assert.ok(h.includes('mailto:'), path);
+    assert.ok(index.includes(`href="${path}"`), path);
+    assert.ok(out.get('sitemap.xml').includes(path), path);
+    assert.ok(x.title.length <= 65 && x.description.length <= 160, `${path}: title or description too long for search results`);
+    const ld = JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(ld['@graph'][1].mainEntity.length, x.faq.length);
+  }
 });
 
 test('no page links to the retired ya1creative.com domain', () => {

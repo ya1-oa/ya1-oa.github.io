@@ -90,7 +90,7 @@ test('tree, projects, research, services, help', () => {
   const r = text(sh.exec('research'));
   for (const p of research) assert.ok(r.includes(p.title), p.title);
   assert.ok(r.includes(M.FOUNDATIONS.title));
-  assert.match(text(sh.exec('services')), /Build a product with you/);
+  assert.match(text(sh.exec('services')), /Add AI to your product/);
   const help = text(sh.exec('help'));
   for (const c of ['help', 'ls', 'cd', 'cat', 'tree', 'projects', 'resume', 'research', 'contact', 'launch', 'next']) assert.match(help, new RegExp(`^${c}\\b`, 'm'));
   assert.match(text(sh.exec('help ls')), /ls \[-l\]/);
@@ -168,18 +168,8 @@ test('linkify recognises URLs and page names only', () => {
   assert.deepEqual(segs.filter(s => s.href).map(s => s.href), ['https://github.com/ya1-oa', 'claimetapp.html']);
 });
 
-test('the Syntara architecture lives in the filesystem and points at its own page', async () => {
-  const { SYNTARA, RUN } = await import('../data/syntara.mjs');
-  const fold = { ascent: 'syn-top', shape: 'syn-top', confluence: 'run-dispatch', lifecycle: 'run-contract' };
+test('the Syntara section shows results only: no architecture folder in the filesystem', () => {
   const sh = fresh();
-  assert.deepEqual(sh.exec('cd ~/work/syntara/architecture').effects, [{ type: 'goto', anchor: 'syn-top', page: 'syntara.html' }]);
-  for (const c of SYNTARA.chapters) {
-    const r = sh.exec(`cat ${c.id}.md`);
-    assert.ok(text(r).startsWith(c.title.toUpperCase()), c.id);
-    assert.deepEqual(r.effects, [{ type: 'goto', anchor: fold[c.id] ?? `syn-${c.id}`, page: 'syntara.html' }]);
-  }
-  const log = sh.exec(`cat run-${RUN.id}.log`);
-  assert.deepEqual(log.effects, [{ type: 'goto', anchor: 'run-contract', page: 'syntara.html' }]);
-  for (const ph of RUN.phases) for (const [, , line] of ph.log) assert.ok(text(log).includes(line), line);
+  assert.doesNotMatch(text(sh.exec('ls ~/work/syntara')), /architecture/);
 });
 

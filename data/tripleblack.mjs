@@ -169,7 +169,7 @@ const sealed = xor(msg, key), opened = xor(sealed, key);   // ORIGIN again`, not
       { kind: 'exhibits', id: 'journal', h: 'Build journal', items: [
         ['The tunnel you rode in on', 'Every character on screen casts a ray into a box: rails, sleepers, tiles, lamps. No images, no 3D engine. Pure functions, about 80 lines.', null],
         ['Stations from photographs', 'The scenes in this network are built from reference art cut into murals, posters and windows, converted to coloured blocks and characters, about 500 columns wide.', null],
-        ['A PS1 renderer in the browser', 'Vertex snapping, affine textures and dithering in WebGL2, written to replay a real AI engineering run.', '/syntara.html'],
+        ['A PS1 renderer in the browser', 'Vertex snapping, affine textures and dithering in WebGL2.', '/work/syntara.html'],
         ['Cities generated from code', 'A build kit, an atlas that reads real biomes, and a renderer that draws every site offline.', '/work/petals-and-peril.html']
       ] },
       { kind: 'code', h: 'From the tunnel: one ray per character', src: `const tWall  = ((sx > 0 ? 1 : -1) - ex) / sx;      // distance to the side wall
@@ -448,9 +448,9 @@ export const SIGNAL = [
   { date: '2026-12-14', kind: 'BUILD', title: 'A ray-cast subway tunnel in 80 lines', body: 'One ray per character. Rails, sleepers, tiles, lamps.', href: '/3blak/workshop.html#journal' },
   { date: '2026-12-14', kind: 'PUBLICATION', title: 'Three essays in the Renaissance', body: 'The first data structure. Du Bois drew dashboards. The spaceship is a studio.', href: '/3blak/renaissance.html#essays' },
   { date: '2026-12-13', kind: 'PUBLICATION', title: 'Four case studies with measured results', body: 'Syntara, ClaimetApp, Courier Radar and BlueWayve, with screenshots.', href: '/index.html#work' },
-  { date: '2026-12-13', kind: 'BUILD', title: 'An ASCII portal and warp', body: 'Syntara opens through a portal drawn in the same characters as everything else.', href: '/syntara.html' },
-  { date: '2026-12-11', kind: 'BUILD', title: 'Components drawn as what they do', body: 'Every part of Syntara’s architecture rendered as its function.', href: '/syntara.html' },
-  { date: '2026-12-10', kind: 'BUILD', title: 'A PS1-style replay of an AI engineering run', body: 'Run 8a737927, replayed in a renderer written from scratch.', href: '/syntara.html' },
+  { date: '2026-12-13', kind: 'BUILD', title: 'An ASCII portal and warp', body: 'Syntara opens through a portal drawn in the same characters as everything else.', href: '/work/syntara.html' },
+  { date: '2026-12-11', kind: 'BUILD', title: 'New Syntara screens', body: 'A closer look at the interface.', href: '/work/syntara.html' },
+  { date: '2026-12-10', kind: 'BUILD', title: 'A PS1-style replay of an AI engineering run', body: 'A renderer written from scratch.', href: '/work/syntara.html' },
   { date: '2026-12-10', kind: 'BUILD', title: '3D ASCII terrain', body: 'The landscape on the surface, one glyph per cell.', href: '/index.html' },
   { date: '2026-12-10', kind: 'RESEARCH', title: 'Open questions for the Hall', body: 'Evidence-tied AI answers, reproducible builds, self-healing distributed systems, change-aware public records.', href: '/3blak/hall.html#questions' }
 ];

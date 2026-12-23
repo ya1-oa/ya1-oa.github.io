@@ -15,7 +15,8 @@ const HASHES = new Set([
   'ea92a6127bf34763', '2c7e3545304ff0a0', '3c38aafb0579dafe', '81c4786fc52e26df', '52af9a5514e2ad22',
   '53350e5acd3d6f81', '35d29cffa73d6ab4', '60c6112c688e9a90', 'c6f7671769f3de87', 'ebd1064fcc346e53',
   '732e6f3a9046e465', '68749b0b7c2d0fac', 'e72b281da341f511', '40e9ebcdde2c3528', '78675cc176081372',
-  'ec27fc4a6f37992f', '12385909ab5cc3e3', '14a99dfbf0d71aff', '4044b5d102ebaffd', '948278737ada1997', '6629277c73b64eb7', '56f09d7fa9eb77b9', '7d29d73105d636d0', '7d6bdc08849d8019', 'c345ab798ed1adbe'
+  'ec27fc4a6f37992f', '12385909ab5cc3e3', '14a99dfbf0d71aff', '4044b5d102ebaffd', '948278737ada1997', '6629277c73b64eb7', '56f09d7fa9eb77b9', '7d29d73105d636d0', '7d6bdc08849d8019', 'c345ab798ed1adbe',
+  'e2d2ce99d1c1d137', 'f0d111b4ce5e91b6', 'b58d749964c98785', 'cc5ba77f3680d84a', 'e2e513f1ef035959', '4656a8efd9b56f94', 'cea2193476bb84c7'
 ]);
 
 // Shapes of private data that are safe to name: rates, salary bands and price quotes.

@@ -3,7 +3,6 @@
 // filesystem moves through the page, and scrolling the page moves the working directory.
 
 import { dir, file } from './vfs.mjs';
-import { SYNTARA, RUN } from '../../data/syntara.mjs';
 
 export const HOME = '/home/yakir';
 
@@ -35,24 +34,6 @@ export function projectText(p) {
   return parts.join('\n\n') + '\n';
 }
 
-export function chapterText(c) {
-  const parts = [header(c.title), ...(c.body ?? [])];
-  if (c.steps) parts.push(c.steps.map(([, h, b], i) => `${String(i + 1).padStart(2, '0')} ${h}\n   ${b}`).join('\n'));
-  if (c.diagram) parts.push(c.diagram.join('\n'));
-  if (c.adrs) parts.push(c.adrs.map(([d, w]) => `- ${d}: ${w}`).join('\n'));
-  return parts.join('\n\n') + '\n';
-}
-
-/** The recorded run as a plain log, exactly the lines the replay page shows. */
-export function runText(r) {
-  const head = [header(`run ${r.id} · ${r.project}`), kv([['objective', r.objective], ['model', r.mode], ['strategy', r.strategy]])];
-  const body = r.phases.map(ph => `## ${ph.title}\n${ph.log.map(([t, k, x]) => `${(t || '').padEnd(11)}  ${k.padEnd(22)}  ${x}`).join('\n')}`);
-  return [...head, ...body, kv(r.totals)].join('\n\n') + '\n';
-}
-
-// Chapters folded into the replay point at the part of it that tells their story.
-const CHAPTER_ANCHOR = { ascent: 'syn-top', shape: 'syn-top', confluence: 'run-dispatch', lifecycle: 'run-contract' };
-
 export function resumeText(m) {
   const { SITE, EXPERIENCE, SKILLS } = m;
   return [
@@ -69,14 +50,8 @@ export function buildTree(m, commandNames = []) {
   const work = PROJECTS.filter(p => p.tier !== 'research');
   const research = PROJECTS.filter(p => p.tier === 'research');
 
-  const page = 'syntara.html';
-  const syn = dir('architecture', [
-    file(`run-${RUN.id}.log`, runText(RUN), { anchor: 'run-contract', page }),
-    ...SYNTARA.chapters.map(c => file(`${c.id}.md`, chapterText(c), { anchor: CHAPTER_ANCHOR[c.id] ?? `syn-${c.id}`, page }))
-  ], { anchor: 'syn-top', page });
   const workDirs = work.map(p => dir(p.slug, [
     file('README.md', projectText(p), { anchor: p.slug }),
-    ...(p.slug === 'syntara' ? [syn] : []),
     ...(p.links?.length ? [file('links.txt', p.links.map(s => `${s.label}\n  ${s.href}`).join('\n') + '\n')] : [])
   ], { anchor: p.slug, status: p.domain }));
 
@@ -111,7 +86,7 @@ export function buildTree(m, commandNames = []) {
         file('experience.txt', experience, { anchor: 'experience' }),
         file('resume.txt', resumeText(m), { href: SITE.resumePdf }),
         file('contact.txt', contact, { anchor: 'contact' }),
-        file('services.txt', `${header('Ways to work together')}\n${SERVICES.map(s => `## ${s.title}\n${s.body}`).join('\n\n')}\n`, { anchor: 'capabilities' }),
+        file('services.txt', `${header('Ways to work together')}\n${SERVICES.map(s => `## ${s.title}\n${s.body}`).join('\n\n')}\n`, { anchor: 'services' }),
         dir('writing', writing)
       ], { anchor: 'top' })
     ])

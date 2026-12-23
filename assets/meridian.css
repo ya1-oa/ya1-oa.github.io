@@ -590,3 +590,23 @@ canvas.psx { image-rendering: pixelated; }
   .dz-phones .dz-shot { flex-basis: calc(50% - 0.8rem); }
   .dz-phones .dz-shot img { border-radius: 14px; }
 }
+
+/* services */
+.svc-list { list-style: none; padding: 0; margin: 0 0 2.4rem; border-bottom: 1px solid var(--rule); }
+.svc-list li { border-top: 1px solid var(--rule); }
+.svc-list a { display: grid; grid-template-columns: minmax(13rem, 1fr) 2fr; gap: 0.3rem 2rem; padding: 1.05rem 0; text-decoration: none; }
+.svc-list strong { color: var(--fg); font-weight: 500; font-size: 1.15rem; }
+.svc-list span { color: #cfcec6; line-height: 1.5; }
+.svc-list a:hover strong, .svc-list a:focus-visible strong { text-decoration: underline; text-underline-offset: 0.25em; }
+.svc-steps { list-style: none; counter-reset: s; padding: 0; margin: 0 0 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.4rem 2rem; }
+.svc-steps li { counter-increment: s; }
+.svc-steps strong { display: block; color: var(--fg); font-weight: 500; margin-bottom: 0.3rem; }
+.svc-steps strong::before { content: counter(s) ". "; }
+.svc-steps span { color: #cfcec6; font-size: 0.98rem; line-height: 1.5; }
+.service section { margin-top: 3rem; }
+.service .svc-gets { padding-left: 1.1rem; }
+.service .svc-gets li { padding: 0.3rem 0; color: #d6d5cd; line-height: 1.5; }
+.service h3 { margin: 1.6rem 0 0.3rem; }
+@media (max-width: 640px) { .svc-list a { grid-template-columns: minmax(0, 1fr); } }
+.service h2 { font: 400 clamp(1.7rem, 3vw, 2.1rem)/1.15 var(--serif, 'Instrument Serif', serif); color: var(--fg); margin: 0 0 1rem; }
+.service h3 { font-size: 1.05rem; font-weight: 500; }
