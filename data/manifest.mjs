@@ -399,7 +399,7 @@ export const PROJECTS = [
       { src: 'campaigns', alt: 'Admin campaigns list with message sequences', caption: 'Admin campaigns.', phone: true },
       { src: 'schedule', alt: 'Admin schedule settings with automation toggles', caption: 'Scheduling.', phone: true }
     ],
-    links: [{ label: 'bluewayve.com', href: 'https://bluewayve.com/' }, { label: 'source', href: 'https://github.com/ya1-oa/BlueWayve' }],
+    links: [{ label: 'source', href: 'https://github.com/ya1-oa/BlueWayve' }],
     case: true,
     provenance: 'iOS source at 30f4b5b; backend description from the owner’s record.'
   },
